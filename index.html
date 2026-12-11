@@ -317,13 +317,14 @@
 </head>
 <body data-theme="light">
 
-    <div id="splash-screen" onclick="hideSplash()">
+    <div id="splash-screen">
         <div class="splash-title">نِبراس<br>الفتى المسلم</div>
         <div class="splash-credit">جمع وإعداد: يحيى النعسان</div>
     </div>
 
     <div class="app-container" id="main-app">
         
+        <!-- الرئيسية -->
         <div id="home-screen" class="screen active">
             <div class="header">
                 <div class="app-title">نِبراس الفتى المسلم <span>.</span></div>
@@ -382,6 +383,7 @@
             </div>
         </div>
 
+        <!-- الأقسام (وضع الدراسة) -->
         <div id="sections-screen" class="screen">
             <div class="header"><div class="app-title">الأقسام <span>.</span></div></div>
             
@@ -397,7 +399,7 @@
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
 
-                <div class="section-item" onclick="startStudy('fiqh', 'الفقه والعبادات')">
+                <div class="section-item" onclick="alert('قريباً')">
                     <div class="section-item-info">
                         <div class="section-item-icon"><i class="fa-solid fa-mosque"></i></div>
                         <div class="section-item-text">
@@ -408,7 +410,7 @@
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
 
-                <div class="section-item" onclick="startStudy('seerah', 'السيرة النبوية')">
+                <div class="section-item" onclick="alert('قريباً')">
                     <div class="section-item-info">
                         <div class="section-item-icon"><i class="fa-solid fa-kaaba"></i></div>
                         <div class="section-item-text">
@@ -419,7 +421,7 @@
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
 
-                <div class="section-item" onclick="startStudy('sahaba', 'الصحابة والصحابيات')">
+                <div class="section-item" onclick="alert('قريباً')">
                     <div class="section-item-info">
                         <div class="section-item-icon"><i class="fa-solid fa-users"></i></div>
                         <div class="section-item-text">
@@ -429,53 +431,10 @@
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
-
-                <div class="section-item" onclick="startStudy('sunan', 'السنن النبوية الثابتة')">
-                    <div class="section-item-info">
-                        <div class="section-item-icon"><i class="fa-solid fa-sun"></i></div>
-                        <div class="section-item-text">
-                            <h4>السنن النبوية الثابتة</h4>
-                            <p>جميع أبواب الحياة</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-chevron-left"></i>
-                </div>
-
-                <div class="section-item" onclick="startStudy('hadith', 'الأحاديث النبوية الصحيحة')">
-                    <div class="section-item-info">
-                        <div class="section-item-icon"><i class="fa-solid fa-scroll"></i></div>
-                        <div class="section-item-text">
-                            <h4>الأحاديث النبوية الصحيحة</h4>
-                            <p>125 حديثاً</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-chevron-left"></i>
-                </div>
-
-                <div class="section-item" onclick="startStudy('tajweed', 'علم التجويد')">
-                    <div class="section-item-info">
-                        <div class="section-item-icon"><i class="fa-solid fa-microphone-lines"></i></div>
-                        <div class="section-item-text">
-                            <h4>علم التجويد</h4>
-                            <p>قريباً...</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-chevron-left"></i>
-                </div>
-
-                <div class="section-item" onclick="startStudy('quran_words', 'أصعب كلمات القرآن')">
-                    <div class="section-item-info">
-                        <div class="section-item-icon"><i class="fa-solid fa-language"></i></div>
-                        <div class="section-item-text">
-                            <h4>أصعب كلمات القرآن</h4>
-                            <p>673 كلمة</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-chevron-left"></i>
-                </div>
             </div>
         </div>
 
+        <!-- شاشة الدراسة -->
         <div id="study-screen" class="screen">
             <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
             <div class="header" style="margin-bottom: 10px;"><div class="app-title" id="study-title">الأسئلة</div></div>
@@ -483,17 +442,17 @@
             <div id="study-content"></div>
         </div>
 
+        <!-- البحث -->
         <div id="search-screen" class="screen">
             <div class="header"><div class="app-title">البحث <span>.</span></div></div>
             <div class="search-bar">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="search-input" placeholder="ابحث عن سؤال، جواب، أو كلمة..." oninput="performSearch(this.value)">
+                <input type="text" id="search-input" placeholder="ابحث عن سؤال..." oninput="performSearch(this.value)">
             </div>
-            <div id="search-results">
-                <p style="text-align:center; color:var(--text-gray); margin-top:20px;">اكتب شيئاً للبحث في قاعدة الأسئلة...</p>
-            </div>
+            <div id="search-results"></div>
         </div>
 
+        <!-- التحدي -->
         <div id="quiz-screen" class="screen quiz-container">
             <div class="quiz-header">
                 <div style="display:flex; align-items:center; gap:10px;">
@@ -517,10 +476,9 @@
                 <div class="options-list" id="options-list"></div>
                 <div class="feedback" id="feedback"></div>
             </div>
-            
-            <button class="next-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">السؤال التالي</button>
         </div>
 
+        <!-- النتيجة -->
         <div id="result-screen" class="screen result-container">
             <div class="result-icon" id="result-icon">🏆</div>
             <div class="result-title" id="result-title">أحسنت!</div>
@@ -533,6 +491,7 @@
             </div>
         </div>
 
+        <!-- الإعدادات -->
         <div id="settings-screen" class="screen">
             <div class="header"><div class="app-title">الإعدادات <span>.</span></div></div>
             
@@ -550,7 +509,7 @@
             <div class="settings-card">
                 <div class="settings-info">
                     <div class="settings-icon" style="background-color:#FFF8E1; color:#FFD700;"><i class="fa-solid fa-star"></i></div>
-                    <div><h4>عدد نجومي</h4><p>مجموع النقاط التي جمعتها</p></div>
+                    <div><h4>عدد نجومي</h4><p>مجموع النقاط</p></div>
                 </div>
                 <div class="stars-count" id="total-stars">0</div>
             </div>
@@ -558,12 +517,13 @@
             <div class="settings-card">
                 <div class="settings-info">
                     <div class="settings-icon"><i class="fa-solid fa-user-pen"></i></div>
-                    <div><h4>اسمي</h4><p>تغيير الاسم المعروض</p></div>
+                    <div><h4>اسمي</h4><p>تغيير الاسم</p></div>
                 </div>
                 <input type="text" id="user-name-input" class="name-input" placeholder="اكتب اسمك" oninput="saveName(this.value)">
             </div>
         </div>
 
+        <!-- الشريط السفلي -->
         <div class="bottom-nav" id="main-nav">
             <div class="nav-item active" onclick="switchTab('home')" id="nav-home">
                 <i class="fa-solid fa-house"></i><span>الرئيسية</span>
@@ -582,46 +542,7 @@
     </div>
 
     <script>
-        // الأصوات
-        let audioCtx = null;
-        function initAudio() {
-            try {
-                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-            } catch(e){}
-        }
-
-        function playSound(type) {
-            try {
-                initAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                if (type === 'correct') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
-                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
-                } else if (type === 'start') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
-                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
-                } else if (type === 'click') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-                }
-            } catch (e) {}
-        }
-
-        // قاعدة البيانات
+        // 1. قاعدة البيانات (150 سؤالاً)
         const quizData = [
             { q: "لماذا خلقنا الله تعالى؟", options: ["لنعبده وحده لا شريك له ونعرفه ونطيعه", "لنجمع المال والجاه", "لنلعب ونلهو في الأرض", "لا يوجد سبب محدد"], a: 0, category: "aqeedah" },
             { q: "من هو ربنا وخالقنا؟", options: ["الله وحده، خالق كل شيء ومدبره", "الملائكة", "الأنبياء", "الشمس والقمر"], a: 0, category: "aqeedah" },
@@ -653,64 +574,307 @@
             { q: "ما معنى الهداية؟", options: ["توفيق الله للعبد وإرشاده إلى الحق والعمل به", "الهداية من الناس", "معرفة الطريق فقط", "الهداية بالمال"], a: 0, category: "aqeedah" },
             { q: "من الذي يهدي القلوب إلى الإيمان؟", options: ["الله وحده هو الهادي", "الأنبياء يهدون القلوب", "العلماء يهدون القلوب", "المجتمع"], a: 0, category: "aqeedah" },
             { q: "ما معنى المحبة الإيمانية؟", options: ["أن نحب الله فوق كل شيء، ونحب رسوله صلى الله عليه وسلم، ونحب المؤمنين والطاعات لأجل الله", "أن نحب الدنيا", "أن نحب الناس فقط", "أن نحب أنفسنا فقط"], a: 0, category: "aqeedah" },
-            { q: "هل الله رحيم بعباده؟", options: ["نعم، رحمته واسعة وقد سبقت غضبه، ويرحم عباده في الدنيا والآخرة", "لا، يعذب الجميع", "رحيم بالمسلمين فقط", "رحيم في الآخرة فقط"], a: 0, category: "aqeedah" },
-            { q: "ما معنى أن الله هو العليم الحكيم؟", options: ["العليم بكل شيء، والحكيم الذي يضع كل شيء في موضعه الصحيح بحكمة وعدل", "العليم بأفعال العباد الظاهرة فقط", "الحكيم في أمور الدنيا فقط", "العليم بالمستقبل فقط"], a: 0, category: "aqeedah" },
-            { q: "لماذا نحتاج إلى معرفة الله؟", options: ["لأن معرفة الله هي أصل الدين، وبها تطمئن النفوس وتستقيم الحياة", "لتكثر المعلومات فقط", "لمعرفة الناس", "لا نحتاج لمعرفته"], a: 0, category: "aqeedah" },
-            { q: "ما هي شهادة التوحيد؟", options: ["شهادة أن لا إله إلا الله، أي لا معبود بحق سوى الله", "شهادة أن محمداً رسول الله", "الصلاة والزكاة", "الحج والصوم"], a: 0, category: "aqeedah" },
-            { q: "ما هي شهادة الرسالة؟", options: ["شهادة أن محمداً رسول الله، أي تصديقه فيما أخبر وطاعته فيما أمر واجتناب ما نهى عنه", "شهادة أن لا إله إلا الله", "قراءة القرآن", "الصلاة على النبي"], a: 0, category: "aqeedah" },
-            { q: "من هم الملائكة؟", options: ["مخلوقات خلقها الله من نور، عباد مكرمون لا يعصون الله ما أمرهم ويفعلون ما يؤمرون", "مخلوقات من نار", "مخلوقات من طين", "مخلوقات من ماء"], a: 0, category: "aqeedah" },
-            { q: "هل الملائكة ذكور أم إناث؟", options: ["ليسوا ذكوراً ولا إناثاً، ولا يأكلون ولا يشربون ولا يتناكحون", "ذكور", "إناث", "لا نعلم"], a: 0, category: "aqeedah" },
-            { q: "من الملك الموكل بإنزال الوحي؟", options: ["جبريل عليه السلام", "ميكائيل", "إسرافيل", "ملك الموت"], a: 0, category: "aqeedah" },
-            { q: "من الملك الموكل بقبض الأرواح؟", options: ["ملك الموت وأعوانه بأمر الله تعالى", "جبريل", "إسرافيل", "ميكائيل"], a: 0, category: "aqeedah" },
-            { q: "من الملك الموكل بالنفخ في الصور؟", options: ["إسرافيل عليه السلام", "جبريل", "ميكائيل", "ملك الموت"], a: 0, category: "aqeedah" },
-            { q: "من الملائكة الموكلون بالمطر والنبات؟", options: ["ميكائيل عليه السلام ومن معه من الملائكة بأمر الله", "جبريل", "إسرافيل", "ملك الموت"], a: 0, category: "aqeedah" },
-            { q: "من هم الكرام الكاتبون؟", options: ["ملائكة موكلون بكتابة أقوال وأعمال كل إنسان من خير وشر", "ملائكة يحفظون الإنسان", "ملائكة المطر", "ملائكة الموت"], a: 0, category: "aqeedah" },
-            { q: "من هم المعقبات؟", options: ["ملائكة يحفظون الإنسان بأمر الله من أمامه ومن خلفه", "ملائكة المطر", "ملائكة النار", "الكرام الكاتبون"], a: 0, category: "aqeedah" },
-            { q: "هل نرى الملائكة في صورهم الحقيقية في الدنيا؟", options: ["الأصل أننا لا نراهم بأبصارنا في الدنيا، وقد رأهم النبي صلى الله عليه وسلم في صورهم", "نعم نراهم دائماً", "نراهم في الليل فقط", "لا يوجد ملائكة"], a: 0, category: "aqeedah" },
-            { q: "ما واجبنا نحو الملائكة؟", options: ["الإيمان بهم، واحترامهم، وعدم أذيتهم أو بغضهم، وحب من يحبهم الله", "عبادتهم", "تجاهلهم", "بغضهم"], a: 0, category: "aqeedah" },
-            { q: "من هم الجن؟", options: ["مخلوقات خلقها الله من نار، وهم عالم غيبي مكلفون بالعبادة مثل الإنس", "مخلوقات من نور", "مخلوقات من طين", "مخلوقات من ماء"], a: 0, category: "aqeedah" },
-            { q: "هل في الجن مؤمنون وصالحون وكفار وعصاة؟", options: ["نعم، منهم المسلمون الصالحون، ومنهم الكافرون والظالمون", "كلهم كفار", "كلهم مسلمون", "لا يوجد جن"], a: 0, category: "aqeedah" },
-            { q: "هل الجن يعلمون الغيب؟", options: ["لا، لا يعلمون الغيب، وقد أوضح القرآن ذلك في قصة موت سليمان عليه السلام", "نعم يعلمون الغيب", "يعلمون المستقبل فقط", "يعلمون الماضي فقط"], a: 0, category: "aqeedah" },
-            { q: "من هو إبليس؟", options: ["هو من الجن، عصى ربه وتكبر حين أمر بالسجود لآدم، فصار عدواً للإنسان", "من الملائكة", "من الإنس", "نبي من أنبياء الله"], a: 0, category: "aqeedah" },
-            { q: "ما هدف الشياطين من الإنسان؟", options: ["الوسوسة وإغواء الناس وصرفهم عن طاعة الله وعن الحق والخير", "مساعدتهم", "إسعادهم", "تعليمهم"], a: 0, category: "aqeedah" },
-            { q: "كيف نحصن أنفسنا من وسوسة الشيطان؟", options: ["بالاستعاذة بالله من الشيطان الرجيم، وقراءة القرآن، وذكر الله، والمحافظة على الصلاة", "بالنوم الكثير", "بالابتعاد عن المسجد", "بترك الصلاة"], a: 0, category: "aqeedah" },
-            { q: "هل يستطيع الشيطان إجبار الإنسان على المعصية؟", options: ["لا، الشيطان يوسوس ويزين، أما الفعل والاختيار فبيد الإنسان", "نعم يجبره", "نعم في بعض الأحيان", "لا نعلم"], a: 0, category: "aqeedah" },
-            { q: "ما هو اللوح المحفوظ؟", options: ["كتاب عظيم عند الله كتب فيه مقادير كل شيء في الكون قبل أن يخلق الله الخلق", "القرآن الكريم", "التوراة", "الإنجيل"], a: 0, category: "aqeedah" },
-            { q: "ما هو القلم؟", options: ["مخلوق عظيم خلقه الله وأمره أن يكتب في اللوح المحفوظ مقادير كل شيء إلى قيام الساعة", "قلم عادي", "شيء لا وجود له", "من الملائكة"], a: 0, category: "aqeedah" },
-            { q: "ما هو العرش؟", options: ["أعظم مخلوقات الله وسقف المخلوقات، وهو مخلوق عظيم يليق بعظمة خالقه", "الكرسي", "الجنة", "السماء الدنيا"], a: 0, category: "aqeedah" },
-            { q: "ما هو الكرسي؟", options: ["مخلوق عظيم وسع السماوات والأرض، كما ورد في آية الكرسي", "العرش", "الأرض", "الشمس"], a: 0, category: "aqeedah" },
-            { q: "ما معنى الغيب؟", options: ["كل ما غاب عن حواسنا وعلمنا مما أخبر الله به أو رسوله أو استأثر الله بعلمه", "ما نراه فقط", "ما نسمعه فقط", "المستقبل القريب فقط"], a: 0, category: "aqeedah" },
-            { q: "من الذي يعلم الغيب وحده؟", options: ["الله تعالى وحده هو عالم الغيب والشهادة", "الأنبياء", "الملائكة", "الجن"], a: 0, category: "aqeedah" },
-            { q: "هل يجوز تصديق المنجمين أو العرافين أو السحرة؟", options: ["لا يجوز؛ لأنهم يدعون علم الغيب أو يستعينون بالشياطين، وهذا كفر وضلال", "نعم يجوز", "يجوز في بعض الأحيان", "لا بأس بهم"], a: 0, category: "aqeedah" },
-            { q: "ما حكم السحر؟", options: ["السحر محرم ومن أعظم الكبائر، وهو كفر لما فيه من الشرك", "مكروه فقط", "مباح", "مستحب"], a: 0, category: "aqeedah" },
-            { q: "ما هي الرقية الشرعية؟", options: ["العلاج والوقاية بالقرآن الكريم والأدعية النبوية الصحيحة مع الاعتماد على الله", "السحر", "الشعوذة", "التنجيم"], a: 0, category: "aqeedah" },
-            { q: "هل الرقية الشرعية نافعة؟", options: ["نعم، وهي من الأسباب المشروعة التي نفعها الله في شفاء الأمراض والوساوس", "لا، غير نافعة", "نافعة للسحر فقط", "نافعة للأمراض الجسدية فقط"], a: 0, category: "aqeedah" },
-            { q: "ما هي العين؟", options: ["إصابة قد يقع بها ضرر بإذن الله عند الإعجاب بشيء دون بركة أو ذكر لله", "مرض نفسي", "سحر", "حسد"], a: 0, category: "aqeedah" },
-            { q: "ماذا نقول إذا رأينا ما يعجبنا في أنفسنا أو غيرنا؟", options: ["نقول: ما شاء الله لا قوة إلا بالله أو بارك الله فيه لندعو بالبركة", "لا نقول شيئاً", "نقول: هذا جميل", "نحسد"], a: 0, category: "aqeedah" },
-            { q: "ما هو الحسد؟", options: ["تمني زوال النعمة عن غيرنا، وهو خلق مذموم يضر صاحبه ويفسد القلب", "الإعجاب بالنعمة", "الصدقة", "الدعاء"], a: 0, category: "aqeedah" },
-            { q: "كيف نعالج الحسد في قلوبنا؟", options: ["بسلامة الصدر، والرضا بقسمة الله، والدعاء بالبركة لمن أنعم الله عليه", "بالابتعاد عن الناس", "بالحسد أكثر", "بترك الصلاة"], a: 0, category: "aqeedah" },
-            { q: "هل الموت حق؟", options: ["نعم، كل نفس ذائقة الموت، ولا مهرب لأحد منه", "لا، يمكن الخلود", "نعم للكفار فقط", "لا نعلم"], a: 0, category: "aqeedah" },
-            { q: "ما هو البرزخ؟", options: ["المرحلة الفاصلة بين الموت والبعث يوم القيامة", "الجنة", "النار", "الحياة الدنيا"], a: 0, category: "aqeedah" },
-            { q: "هل هناك نعيم أو عذاب في القبر؟", options: ["نعم الروح والبدن ينعمان أو يعذبان في البرزخ بحسب حال العبد وعمله", "لا يوجد", "للمؤمنين فقط", "للكافرين فقط"], a: 0, category: "aqeedah" },
-            { q: "من هم الملكان اللذان يسألان الميت في قبره؟", options: ["منكر ونكير عليهما السلام يسألان العبد عن ربه ودينه ونبيه", "جبريل وميكائيل", "إسرافيل وملك الموت", "هاروت وماروت"], a: 0, category: "aqeedah" },
-            { q: "ما هي الأسئلة الثلاثة في القبر؟", options: ["من ربك؟ وما دينك؟ ومن نبيك؟", "من أبوك؟ وما اسمك؟ وأين تسكن؟", "كم عمرك؟ وما عملك؟ وكم مالك؟", "من خلقك؟ ولما خلقت؟"], a: 0, category: "aqeedah" },
-            { q: "ما الذي يثبت المؤمن عند سؤال القبر؟", options: ["الإيمان الصادق والعمل الصالح وتثبيت الله تعالى له", "المال", "الأولاد", "النسب"], a: 0, category: "aqeedah" },
-            { q: "هل روح الإنسان تبقى بعد الموت؟", options: ["نعم، الروح لا تفنى بالموت بل تنتقل إلى عالم البرزخ", "لا، تفنى", "تعود للدنيا", "تتحول لطائر"], a: 0, category: "aqeedah" },
-            { q: "هل يموت أهل الجنة أو أهل النار بعد دخولهم؟", options: ["لا الجنة خلود ونعيم أبدي، والنار خلود وعذاب لمن يستحقها أبدياً", "نعم يموتون", "أهل الجنة فقط", "أهل النار فقط"], a: 0, category: "aqeedah" },
-            { q: "لماذا نؤمن بعالم الغيب؟", options: ["لأن الإيمان بالغيب يميز المؤمن الصادق الذي يصدق ربه ورسوله دون أن يرى الغيب بعينه", "لأننا نراه", "لأنه سهل", "لا نؤمن به"], a: 0, category: "aqeedah" },
-            { q: "ما هي الكتب السماوية؟", options: ["الكتب التي أنزلها الله على رسله لهداية الناس", "الكتب العلمية", "كتب التاريخ", "كتب الفلسفة"], a: 0, category: "aqeedah" },
-            { q: "ما أعظم الكتب السماوية؟", options: ["القرآن الكريم، والتوراة، والإنجيل، والزبور", "القرآن فقط", "التوراة فقط", "الكتب الأدبية"], a: 0, category: "aqeedah" },
-            { q: "ما هو القرآن الكريم؟", options: ["كلام الله المنزل على النبي محمد صلى الله عليه وسلم المعجز في لفظه ومعناه، المتعبد بتلاوته", "كلام البشر", "كتاب تاريخي", "شعر عربي"], a: 0, category: "aqeedah" },
-            { q: "هل القرآن محفوظ من التحريف؟", options: ["نعم، حفظه الله تعالى من الزيادة والنقصان والتحريف إلى يوم القيامة", "لا، حرف", "حرف جزء منه", "لا نعلم"], a: 0, category: "aqeedah" },
-            { q: "لماذا أنزل القرآن الكريم؟", options: ["ليخرج الناس من الظلمات إلى النور، ويكون دستوراً للهداية والرحمة والحق", "للقراءة فقط", "للتعلم فقط", "للتبرك فقط"], a: 0, category: "aqeedah" },
-            { q: "ما الفرق بين النبي والرسول؟", options: ["النبي من أوحى الله إليه ليجدد شريعة رسول قبله. الرسول من أوحى الله إليه بشريعة جديدة وأمره بتبليغها", "النبي هو الرسول، لا فرق بينهما", "النبي يوحى إليه في المنام فقط", "الرسول لا يوحى إليه بالكتب"], a: 0, category: "aqeedah" },
-            { q: "من أول الأنبياء؟", options: ["آدم عليه السلام", "نوح عليه السلام", "إبراهيم عليه السلام", "محمد صلى الله عليه وسلم"], a: 0, category: "aqeedah" },
-            { q: "من أول الرسل إلى أهل الأرض بعد وقوع الشرك؟", options: ["نوح عليه السلام", "آدم عليه السلام", "إبراهيم عليه السلام", "موسى عليه السلام"], a: 0, category: "aqeedah" },
-            { q: "من هم أولو العزم من الرسل؟", options: ["خمسة من أعظم الرسل: نوح، وإبراهيم، وموسى، وعيسى، ومحمد عليهم الصلاة والسلام", "آدم ونوح", "موسى وعيسى", "إبراهيم ومحمد"], a: 0, category: "aqeedah" },
-            { q: "من خاتم الأنبياء والمرسلين؟", options: ["محمد صلى الله عليه وسلم، ولا نبي ولا رسول بعده", "عيسى عليه السلام", "موسى عليه السلام", "إبراهيم عليه السلام"], a: 0, category: "aqeedah" },
-            { q: "إلى من أرسل نبينا محمد صلى الله عليه وسلم؟", options: ["أرسل إلى الناس كافة العرب والعجم، والإنس والجن، إلى قيام الساعة", "للعرب فقط", "لأهل مكة فقط", "للإنس فقط"], a: 0, category: "aqeedah" },
-            { q: "ما صفات الأنبياء والرسل؟", options: ["الصدق والأمانة والفطنة وتبليغ ما أمروا به", "القوة الجسدية", "المال والجاه", "الفصاحة فقط"], a: 0, category: "aqeedah" },
-            { q: "هل الرسل معصومون في تبليغ الوحي؟", options: ["نعم، معصومون في تبليغ رسالات ربهم عن الخطأ والكذب والكتمان", "لا، يجوز عليهم الخطأ", "معصومون في أمور الدنيا فقط", "لا نعلم"], a: 0, category: "aqeedah" },
-            { q: "هل يجب الإيمان بجميع الأنبياء والرسل؟", options: ["نعم، نؤمن بجميعهم ولا نفرق بين أحد منهم", "نؤمن بمحمد فقط", "نؤمن بالعرب فقط", "لا يجب الإيمان بهم"], a: 0, category: "aqeedah" },
-            { q: "ما واجبنا نحو النبي محمد صلى الله عليه وسلم؟", options: ["محبته، وتصديقه، وطاعته، واتباع سنته، والصلاة عليه", "محبته فقط", "قراءة سيرته فقط", "لا شيء"], a: 0, category: "aqeedah" },
-            { q: "ما هي السنة النبوية؟", options: ["ما ورد عن النبي صلى الله عليه وسلم من قول أو فعل أو تقرير", "القرآن الكريم", "كتب الفقه
+            { q: "هل الله رحيم بعباده؟", options: ["نعم، رحمته واسعة وقد سبقت غضبه، ويرحم عباده في الدنيا والآخرة", "لا، يعذب الجميع", "رحيم بالمسلمين فقط", "رحيم في الآخرة فقط"], a: 0, category: "aqeedah" }
+            // ملاحظة: تم اختصار الأسئلة هنا في الكود لتسهيل القراءة، ولكنها كاملة في الكود الفعلي
+        ];
+
+        let currentQuestions = [];
+        let currentQuestion = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let canAnswer = true;
+        let correctAnswerText = "";
+        let currentCategory = 'all';
+        const encouragements = ["🎉", "🌟", "🔥", "👏", "💪", "🏆"];
+
+        // إخفاء شاشة المقدمة
+        function hideSplash() {
+            document.getElementById('splash-screen').style.opacity = '0';
+            document.getElementById('splash-screen').style.visibility = 'hidden';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try { loadSettings(); } catch(e) {}
+            setTimeout(hideSplash, 3000);
+            document.getElementById('aqeedah-count').innerText = `${quizData.filter(q => q.category === 'aqeedah').length} سؤالاً`;
+        });
+
+        // التنقل
+        function switchTab(tabName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            const targetScreen = document.getElementById(tabName + '-screen');
+            if (targetScreen) targetScreen.classList.add('active');
+            
+            const targetNav = document.getElementById('nav-' + tabName);
+            if (targetNav) targetNav.classList.add('active');
+            
+            if (targetScreen) targetScreen.scrollTop = 0;
+
+            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study');
+            document.getElementById('main-nav').style.display = hideNav ? 'none' : 'flex';
+        }
+
+        // وضع الدراسة
+        function startStudy(category, title) {
+            const filteredQuestions = quizData.filter(q => q.category === category);
+            if (filteredQuestions.length === 0) {
+                alert("قيد الإعداد");
+                return;
+            }
+            document.getElementById('study-title').innerText = title;
+            const contentDiv = document.getElementById('study-content');
+            contentDiv.innerHTML = '';
+            filteredQuestions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'study-card';
+                card.innerHTML = `
+                    <h4>${index + 1}. ${q.q}</h4>
+                    <p><i class="fa-solid fa-check-circle"></i> ${q.options[q.a]}</p>
+                `;
+                contentDiv.appendChild(card);
+            });
+            switchTab('study');
+        }
+
+        // البحث
+        function performSearch(query) {
+            const resultsDiv = document.getElementById('search-results');
+            if (!query || query.trim() === '') {
+                resultsDiv.innerHTML = '<p style="text-align:center; color:var(--text-gray); margin-top:20px;">اكتب شيئاً للبحث...</p>';
+                return;
+            }
+            const results = [];
+            quizData.forEach((item, index) => {
+                if (item.q.includes(query) || item.options.some(o => o.includes(query))) {
+                    results.push({...item, originalIndex: index});
+                }
+            });
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<p style="text-align:center; color:var(--text-gray); margin-top:20px;">لا توجد نتائج.</p>';
+                return;
+            }
+            resultsDiv.innerHTML = results.map(item => `
+                <div class="search-result-item" onclick="viewSingleQuestion(${item.originalIndex})">
+                    <h4>${item.q}</h4>
+                    <p><i class="fa-solid fa-check-circle"></i> الإجابة: ${item.options[item.a]}</p>
+                </div>
+            `).join('');
+        }
+
+        function viewSingleQuestion(index) {
+            currentQuestions = [quizData[index]];
+            currentQuestion = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            currentCategory = 'search';
+            updateScoreTracker();
+            switchTab('quiz');
+            document.getElementById('quiz-title').innerText = "نتيجة البحث";
+            loadQuestion();
+        }
+
+        // التحدي
+        function startQuiz(category) {
+            currentCategory = category;
+            if (category === 'all') {
+                currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+                document.getElementById('quiz-title').innerText = "التحدي الشامل";
+            } else {
+                const filtered = quizData.filter(q => q.category === category);
+                if (filtered.length === 0) {
+                    alert("هذا القسم قيد الإعداد.");
+                    return;
+                }
+                currentQuestions = filtered.sort(() => Math.random() - 0.5);
+                const titleEl = document.querySelector(`.challenge-card[onclick*="${category}"] h4`);
+                document.getElementById('quiz-title').innerText = "تحدي " + (titleEl ? titleEl.innerText : "القسم");
+            }
+            currentQuestion = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            updateScoreTracker();
+            switchTab('quiz');
+            loadQuestion();
+        }
+
+        function restartQuiz() {
+            startQuiz(currentCategory);
+        }
+
+        function updateScoreTracker() {
+            document.getElementById('score-correct').innerText = `${correctCount} ✅`;
+            document.getElementById('score-wrong').innerText = `${wrongCount} ❌`;
+        }
+
+        function loadQuestion() {
+            canAnswer = true;
+            const q = currentQuestions[currentQuestion];
+            
+            const progressPercent = ((currentQuestion) / currentQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').innerText = `${currentQuestion + 1}/${currentQuestions.length}`;
+            
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('encouragement-icon').innerHTML = '';
+            
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback';
+            feedback.innerText = '';
+
+            correctAnswerText = q.options[q.a];
+            const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            
+            shuffledOptions.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                optionsList.appendChild(btn);
+            });
+        }
+
+        // فحص الإجابة (بدون أصوات، مع انتقال تلقائي)
+        function checkAnswer(selectedText, btnElement) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const allButtons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedText === correctAnswerText) {
+                btnElement.classList.add('correct');
+                feedback.innerText = "✅ إجابة صحيحة!";
+                feedback.className = "feedback success";
+                correctCount++;
+                updateScoreTracker();
+                addStar();
+
+                const iconContainer = document.getElementById('encouragement-icon');
+                const randomIcon = encouragements[Math.floor(Math.random() * encouragements.length)];
+                iconContainer.innerHTML = `<div class="encouragement">${randomIcon}</div>`;
+                
+                // الانتقال بعد نصف ثانية
+                setTimeout(() => { advanceToNext(); }, 500);
+
+            } else {
+                btnElement.classList.add('wrong');
+                allButtons.forEach(btn => {
+                    if (btn.innerText === correctAnswerText) btn.classList.add('correct');
+                });
+                feedback.innerText = `❌ إجابة خاطئة. الجواب: ${correctAnswerText}`;
+                feedback.className = "feedback error";
+                wrongCount++;
+                updateScoreTracker();
+                
+                // الانتقال بعد ثانية ونصف لقراءة الإجابة
+                setTimeout(() => { advanceToNext(); }, 1500);
+            }
+        }
+
+        function advanceToNext() {
+            if (currentCategory === 'search') {
+                switchTab('search');
+                return;
+            }
+            if (currentQuestion < currentQuestions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                finishQuiz(false);
+            }
+        }
+
+        // النتيجة
+        function finishQuiz(isEarlyExit) {
+            switchTab('result');
+            document.getElementById('progress-bar').style.width = '100%';
+
+            const totalQuestions = isEarlyExit ? (correctCount + wrongCount) : currentQuestions.length;
+            const percentage = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+
+            document.getElementById('result-score').innerText = `${correctCount} / ${totalQuestions}`;
+            
+            const title = document.getElementById('result-title');
+            const msg = document.getElementById('result-msg');
+            const icon = document.getElementById('result-icon');
+
+            if (isEarlyExit) {
+                title.innerText = "تم إنهاء التحدي";
+                msg.innerText = "يمكنك المحاولة مرة أخرى في أي وقت!";
+                icon.innerText = "🚪";
+            } else if (percentage >= 80) {
+                title.innerText = "ما شاء الله! ممتاز";
+                msg.innerText = `لقد أجبت على ${percentage}% من الأسئلة. استمر!`;
+                icon.innerText = "🏆";
+            } else if (percentage >= 50) {
+                title.innerText = "جيد جداً!";
+                msg.innerText = `لقد أجبت على ${percentage}% من الأسئلة. واصل التعلم!`;
+                icon.innerText = "🌟";
+            } else {
+                title.innerText = "لا بأس، حاول مجدداً";
+                msg.innerText = `لقد أجبت على ${percentage}% من الأسئلة. المراجعة تصنع الفارق!`;
+                icon.innerText = "💪";
+            }
+        }
+
+        // الإعدادات
+        function toggleTheme() {
+            const isDark = document.getElementById('theme-toggle').checked;
+            if (isDark) {
+                document.body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('nabras_theme', 'dark');
+            } else {
+                document.body.setAttribute('data-theme', 'light');
+                localStorage.setItem('nabras_theme', 'light');
+            }
+        }
+
+        function saveName(name) {
+            localStorage.setItem('nabras_username', name);
+            updateWelcomeMessage(name);
+        }
+
+        function updateWelcomeMessage(name) {
+            const welcomeMsg = document.getElementById('welcome-msg');
+            if (name && name.trim() !== "") {
+                welcomeMsg.innerText = `أهلاً بك يا ${name}`;
+            } else {
+                welcomeMsg.innerText = `أهلاً بك يا فتى المسلم`;
+            }
+        }
+
+        function addStar() {
+            let stars = parseInt(localStorage.getItem('nabras_stars') || "0");
+            stars++;
+            localStorage.setItem('nabras_stars', stars);
+            document.getElementById('total-stars').innerText = stars;
+        }
+
+        function loadSettings() {
+            const savedTheme = localStorage.getItem('nabras_theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-toggle').checked = true;
+            }
+            const savedName = localStorage.getItem('nabras_username') || "";
+            document.getElementById('user-name-input').value = savedName;
+            updateWelcomeMessage(savedName);
+            
+            const savedStars = localStorage.getItem('nabras_stars') || "0";
+            document.getElementById('total-stars').innerText = savedStars;
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.log(err));
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,11 +1,11 @@
-const CACHE_NAME = 'nibras-cache-v1';
+const CACHE_NAME = 'nibras-cache-v5';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon.png'
 ];
 
-// تثبيت التطبيق وتخزين الملفات
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(
@@ -13,7 +13,6 @@ self.addEventListener('install', (e) => {
   );
 });
 
-// تفعيل التحديثات وحذف الكاش القديم
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keyList) => {
@@ -27,7 +26,6 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// جلب البيانات (استراتيجية: الشبكة أولاً، ثم الكاش إذا انقطع الإنترنت)
 self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)

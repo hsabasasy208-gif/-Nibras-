@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>نبراس - الفتى المسلم</title>
+    
+    <!-- ربط ملف الهوية لتثبيت التطبيق من المتصفح -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00C4B4">
+    
     <!-- استدعاء خط Cairo -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <!-- استدعاء الأيقونات -->
@@ -302,7 +307,7 @@
             </div>
         </div>
 
-        <!-- شاشة الإعدادات (تم تفعيلها) -->
+        <!-- شاشة الإعدادات -->
         <div id="settings-screen" class="screen">
             <div class="header"><div class="app-title">الإعدادات <span>.</span></div></div>
             
@@ -366,7 +371,7 @@
     </div>
 
     <script>
-        // 1. إخفاء شاشة المقدمة (يتم استدعاؤها تلقائياً أو عند الضغط)
+        // 1. إخفاء شاشة المقدمة
         function hideSplash() {
             const splash = document.getElementById('splash-screen');
             if(splash) {
@@ -375,12 +380,8 @@
             }
         }
 
-        // تشغيل التطبيق فور تحميل الصفحة
         document.addEventListener('DOMContentLoaded', () => {
-            // محاولة تحميل الإعدادات بأمان
             try { loadSettings(); } catch(e) { console.log("Storage not supported"); }
-            
-            // إخفاء المقدمة بعد 3.5 ثانية تلقائياً
             setTimeout(hideSplash, 3500);
         });
 
@@ -420,27 +421,29 @@
             }
         }
 
-        // 5. تحميل الإعدادات عند فتح التطبيق
+        // 5. تحميل الإعدادات
         function loadSettings() {
             try {
-                // الوضع الليلي
                 const savedTheme = localStorage.getItem('nabras_theme');
                 if (savedTheme === 'dark') {
                     document.body.setAttribute('data-theme', 'dark');
                     document.getElementById('theme-toggle').checked = true;
                 }
-
-                // الاسم
                 const savedName = localStorage.getItem('nabras_username') || "";
                 document.getElementById('user-name-input').value = savedName;
                 updateWelcomeMessage(savedName);
-
-                // النجوم
                 const savedStars = localStorage.getItem('nabras_stars') || 0;
                 document.getElementById('total-stars').innerText = savedStars;
-            } catch(e) {
-                console.log("لا يمكن حفظ الإعدادات في هذا المتصفح.");
-            }
+            } catch(e) {}
+        }
+
+        // 6. كود تفعيل التحديثات التلقائية وتثبيت التطبيق (Service Worker)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('تم تفعيل التحديثات التلقائية بنجاح'))
+                    .catch(err => console.log('خطأ في التحديثات', err));
+            });
         }
     </script>
 </body>

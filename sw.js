@@ -1,14 +1,19 @@
-const CACHE_NAME = 'nibras-v-final';
+const CACHE_NAME = 'nibras-cache-v-final';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './1797007105138.jpg'
 ];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => {
+      return Promise.all(
+        ASSETS.map(url => cache.add(url).catch(() => console.log('خطأ: ' + url)))
+      );
+    })
   );
 });
 

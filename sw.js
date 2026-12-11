@@ -1,7 +1,8 @@
-const CACHE_NAME = 'nibras-v-ultimate';
+const CACHE_NAME = 'nibras-v-final';
 const ASSETS = [
   './',
   './index.html',
+  './data.js',
   './manifest.json',
   './1797007105138.jpg'
 ];

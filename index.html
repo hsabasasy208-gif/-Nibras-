@@ -3,15 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>نبراس - الفتى المسلم</title>
+    <title>نِبراس الفتى المسلم</title>
     
-    <!-- ملفات التثبيت -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#00C4B4">
-    <link rel="icon" type="image/png" href="icon.png">
-    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/jpeg" href="1797007105138.jpg">
     
-    <!-- الخطوط والأيقونات -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -26,6 +23,10 @@
             --shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
             --border-radius: 24px;
             --border-color: #eee;
+            --success: #2ecc71;
+            --success-light: #d5f5e3;
+            --error: #e74c3c;
+            --error-light: #fadbd8;
         }
 
         [data-theme="dark"] {
@@ -36,6 +37,10 @@
             --primary-light: #1A3B38;
             --shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
             --border-color: #333;
+            --success: #27ae60;
+            --success-light: #145A32;
+            --error: #c0392b;
+            --error-light: #641E16;
         }
 
         * {
@@ -58,24 +63,16 @@
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             z-index: 9999; transition: opacity 0.6s ease, visibility 0.6s ease; cursor: pointer;
         }
-
         .splash-title {
-            font-size: 75px; font-weight: 800; color: var(--primary);
-            text-shadow: 0 15px 35px rgba(0, 196, 180, 0.3);
+            font-size: 45px; font-weight: 800; color: var(--primary); text-align: center;
+            text-shadow: 0 15px 35px rgba(0, 196, 180, 0.3); line-height: 1.3;
             animation: luxuriousReveal 2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
             opacity: 0; transform: scale(0.8); filter: blur(10px);
         }
-
-        .splash-greeting {
-            font-size: 16px; color: var(--text-gray); margin-top: 15px;
-            opacity: 0; animation: fadeInUp 1.2s 1s forwards;
-        }
-
         .splash-credit {
-            font-size: 14px; color: var(--text-dark); font-weight: 700; margin-top: 8px;
-            opacity: 0; animation: fadeInUp 1.2s 1.4s forwards;
+            font-size: 14px; color: var(--text-dark); font-weight: 700; margin-top: 25px;
+            opacity: 0; animation: fadeInUp 1.2s 1.2s forwards;
         }
-
         @keyframes luxuriousReveal { 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
         @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(15px); } 100% { opacity: 1; transform: translateY(0); } }
 
@@ -83,21 +80,23 @@
             width: 100%; max-width: 420px; height: 100vh; max-height: 900px;
             background-color: var(--bg-color); position: relative; overflow: hidden;
             box-shadow: 0 20px 50px rgba(0,0,0,0.1); display: flex; flex-direction: column;
-            transition: background-color 0.3s ease;
         }
 
         @media (min-width: 500px) {
             .app-container { height: 90vh; border-radius: 40px; border: 8px solid var(--card-bg); }
         }
 
-        .screen {
-            flex: 1; overflow-y: auto; padding: 24px 20px 100px 20px; display: none; 
-        }
-
+        .screen { flex: 1; overflow-y: auto; padding: 24px 20px 20px 20px; display: none; }
         .screen.active { display: block; }
+        
+        .quiz-container { padding-bottom: 20px; height: 100%; }
+        .quiz-container.active { display: flex; flex-direction: column; }
+        
+        .result-container { height: 100%; padding-bottom: 50px; }
+        .result-container.active { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .app-title { font-size: 26px; font-weight: 800; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .app-title { font-size: 22px; font-weight: 800; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
         .app-title span { color: var(--primary); }
         .avatar {
             width: 45px; height: 45px; background-color: var(--card-bg); border-radius: 50%;
@@ -108,7 +107,7 @@
         .hero-card {
             background: linear-gradient(135deg, var(--primary) 0%, #00A396 100%);
             border-radius: var(--border-radius); padding: 24px; color: #fff;
-            position: relative; overflow: hidden; box-shadow: 0 12px 24px rgba(0, 196, 180, 0.2); margin-bottom: 30px;
+            position: relative; overflow: hidden; box-shadow: 0 12px 24px rgba(0, 196, 180, 0.2); margin-bottom: 20px;
         }
         .hero-card::before {
             content: ''; position: absolute; top: -50px; right: -50px;
@@ -118,30 +117,151 @@
         .hero-card p { font-size: 14px; opacity: 0.9; margin-bottom: 20px; }
         .hero-btn {
             background-color: var(--card-bg); color: var(--primary); border: none;
-            padding: 10px 20px; border-radius: 12px; font-weight: 700; font-size: 14px;
+            padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 15px;
             cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s; width: 100%; justify-content: center;
         }
+        .hero-btn:active { transform: scale(0.95); }
+        
+        .challenge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 30px; }
+        .challenge-card {
+            background-color: var(--card-bg); border-radius: 20px; padding: 16px;
+            box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: transform 0.2s; text-align: center;
+        }
+        .challenge-card:active { transform: scale(0.96); }
+        .challenge-card .icon-box {
+            width: 50px; height: 50px; border-radius: 50%; background-color: var(--primary-light);
+            color: var(--primary); display: flex; justify-content: center; align-items: center;
+            font-size: 22px; margin-bottom: 10px;
+        }
+        .challenge-card h4 { font-size: 14px; font-weight: 700; color: var(--text-dark); }
 
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .section-header h3 { font-size: 18px; font-weight: 700; }
-        .categories-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-        .category-card {
-            background-color: var(--card-bg); border-radius: 20px; padding: 16px;
-            box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: flex-start;
-            cursor: pointer; transition: transform 0.2s;
+        
+        .sections-list { display: flex; flex-direction: column; gap: 12px; }
+        .section-item {
+            background-color: var(--card-bg); border-radius: 20px; padding: 16px 20px;
+            box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; transition: transform 0.2s; border-right: 4px solid var(--primary);
         }
-        .category-card:active { transform: scale(0.96); }
-        .icon-box {
-            width: 40px; height: 40px; border-radius: 12px; background-color: var(--primary-light);
-            color: var(--primary); display: flex; justify-content: center; align-items: center;
-            font-size: 18px; margin-bottom: 12px;
+        .section-item:active { transform: scale(0.98); }
+        .section-item-info { display: flex; align-items: center; gap: 15px; }
+        .section-item-icon {
+            width: 45px; height: 45px; border-radius: 14px; background-color: var(--primary-light);
+            color: var(--primary); display: flex; justify-content: center; align-items: center; font-size: 20px;
         }
-        .category-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: var(--text-dark); }
-        .category-card p { font-size: 12px; color: var(--text-gray); }
+        .section-item-text h4 { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text-dark); }
+        .section-item-text p { font-size: 12px; color: var(--text-gray); }
+        .section-item i.fa-chevron-left { color: var(--text-gray); font-size: 14px; }
 
-        .footer-credit { text-align: center; margin-top: 30px; padding-bottom: 20px; color: var(--text-gray); }
-        .footer-credit .greeting { font-size: 12px; margin-bottom: 6px; }
-        .footer-credit .credit { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+        .study-card {
+            background-color: var(--card-bg); border-radius: 16px; padding: 20px;
+            box-shadow: var(--shadow); margin-bottom: 16px; border-right: 4px solid var(--primary);
+        }
+        .study-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 12px; line-height: 1.6; color: var(--text-dark); }
+        .study-card p { font-size: 14px; color: var(--success); font-weight: 700; background-color: var(--success-light); padding: 10px; border-radius: 8px; }
+        
+        .back-btn {
+            background-color: var(--card-bg); color: var(--text-dark); border: 1px solid var(--border-color);
+            padding: 8px 16px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+            font-weight: 700; margin-bottom: 20px; font-family: 'Cairo';
+        }
+
+        .search-bar {
+            display: flex; background-color: var(--card-bg); border-radius: 16px;
+            padding: 10px 15px; box-shadow: var(--shadow); margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+        .search-bar i { color: var(--text-gray); font-size: 18px; margin-left: 10px; margin-top: 5px; }
+        .search-bar input {
+            flex: 1; border: none; background: transparent; color: var(--text-dark);
+            font-family: 'Cairo', sans-serif; font-size: 16px; outline: none;
+        }
+        .search-result-item {
+            background-color: var(--card-bg); padding: 16px; border-radius: 16px;
+            margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer;
+            border-right: 4px solid var(--primary); transition: transform 0.2s;
+        }
+        .search-result-item:active { transform: scale(0.98); }
+        .search-result-item h4 { font-size: 15px; margin-bottom: 8px; color: var(--text-dark); }
+        .search-result-item p { font-size: 13px; color: var(--primary); font-weight: 700; }
+
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .quiz-header h3 { font-size: 16px; color: var(--text-dark); font-weight: 800; }
+        
+        .score-tracker { display: flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 700; }
+        .score-badge { padding: 4px 8px; border-radius: 8px; display: flex; align-items: center; gap: 4px; }
+        .score-badge.correct { background-color: var(--success-light); color: var(--success); }
+        .score-badge.wrong { background-color: var(--error-light); color: var(--error); }
+        .score-badge.progress { background-color: var(--primary-light); color: var(--primary); }
+
+        .close-btn {
+            background: var(--error-light); color: var(--error); border: none;
+            width: 32px; height: 32px; border-radius: 50%; font-size: 14px;
+            cursor: pointer; display: flex; justify-content: center; align-items: center;
+        }
+        
+        .progress-bar-container {
+            width: 100%; height: 8px; background-color: var(--border-color);
+            border-radius: 10px; margin-bottom: 20px; overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%; background-color: var(--primary); width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .question-box {
+            background-color: var(--card-bg); border-radius: var(--border-radius); padding: 24px;
+            box-shadow: var(--shadow); margin-bottom: 20px; position: relative;
+        }
+
+        .question-text { font-size: 18px; font-weight: 700; line-height: 1.6; color: var(--text-dark); margin-bottom: 20px; }
+        
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn {
+            background-color: var(--bg-color); border: 2px solid var(--border-color);
+            padding: 15px 20px; border-radius: 16px; font-size: 16px; font-weight: 600;
+            color: var(--text-dark); text-align: right; cursor: pointer; transition: all 0.3s ease;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .option-btn:hover { border-color: var(--primary); }
+        .option-btn.correct { background-color: var(--success); color: #fff; border-color: var(--success); }
+        .option-btn.wrong { background-color: var(--error); color: #fff; border-color: var(--error); animation: shake 0.4s ease; }
+        .option-btn:disabled { cursor: default; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        .feedback { font-size: 16px; font-weight: 700; text-align: center; margin-top: 15px; display: none; }
+        .feedback.success { color: var(--success); display: block; }
+        .feedback.error { color: var(--error); display: block; }
+
+        .encouragement {
+            position: absolute; top: -20px; right: -20px; font-size: 40px;
+            animation: floatUp 1.5s ease forwards; opacity: 0; pointer-events: none;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            50% { transform: translateY(-20px) scale(1.2); opacity: 1; }
+            100% { transform: translateY(-40px) scale(1); opacity: 0; }
+        }
+
+        .result-icon { font-size: 80px; color: var(--primary); margin-bottom: 20px; }
+        .result-title { font-size: 24px; font-weight: 800; margin-bottom: 10px; }
+        .result-score { font-size: 48px; font-weight: 800; color: var(--success); margin-bottom: 20px; }
+        .result-msg { font-size: 16px; color: var(--text-gray); margin-bottom: 30px; }
+        .result-btns { display: flex; gap: 15px; width: 100%; }
+        .result-btn {
+            flex: 1; padding: 15px; border-radius: 16px; font-size: 16px; font-weight: 700; border: none; cursor: pointer;
+        }
+        .result-btn.primary { background-color: var(--primary); color: #fff; }
+        .result-btn.secondary { background-color: var(--primary-light); color: var(--primary); }
 
         .settings-card {
             background-color: var(--card-bg); border-radius: var(--border-radius);
@@ -155,7 +275,6 @@
         }
         .settings-info h4 { font-size: 16px; font-weight: 700; color: var(--text-dark); }
         .settings-info p { font-size: 12px; color: var(--text-gray); }
-
         .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider {
@@ -172,17 +291,15 @@
         .name-input {
             background-color: var(--bg-color); border: 1px solid var(--border-color);
             color: var(--text-dark); padding: 10px 15px; border-radius: 12px;
-            font-family: 'Cairo', sans-serif; font-size: 14px; width: 130px; text-align: left;
-            outline: none; transition: border-color 0.3s;
+            font-family: 'Cairo', sans-serif; font-size: 14px; width: 130px; text-align: left; outline: none;
         }
         .name-input:focus { border-color: var(--primary); }
-
         .stars-count { font-size: 18px; font-weight: 800; color: #FFD700; display: flex; align-items: center; gap: 5px; }
 
         .bottom-nav {
             position: absolute; bottom: 20px; left: 20px; right: 20px;
             background-color: var(--card-bg); border-radius: 30px;
-            display: flex; justify-content: space-between; padding: 12px 20px;
+            display: flex; justify-content: space-around; padding: 12px 20px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.08); z-index: 10;
         }
         .nav-item {
@@ -190,19 +307,18 @@
             color: var(--text-gray); text-decoration: none; font-size: 11px;
             font-weight: 600; cursor: pointer; transition: all 0.3s;
         }
-        .nav-item i { font-size: 22px; margin-bottom: 4px; transition: all 0.3s; }
+        .nav-item i { font-size: 22px; margin-bottom: 4px; }
         .nav-item.active { color: var(--primary); }
-        .nav-item.active i { transform: translateY(-2px); }
+        .nav-item:active { transform: scale(0.9); }
 
-        .empty-state { text-align: center; margin-top: 50px; color: var(--text-gray); }
-        .empty-state i { font-size: 50px; color: var(--primary-light); margin-bottom: 15px; }
+        .footer-credit { text-align: center; margin-top: 30px; padding-bottom: 20px; color: var(--text-gray); }
+        .footer-credit .credit { font-size: 14px; font-weight: 700; color: var(--text-dark); }
     </style>
 </head>
 <body data-theme="light">
 
     <div id="splash-screen" onclick="hideSplash()">
-        <div class="splash-title">نبراس</div>
-        <div class="splash-greeting">السلام عليكم ورحمة الله</div>
+        <div class="splash-title">نِبراس<br>الفتى المسلم</div>
         <div class="splash-credit">جمع وإعداد: يحيى النعسان</div>
     </div>
 
@@ -210,75 +326,210 @@
         
         <div id="home-screen" class="screen active">
             <div class="header">
-                <div class="app-title">نبراس <span>.</span></div>
+                <div class="app-title">نِبراس الفتى المسلم <span>.</span></div>
                 <div class="avatar"><i class="fa-solid fa-user"></i></div>
             </div>
 
             <div class="hero-card">
                 <h2 id="welcome-msg">أهلاً بك يا فتى المسلم</h2>
-                <p>طريقك الميسر لتعلم العقيدة، الفقه، والسيرة النبوية بأسلوب تفاعلي حديث.</p>
-                <button class="hero-btn" onclick="switchTab('challenges')">
-                    <i class="fa-solid fa-bolt"></i> ابدأ التحدي اليومي
+                <p>اختبر معلوماتك الآن في شتى علوم الكتاب الجامع.</p>
+                <button class="hero-btn" onclick="startQuiz('all')">
+                    <i class="fa-solid fa-bolt"></i> ابدأ التحدي الشامل
                 </button>
             </div>
 
             <div class="section-header">
-                <h3>أقسام الكتاب الجامع</h3>
-                <a href="#" onclick="switchTab('sections')" style="color:var(--primary); font-size:12px; font-weight:700; text-decoration:none;">عرض الكل</a>
+                <h3>تحديات الأقسام</h3>
             </div>
 
-            <div class="categories-grid">
-                <div class="category-card" onclick="switchTab('sections')">
+            <div class="challenge-grid">
+                <div class="challenge-card" onclick="startQuiz('aqeedah')">
                     <div class="icon-box"><i class="fa-solid fa-book-quran"></i></div>
-                    <h4>العقيدة والقيم</h4><p>150 سؤالاً</p>
+                    <h4>العقيدة</h4>
                 </div>
-                <div class="category-card" onclick="switchTab('sections')">
+                <div class="challenge-card" onclick="startQuiz('fiqh')">
                     <div class="icon-box"><i class="fa-solid fa-mosque"></i></div>
-                    <h4>الفقه والعبادات</h4><p>413 سؤالاً</p>
+                    <h4>الفقه</h4>
                 </div>
-                <div class="category-card" onclick="switchTab('sections')">
+                <div class="challenge-card" onclick="startQuiz('seerah')">
                     <div class="icon-box"><i class="fa-solid fa-kaaba"></i></div>
-                    <h4>السيرة النبوية</h4><p>100 سؤال</p>
+                    <h4>السيرة</h4>
                 </div>
-                <div class="category-card" onclick="switchTab('sections')">
+                <div class="challenge-card" onclick="startQuiz('sahaba')">
                     <div class="icon-box"><i class="fa-solid fa-users"></i></div>
-                    <h4>الصحابة والصحابيات</h4><p>150 سؤالاً</p>
+                    <h4>الصحابة</h4>
                 </div>
-                <div class="category-card" onclick="switchTab('sections')">
+                <div class="challenge-card" onclick="startQuiz('sunan')">
                     <div class="icon-box"><i class="fa-solid fa-sun"></i></div>
-                    <h4>السنن الثابتة</h4><p>جميع الأبواب</p>
+                    <h4>السنن</h4>
                 </div>
-                <div class="category-card" onclick="switchTab('sections')">
+                <div class="challenge-card" onclick="startQuiz('hadith')">
                     <div class="icon-box"><i class="fa-solid fa-scroll"></i></div>
-                    <h4>الأحاديث الصحيحة</h4><p>125 حديثاً</p>
+                    <h4>الأحاديث</h4>
                 </div>
-                <div class="category-card" onclick="switchTab('sections')" style="grid-column: span 2; flex-direction: row; align-items: center; gap: 15px;">
-                    <div class="icon-box" style="margin-bottom: 0;"><i class="fa-solid fa-language"></i></div>
-                    <div><h4>أصعب كلمات القرآن</h4><p>673 كلمة مع تفسيرها</p></div>
+                <div class="challenge-card" onclick="startQuiz('tajweed')">
+                    <div class="icon-box"><i class="fa-solid fa-microphone-lines"></i></div>
+                    <h4>التجويد</h4>
+                </div>
+                <div class="challenge-card" onclick="startQuiz('quran_words')">
+                    <div class="icon-box"><i class="fa-solid fa-language"></i></div>
+                    <h4>كلمات القرآن</h4>
                 </div>
             </div>
 
             <div class="footer-credit">
-                <div class="greeting">السلام عليكم ورحمة الله</div>
                 <div class="credit">جمع وإعداد: يحيى النعسان</div>
             </div>
         </div>
 
         <div id="sections-screen" class="screen">
             <div class="header"><div class="app-title">الأقسام <span>.</span></div></div>
-            <div class="empty-state">
-                <i class="fa-solid fa-layer-group"></i>
-                <h3>قريباً...</h3>
-                <p>سيتم إضافة الدروس هنا.</p>
+            
+            <div class="sections-list">
+                <div class="section-item" onclick="startStudy('aqeedah', 'العقيدة والقيم الإيمانية')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon"><i class="fa-solid fa-book-quran"></i></div>
+                        <div class="section-item-text">
+                            <h4>العقيدة والقيم الإيمانية</h4>
+                            <p id="aqeedah-count">150 سؤالاً</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('fiqh', 'الفقه والعبادات')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon"><i class="fa-solid fa-mosque"></i></div>
+                        <div class="section-item-text">
+                            <h4>الفقه والعبادات</h4>
+                            <p>413 سؤالاً</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('seerah', 'السيرة النبوية')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon"><i class="fa-solid fa-kaaba"></i></div>
+                        <div class="section-item-text">
+                            <h4>السيرة النبوية</h4>
+                            <p>100 سؤال</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('sahaba', 'الصحابة والصحابيات')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="section-item-text">
+                            <h4>الصحابة والصحابيات</h4>
+                            <p>150 سؤالاً</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('sunan', 'السنن النبوية الثابتة')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon"><i class="fa-solid fa-sun"></i></div>
+                        <div class="section-item-text">
+                            <h4>السنن النبوية الثابتة</h4>
+                            <p>جميع أبواب الحياة</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('hadith', 'الأحاديث النبوية الصحيحة')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon"><i class="fa-solid fa-scroll"></i></div>
+                        <div class="section-item-text">
+                            <h4>الأحاديث النبوية الصحيحة</h4>
+                            <p>125 حديثاً</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('tajweed', 'علم التجويد')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon"><i class="fa-solid fa-microphone-lines"></i></div>
+                        <div class="section-item-text">
+                            <h4>علم التجويد</h4>
+                            <p>قريباً...</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('quran_words', 'أصعب كلمات القرآن')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon"><i class="fa-solid fa-language"></i></div>
+                        <div class="section-item-text">
+                            <h4>أصعب كلمات القرآن</h4>
+                            <p>673 كلمة</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
             </div>
         </div>
 
-        <div id="challenges-screen" class="screen">
-            <div class="header"><div class="app-title">التحديات <span>.</span></div></div>
-            <div class="empty-state">
-                <i class="fa-solid fa-trophy"></i>
-                <h3>قريباً...</h3>
-                <p>هنا ستتمكن من خوض التحديات.</p>
+        <div id="study-screen" class="screen">
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <div class="header" style="margin-bottom: 10px;"><div class="app-title" id="study-title">الأسئلة</div></div>
+            <p style="color: var(--text-gray); margin-bottom: 20px; font-size: 14px;">مراجعة الأسئلة والأجوبة بالترتيب.</p>
+            <div id="study-content"></div>
+        </div>
+
+        <div id="search-screen" class="screen">
+            <div class="header"><div class="app-title">البحث <span>.</span></div></div>
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="ابحث عن سؤال، جواب، أو كلمة..." oninput="performSearch(this.value)">
+            </div>
+            <div id="search-results">
+                <p style="text-align:center; color:var(--text-gray); margin-top:20px;">اكتب شيئاً للبحث في قاعدة الأسئلة...</p>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="screen quiz-container">
+            <div class="quiz-header">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button class="close-btn" onclick="finishQuiz(true)"><i class="fa-solid fa-xmark"></i></button>
+                    <h3 id="quiz-title">التحدي</h3>
+                </div>
+                <div class="score-tracker">
+                    <span class="score-badge correct" id="score-correct">0 ✅</span>
+                    <span class="score-badge wrong" id="score-wrong">0 ❌</span>
+                    <span class="score-badge progress" id="progress-text">1/1</span>
+                </div>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div class="question-box" id="question-box">
+                <div id="encouragement-icon"></div>
+                <div class="question-text" id="question-text">جارٍ تحميل السؤال...</div>
+                <div class="options-list" id="options-list"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">السؤال التالي</button>
+        </div>
+
+        <div id="result-screen" class="screen result-container">
+            <div class="result-icon" id="result-icon">🏆</div>
+            <div class="result-title" id="result-title">أحسنت!</div>
+            <div class="result-score" id="result-score">0 / 0</div>
+            <div class="result-msg" id="result-msg">لقد أكملت التحدي بنجاح.</div>
+            
+            <div class="result-btns">
+                <button class="result-btn primary" onclick="restartQuiz()">إعادة التحدي</button>
+                <button class="result-btn secondary" onclick="switchTab('home')">الرئيسية</button>
             </div>
         </div>
 
@@ -288,10 +539,7 @@
             <div class="settings-card">
                 <div class="settings-info">
                     <div class="settings-icon"><i class="fa-solid fa-moon"></i></div>
-                    <div>
-                        <h4>الوضع الليلي</h4>
-                        <p>التبديل بين النهاري والليلي</p>
-                    </div>
+                    <div><h4>الوضع الليلي</h4><p>التبديل بين النهاري والليلي</p></div>
                 </div>
                 <label class="switch">
                     <input type="checkbox" id="theme-toggle" onchange="toggleTheme()">
@@ -302,10 +550,7 @@
             <div class="settings-card">
                 <div class="settings-info">
                     <div class="settings-icon" style="background-color:#FFF8E1; color:#FFD700;"><i class="fa-solid fa-star"></i></div>
-                    <div>
-                        <h4>عدد نجومي</h4>
-                        <p>مجموع النقاط التي جمعتها</p>
-                    </div>
+                    <div><h4>عدد نجومي</h4><p>مجموع النقاط التي جمعتها</p></div>
                 </div>
                 <div class="stars-count" id="total-stars">0</div>
             </div>
@@ -313,25 +558,21 @@
             <div class="settings-card">
                 <div class="settings-info">
                     <div class="settings-icon"><i class="fa-solid fa-user-pen"></i></div>
-                    <div>
-                        <h4>اسمي</h4>
-                        <p>تغيير الاسم المعروض</p>
-                    </div>
+                    <div><h4>اسمي</h4><p>تغيير الاسم المعروض</p></div>
                 </div>
                 <input type="text" id="user-name-input" class="name-input" placeholder="اكتب اسمك" oninput="saveName(this.value)">
             </div>
-            
         </div>
 
-        <div class="bottom-nav">
+        <div class="bottom-nav" id="main-nav">
             <div class="nav-item active" onclick="switchTab('home')" id="nav-home">
                 <i class="fa-solid fa-house"></i><span>الرئيسية</span>
             </div>
             <div class="nav-item" onclick="switchTab('sections')" id="nav-sections">
                 <i class="fa-solid fa-layer-group"></i><span>الأقسام</span>
             </div>
-            <div class="nav-item" onclick="switchTab('challenges')" id="nav-challenges">
-                <i class="fa-solid fa-trophy"></i><span>التحديات</span>
+            <div class="nav-item" onclick="switchTab('search')" id="nav-search">
+                <i class="fa-solid fa-magnifying-glass"></i><span>البحث</span>
             </div>
             <div class="nav-item" onclick="switchTab('settings')" id="nav-settings">
                 <i class="fa-solid fa-gear"></i><span>الإعدادات</span>
@@ -341,74 +582,135 @@
     </div>
 
     <script>
-        function hideSplash() {
-            const splash = document.getElementById('splash-screen');
-            if(splash) {
-                splash.style.opacity = '0';
-                splash.style.visibility = 'hidden';
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            try { loadSettings(); } catch(e) { console.log("Storage not supported"); }
-            setTimeout(hideSplash, 3500);
-        });
-
-        function switchTab(tabName) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById(tabName + '-screen').classList.add('active');
-            document.getElementById('nav-' + tabName).classList.add('active');
-            document.getElementById(tabName + '-screen').scrollTop = 0;
-        }
-
-        function toggleTheme() {
-            const isDark = document.getElementById('theme-toggle').checked;
-            if (isDark) {
-                document.body.setAttribute('data-theme', 'dark');
-                try { localStorage.setItem('nabras_theme', 'dark'); } catch(e){}
-            } else {
-                document.body.setAttribute('data-theme', 'light');
-                try { localStorage.setItem('nabras_theme', 'light'); } catch(e){}
-            }
-        }
-
-        function saveName(name) {
-            try { localStorage.setItem('nabras_username', name); } catch(e){}
-            updateWelcomeMessage(name);
-        }
-
-        function updateWelcomeMessage(name) {
-            const welcomeMsg = document.getElementById('welcome-msg');
-            if (name && name.trim() !== "") {
-                welcomeMsg.innerText = `أهلاً بك يا ${name}`;
-            } else {
-                welcomeMsg.innerText = `أهلاً بك يا فتى المسلم`;
-            }
-        }
-
-        function loadSettings() {
+        // الأصوات
+        let audioCtx = null;
+        function initAudio() {
             try {
-                const savedTheme = localStorage.getItem('nabras_theme');
-                if (savedTheme === 'dark') {
-                    document.body.setAttribute('data-theme', 'dark');
-                    document.getElementById('theme-toggle').checked = true;
-                }
-                const savedName = localStorage.getItem('nabras_username') || "";
-                document.getElementById('user-name-input').value = savedName;
-                updateWelcomeMessage(savedName);
-                const savedStars = localStorage.getItem('nabras_stars') || 0;
-                document.getElementById('total-stars').innerText = savedStars;
-            } catch(e) {}
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch(e){}
         }
 
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js')
-                    .then(reg => console.log('تم تفعيل التحديثات'))
-                    .catch(err => console.log('خطأ', err));
-            });
+        function playSound(type) {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+                } else if (type === 'start') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+                }
+            } catch (e) {}
         }
-    </script>
-</body>
-</html>
+
+        // قاعدة البيانات
+        const quizData = [
+            { q: "لماذا خلقنا الله تعالى؟", options: ["لنعبده وحده لا شريك له ونعرفه ونطيعه", "لنجمع المال والجاه", "لنلعب ونلهو في الأرض", "لا يوجد سبب محدد"], a: 0, category: "aqeedah" },
+            { q: "من هو ربنا وخالقنا؟", options: ["الله وحده، خالق كل شيء ومدبره", "الملائكة", "الأنبياء", "الشمس والقمر"], a: 0, category: "aqeedah" },
+            { q: "هل لله شريك في الخلق أو التدبير؟", options: ["لا، الله واحد أحد لا شريك له في ملكه ولا تدبيره", "نعم، له شركاء", "أحياناً يكون له شريك", "لا نعلم ذلك"], a: 0, category: "aqeedah" },
+            { q: "لمن نصرف العبادة؟", options: ["لله وحده؛ فالدعاء والرجاء والخوف والذبح والنذر لله وحده", "للأنبياء والأولياء", "للملائكة", "للصالحين"], a: 0, category: "aqeedah" },
+            { q: "ما أعظم أمر أمرنا الله به؟", options: ["توحيد الله وإفراده بالعبادة", "الصلاة فقط", "الزكاة", "بر الوالدين"], a: 0, category: "aqeedah" },
+            { q: "ما أعظم نهي نهانا الله عنه؟", options: ["الشرك بالله وهو أن يجعل الإنسان مع الله شريكاً في العبادة", "السرقة", "الكذب", "عقوق الوالدين"], a: 0, category: "aqeedah" },
+            { q: "هل الله غني عن عبادتنا؟", options: ["نعم، هو غني عن العالمين ونحن الفقراء المحتاجون إليه", "لا، يحتاج لعبادتنا", "نعم، ولكنه يغضب إن لم نعبده", "لا نعلم"], a: 0, category: "aqeedah" },
+            { q: "ما معنى أن الله سميع بصير؟", options: ["يسمع كل صوت ولا يخفى عليه شيء، ويرى كل شيء مهما دق أو خفي", "يسمع فقط الأصوات العالية", "يرى فقط ما نفعله علناً", "يسمع الملائكة فقط"], a: 0, category: "aqeedah" },
+            { q: "هل يعلم الله ما في قلوبنا وما نخفيه؟", options: ["نعم، يعلم السر والعلانية وما تخفي الصدور", "لا، يعلم الظاهر فقط", "يعلم ما نقوله فقط", "يعلم بعد أن نفعل"], a: 0, category: "aqeedah" },
+            { q: "هل الله قادر على كل شيء؟", options: ["نعم، لا يعجزه شيء في الأرض ولا في السماء", "لا، هناك أشياء لا يقدر عليها", "يقدر على بعض الأشياء", "لا نعلم"], a: 0, category: "aqeedah" },
+            { q: "ما معنى أن الله هو الرزاق؟", options: ["هو الذي يرزق جميع المخلوقات: الإنسان والحيوان والطير وكل دابة", "يرزق المسلمين فقط", "يرزق من يعمل فقط", "يرزق الأنبياء فقط"], a: 0, category: "aqeedah" },
+            { q: "هل يظلم الله أحداً؟", options: ["لا، الله عدل وحكيم ولا يظلم أحداً مثقال ذرة", "نعم، يظلم الكفار", "أحياناً يظلم", "لا نعلم"], a: 0, category: "aqeedah" },
+            { q: "ما معنى التوكل على الله؟", options: ["اعتماد القلب على الله في جلب الخير ودفع الشر مع الأخذ بالأسباب المشروعة", "ترك العمل والجلوس في المسجد", "الدعاء فقط دون فعل شيء", "الاعتماد على الناس"], a: 0, category: "aqeedah" },
+            { q: "ما معنى الإخلاص في العبادة؟", options: ["أن نريد بعملنا وجه الله ورضاه وحده، لا رياء ولا سمعة", "أن نعبد الله ونحن نرى الناس", "أن نعمل لنمدح من الناس", "أن نصلي فقط في المسجد"], a: 0, category: "aqeedah" },
+            { q: "ما معنى التوبة؟", options: ["الرجوع إلى الله، والندم على الذنب، والإقلاع عنه، والعزم على عدم العودة إليه", "الاستغفار باللسان فقط", "ترك الصلاة", "فعل الذنب ثم نسيانه"], a: 0, category: "aqeedah" },
+            { q: "ما معنى الاستغفار؟", options: ["طلب المغفرة والستر من الله عند التقصير أو الذنب", "طلب الرزق", "طلب الجنة فقط", "الدعاء على الآخرين"], a: 0, category: "aqeedah" },
+            { q: "هل باب التوبة مفتوح؟", options: ["نعم، يقبل الله توبة التائب ما دام في الحياة ولم تغرغر روحه أو تطلع الشمس من مغربها", "لا، أغلق باب التوبة", "مفتوح للأنبياء فقط", "مفتوح للصالحين فقط"], a: 0, category: "aqeedah" },
+            { q: "ما معنى الحياء من الله؟", options: ["أن نستحي من الله فلا نفعل ما يغضبه ونحن نعلم أنه يرانا ويسمعنا", "أن نختبئ من الناس", "أن لا نتكلم مع أحد", "أن نفعل المعصية سراً"], a: 0, category: "aqeedah" },
+            { q: "ما معنى مراقبة الله؟", options: ["دوام استحضار علم الله وإحاطته بنا في السر والعلن", "مراقبة الناس", "مراقبة النفس فقط", "مراقبة الأفعال الظاهرة فقط"], a: 0, category: "aqeedah" },
+            { q: "ما معنى الشكر لله؟", options: ["الاعتراف بنعمة الله بالقلب، والثناء عليه باللسان، وصرف النعمة في طاعته", "قول الحمد لله فقط", "استخدام النعمة في المعصية", "التفاخر بالنعم"], a: 0, category: "aqeedah" },
+            { q: "ما معنى الخشية من الله؟", options: ["خوف مقرون بالعلم والتعظيم لله، يدفع إلى الطاعة ويبعد عن المعصية", "الخوف من الناس", "الخوف من الفقر", "الخوف من المستقبل"], a: 0, category: "aqeedah" },
+            { q: "ما معنى الرجاء في الله؟", options: ["حسن الظن بالله والطمع في رحمته وثوابه مع العمل الصالح", "الأمل في الدنيا فقط", "اليأس من رحمة الله", "الاعتماد على الذات"], a: 0, category: "aqeedah" },
+            { q: "لماذا نجمع بين الخوف من الله والرجاء فيه؟", options: ["لأن الخوف يحفظنا من التساهل والمعصية، والرجاء يحفظنا من اليأس والقنوط", "لأنهما متساويان", "لأن الخوف فقط هو المطلوب", "لأن الرجاء فقط هو المطلوب"], a: 0, category: "aqeedah" },
+            { q: "ما معنى أن الله هو الحي القيوم؟", options: ["الحي الذي له الحياة الكاملة الدائمة، والقيوم القائم بنفسه والمقيم لشؤون كل المخلوقات", "الذي ينام ويستيقظ", "الذي خلق نفسه", "الذي يحتاج للطعام"], a: 0, category: "aqeedah" },
+            { q: "هل الدعاء عبادة؟", options: ["نعم، الدعاء من أعظم العبادات، وبه نلجأ إلى الله في كل حاجة", "لا، مجرد طلب حاجة", "عبادة فقط في رمضان", "لا، الدعاء مكروه"], a: 0, category: "aqeedah" },
+            { q: "لمن نستعين إذا ضاقت بنا الأمور؟", options: ["نستعين بالله وحده، ونبذل السبب المشروع الذي أمرنا الله به", "نستعين بالأولياء", "نستعين بالمال", "نستعين بالكهان"], a: 0, category: "aqeedah" },
+            { q: "ما حكم الحلف بغير الله؟", options: ["لا يجوز؛ لأن الحلف تعظيم، ولا يُعظم غير الله، فنحلف بالله وحده", "جائز", "مكروه فقط", "جائز في حالة الخوف"], a: 0, category: "aqeedah" },
+            { q: "ما معنى الهداية؟", options: ["توفيق الله للعبد وإرشاده إلى الحق والعمل به", "الهداية من الناس", "معرفة الطريق فقط", "الهداية بالمال"], a: 0, category: "aqeedah" },
+            { q: "من الذي يهدي القلوب إلى الإيمان؟", options: ["الله وحده هو الهادي", "الأنبياء يهدون القلوب", "العلماء يهدون القلوب", "المجتمع"], a: 0, category: "aqeedah" },
+            { q: "ما معنى المحبة الإيمانية؟", options: ["أن نحب الله فوق كل شيء، ونحب رسوله صلى الله عليه وسلم، ونحب المؤمنين والطاعات لأجل الله", "أن نحب الدنيا", "أن نحب الناس فقط", "أن نحب أنفسنا فقط"], a: 0, category: "aqeedah" },
+            { q: "هل الله رحيم بعباده؟", options: ["نعم، رحمته واسعة وقد سبقت غضبه، ويرحم عباده في الدنيا والآخرة", "لا، يعذب الجميع", "رحيم بالمسلمين فقط", "رحيم في الآخرة فقط"], a: 0, category: "aqeedah" },
+            { q: "ما معنى أن الله هو العليم الحكيم؟", options: ["العليم بكل شيء، والحكيم الذي يضع كل شيء في موضعه الصحيح بحكمة وعدل", "العليم بأفعال العباد الظاهرة فقط", "الحكيم في أمور الدنيا فقط", "العليم بالمستقبل فقط"], a: 0, category: "aqeedah" },
+            { q: "لماذا نحتاج إلى معرفة الله؟", options: ["لأن معرفة الله هي أصل الدين، وبها تطمئن النفوس وتستقيم الحياة", "لتكثر المعلومات فقط", "لمعرفة الناس", "لا نحتاج لمعرفته"], a: 0, category: "aqeedah" },
+            { q: "ما هي شهادة التوحيد؟", options: ["شهادة أن لا إله إلا الله، أي لا معبود بحق سوى الله", "شهادة أن محمداً رسول الله", "الصلاة والزكاة", "الحج والصوم"], a: 0, category: "aqeedah" },
+            { q: "ما هي شهادة الرسالة؟", options: ["شهادة أن محمداً رسول الله، أي تصديقه فيما أخبر وطاعته فيما أمر واجتناب ما نهى عنه", "شهادة أن لا إله إلا الله", "قراءة القرآن", "الصلاة على النبي"], a: 0, category: "aqeedah" },
+            { q: "من هم الملائكة؟", options: ["مخلوقات خلقها الله من نور، عباد مكرمون لا يعصون الله ما أمرهم ويفعلون ما يؤمرون", "مخلوقات من نار", "مخلوقات من طين", "مخلوقات من ماء"], a: 0, category: "aqeedah" },
+            { q: "هل الملائكة ذكور أم إناث؟", options: ["ليسوا ذكوراً ولا إناثاً، ولا يأكلون ولا يشربون ولا يتناكحون", "ذكور", "إناث", "لا نعلم"], a: 0, category: "aqeedah" },
+            { q: "من الملك الموكل بإنزال الوحي؟", options: ["جبريل عليه السلام", "ميكائيل", "إسرافيل", "ملك الموت"], a: 0, category: "aqeedah" },
+            { q: "من الملك الموكل بقبض الأرواح؟", options: ["ملك الموت وأعوانه بأمر الله تعالى", "جبريل", "إسرافيل", "ميكائيل"], a: 0, category: "aqeedah" },
+            { q: "من الملك الموكل بالنفخ في الصور؟", options: ["إسرافيل عليه السلام", "جبريل", "ميكائيل", "ملك الموت"], a: 0, category: "aqeedah" },
+            { q: "من الملائكة الموكلون بالمطر والنبات؟", options: ["ميكائيل عليه السلام ومن معه من الملائكة بأمر الله", "جبريل", "إسرافيل", "ملك الموت"], a: 0, category: "aqeedah" },
+            { q: "من هم الكرام الكاتبون؟", options: ["ملائكة موكلون بكتابة أقوال وأعمال كل إنسان من خير وشر", "ملائكة يحفظون الإنسان", "ملائكة المطر", "ملائكة الموت"], a: 0, category: "aqeedah" },
+            { q: "من هم المعقبات؟", options: ["ملائكة يحفظون الإنسان بأمر الله من أمامه ومن خلفه", "ملائكة المطر", "ملائكة النار", "الكرام الكاتبون"], a: 0, category: "aqeedah" },
+            { q: "هل نرى الملائكة في صورهم الحقيقية في الدنيا؟", options: ["الأصل أننا لا نراهم بأبصارنا في الدنيا، وقد رأهم النبي صلى الله عليه وسلم في صورهم", "نعم نراهم دائماً", "نراهم في الليل فقط", "لا يوجد ملائكة"], a: 0, category: "aqeedah" },
+            { q: "ما واجبنا نحو الملائكة؟", options: ["الإيمان بهم، واحترامهم، وعدم أذيتهم أو بغضهم، وحب من يحبهم الله", "عبادتهم", "تجاهلهم", "بغضهم"], a: 0, category: "aqeedah" },
+            { q: "من هم الجن؟", options: ["مخلوقات خلقها الله من نار، وهم عالم غيبي مكلفون بالعبادة مثل الإنس", "مخلوقات من نور", "مخلوقات من طين", "مخلوقات من ماء"], a: 0, category: "aqeedah" },
+            { q: "هل في الجن مؤمنون وصالحون وكفار وعصاة؟", options: ["نعم، منهم المسلمون الصالحون، ومنهم الكافرون والظالمون", "كلهم كفار", "كلهم مسلمون", "لا يوجد جن"], a: 0, category: "aqeedah" },
+            { q: "هل الجن يعلمون الغيب؟", options: ["لا، لا يعلمون الغيب، وقد أوضح القرآن ذلك في قصة موت سليمان عليه السلام", "نعم يعلمون الغيب", "يعلمون المستقبل فقط", "يعلمون الماضي فقط"], a: 0, category: "aqeedah" },
+            { q: "من هو إبليس؟", options: ["هو من الجن، عصى ربه وتكبر حين أمر بالسجود لآدم، فصار عدواً للإنسان", "من الملائكة", "من الإنس", "نبي من أنبياء الله"], a: 0, category: "aqeedah" },
+            { q: "ما هدف الشياطين من الإنسان؟", options: ["الوسوسة وإغواء الناس وصرفهم عن طاعة الله وعن الحق والخير", "مساعدتهم", "إسعادهم", "تعليمهم"], a: 0, category: "aqeedah" },
+            { q: "كيف نحصن أنفسنا من وسوسة الشيطان؟", options: ["بالاستعاذة بالله من الشيطان الرجيم، وقراءة القرآن، وذكر الله، والمحافظة على الصلاة", "بالنوم الكثير", "بالابتعاد عن المسجد", "بترك الصلاة"], a: 0, category: "aqeedah" },
+            { q: "هل يستطيع الشيطان إجبار الإنسان على المعصية؟", options: ["لا، الشيطان يوسوس ويزين، أما الفعل والاختيار فبيد الإنسان", "نعم يجبره", "نعم في بعض الأحيان", "لا نعلم"], a: 0, category: "aqeedah" },
+            { q: "ما هو اللوح المحفوظ؟", options: ["كتاب عظيم عند الله كتب فيه مقادير كل شيء في الكون قبل أن يخلق الله الخلق", "القرآن الكريم", "التوراة", "الإنجيل"], a: 0, category: "aqeedah" },
+            { q: "ما هو القلم؟", options: ["مخلوق عظيم خلقه الله وأمره أن يكتب في اللوح المحفوظ مقادير كل شيء إلى قيام الساعة", "قلم عادي", "شيء لا وجود له", "من الملائكة"], a: 0, category: "aqeedah" },
+            { q: "ما هو العرش؟", options: ["أعظم مخلوقات الله وسقف المخلوقات، وهو مخلوق عظيم يليق بعظمة خالقه", "الكرسي", "الجنة", "السماء الدنيا"], a: 0, category: "aqeedah" },
+            { q: "ما هو الكرسي؟", options: ["مخلوق عظيم وسع السماوات والأرض، كما ورد في آية الكرسي", "العرش", "الأرض", "الشمس"], a: 0, category: "aqeedah" },
+            { q: "ما معنى الغيب؟", options: ["كل ما غاب عن حواسنا وعلمنا مما أخبر الله به أو رسوله أو استأثر الله بعلمه", "ما نراه فقط", "ما نسمعه فقط", "المستقبل القريب فقط"], a: 0, category: "aqeedah" },
+            { q: "من الذي يعلم الغيب وحده؟", options: ["الله تعالى وحده هو عالم الغيب والشهادة", "الأنبياء", "الملائكة", "الجن"], a: 0, category: "aqeedah" },
+            { q: "هل يجوز تصديق المنجمين أو العرافين أو السحرة؟", options: ["لا يجوز؛ لأنهم يدعون علم الغيب أو يستعينون بالشياطين، وهذا كفر وضلال", "نعم يجوز", "يجوز في بعض الأحيان", "لا بأس بهم"], a: 0, category: "aqeedah" },
+            { q: "ما حكم السحر؟", options: ["السحر محرم ومن أعظم الكبائر، وهو كفر لما فيه من الشرك", "مكروه فقط", "مباح", "مستحب"], a: 0, category: "aqeedah" },
+            { q: "ما هي الرقية الشرعية؟", options: ["العلاج والوقاية بالقرآن الكريم والأدعية النبوية الصحيحة مع الاعتماد على الله", "السحر", "الشعوذة", "التنجيم"], a: 0, category: "aqeedah" },
+            { q: "هل الرقية الشرعية نافعة؟", options: ["نعم، وهي من الأسباب المشروعة التي نفعها الله في شفاء الأمراض والوساوس", "لا، غير نافعة", "نافعة للسحر فقط", "نافعة للأمراض الجسدية فقط"], a: 0, category: "aqeedah" },
+            { q: "ما هي العين؟", options: ["إصابة قد يقع بها ضرر بإذن الله عند الإعجاب بشيء دون بركة أو ذكر لله", "مرض نفسي", "سحر", "حسد"], a: 0, category: "aqeedah" },
+            { q: "ماذا نقول إذا رأينا ما يعجبنا في أنفسنا أو غيرنا؟", options: ["نقول: ما شاء الله لا قوة إلا بالله أو بارك الله فيه لندعو بالبركة", "لا نقول شيئاً", "نقول: هذا جميل", "نحسد"], a: 0, category: "aqeedah" },
+            { q: "ما هو الحسد؟", options: ["تمني زوال النعمة عن غيرنا، وهو خلق مذموم يضر صاحبه ويفسد القلب", "الإعجاب بالنعمة", "الصدقة", "الدعاء"], a: 0, category: "aqeedah" },
+            { q: "كيف نعالج الحسد في قلوبنا؟", options: ["بسلامة الصدر، والرضا بقسمة الله، والدعاء بالبركة لمن أنعم الله عليه", "بالابتعاد عن الناس", "بالحسد أكثر", "بترك الصلاة"], a: 0, category: "aqeedah" },
+            { q: "هل الموت حق؟", options: ["نعم، كل نفس ذائقة الموت، ولا مهرب لأحد منه", "لا، يمكن الخلود", "نعم للكفار فقط", "لا نعلم"], a: 0, category: "aqeedah" },
+            { q: "ما هو البرزخ؟", options: ["المرحلة الفاصلة بين الموت والبعث يوم القيامة", "الجنة", "النار", "الحياة الدنيا"], a: 0, category: "aqeedah" },
+            { q: "هل هناك نعيم أو عذاب في القبر؟", options: ["نعم الروح والبدن ينعمان أو يعذبان في البرزخ بحسب حال العبد وعمله", "لا يوجد", "للمؤمنين فقط", "للكافرين فقط"], a: 0, category: "aqeedah" },
+            { q: "من هم الملكان اللذان يسألان الميت في قبره؟", options: ["منكر ونكير عليهما السلام يسألان العبد عن ربه ودينه ونبيه", "جبريل وميكائيل", "إسرافيل وملك الموت", "هاروت وماروت"], a: 0, category: "aqeedah" },
+            { q: "ما هي الأسئلة الثلاثة في القبر؟", options: ["من ربك؟ وما دينك؟ ومن نبيك؟", "من أبوك؟ وما اسمك؟ وأين تسكن؟", "كم عمرك؟ وما عملك؟ وكم مالك؟", "من خلقك؟ ولما خلقت؟"], a: 0, category: "aqeedah" },
+            { q: "ما الذي يثبت المؤمن عند سؤال القبر؟", options: ["الإيمان الصادق والعمل الصالح وتثبيت الله تعالى له", "المال", "الأولاد", "النسب"], a: 0, category: "aqeedah" },
+            { q: "هل روح الإنسان تبقى بعد الموت؟", options: ["نعم، الروح لا تفنى بالموت بل تنتقل إلى عالم البرزخ", "لا، تفنى", "تعود للدنيا", "تتحول لطائر"], a: 0, category: "aqeedah" },
+            { q: "هل يموت أهل الجنة أو أهل النار بعد دخولهم؟", options: ["لا الجنة خلود ونعيم أبدي، والنار خلود وعذاب لمن يستحقها أبدياً", "نعم يموتون", "أهل الجنة فقط", "أهل النار فقط"], a: 0, category: "aqeedah" },
+            { q: "لماذا نؤمن بعالم الغيب؟", options: ["لأن الإيمان بالغيب يميز المؤمن الصادق الذي يصدق ربه ورسوله دون أن يرى الغيب بعينه", "لأننا نراه", "لأنه سهل", "لا نؤمن به"], a: 0, category: "aqeedah" },
+            { q: "ما هي الكتب السماوية؟", options: ["الكتب التي أنزلها الله على رسله لهداية الناس", "الكتب العلمية", "كتب التاريخ", "كتب الفلسفة"], a: 0, category: "aqeedah" },
+            { q: "ما أعظم الكتب السماوية؟", options: ["القرآن الكريم، والتوراة، والإنجيل، والزبور", "القرآن فقط", "التوراة فقط", "الكتب الأدبية"], a: 0, category: "aqeedah" },
+            { q: "ما هو القرآن الكريم؟", options: ["كلام الله المنزل على النبي محمد صلى الله عليه وسلم المعجز في لفظه ومعناه، المتعبد بتلاوته", "كلام البشر", "كتاب تاريخي", "شعر عربي"], a: 0, category: "aqeedah" },
+            { q: "هل القرآن محفوظ من التحريف؟", options: ["نعم، حفظه الله تعالى من الزيادة والنقصان والتحريف إلى يوم القيامة", "لا، حرف", "حرف جزء منه", "لا نعلم"], a: 0, category: "aqeedah" },
+            { q: "لماذا أنزل القرآن الكريم؟", options: ["ليخرج الناس من الظلمات إلى النور، ويكون دستوراً للهداية والرحمة والحق", "للقراءة فقط", "للتعلم فقط", "للتبرك فقط"], a: 0, category: "aqeedah" },
+            { q: "ما الفرق بين النبي والرسول؟", options: ["النبي من أوحى الله إليه ليجدد شريعة رسول قبله. الرسول من أوحى الله إليه بشريعة جديدة وأمره بتبليغها", "النبي هو الرسول، لا فرق بينهما", "النبي يوحى إليه في المنام فقط", "الرسول لا يوحى إليه بالكتب"], a: 0, category: "aqeedah" },
+            { q: "من أول الأنبياء؟", options: ["آدم عليه السلام", "نوح عليه السلام", "إبراهيم عليه السلام", "محمد صلى الله عليه وسلم"], a: 0, category: "aqeedah" },
+            { q: "من أول الرسل إلى أهل الأرض بعد وقوع الشرك؟", options: ["نوح عليه السلام", "آدم عليه السلام", "إبراهيم عليه السلام", "موسى عليه السلام"], a: 0, category: "aqeedah" },
+            { q: "من هم أولو العزم من الرسل؟", options: ["خمسة من أعظم الرسل: نوح، وإبراهيم، وموسى، وعيسى، ومحمد عليهم الصلاة والسلام", "آدم ونوح", "موسى وعيسى", "إبراهيم ومحمد"], a: 0, category: "aqeedah" },
+            { q: "من خاتم الأنبياء والمرسلين؟", options: ["محمد صلى الله عليه وسلم، ولا نبي ولا رسول بعده", "عيسى عليه السلام", "موسى عليه السلام", "إبراهيم عليه السلام"], a: 0, category: "aqeedah" },
+            { q: "إلى من أرسل نبينا محمد صلى الله عليه وسلم؟", options: ["أرسل إلى الناس كافة العرب والعجم، والإنس والجن، إلى قيام الساعة", "للعرب فقط", "لأهل مكة فقط", "للإنس فقط"], a: 0, category: "aqeedah" },
+            { q: "ما صفات الأنبياء والرسل؟", options: ["الصدق والأمانة والفطنة وتبليغ ما أمروا به", "القوة الجسدية", "المال والجاه", "الفصاحة فقط"], a: 0, category: "aqeedah" },
+            { q: "هل الرسل معصومون في تبليغ الوحي؟", options: ["نعم، معصومون في تبليغ رسالات ربهم عن الخطأ والكذب والكتمان", "لا، يجوز عليهم الخطأ", "معصومون في أمور الدنيا فقط", "لا نعلم"], a: 0, category: "aqeedah" },
+            { q: "هل يجب الإيمان بجميع الأنبياء والرسل؟", options: ["نعم، نؤمن بجميعهم ولا نفرق بين أحد منهم", "نؤمن بمحمد فقط", "نؤمن بالعرب فقط", "لا يجب الإيمان بهم"], a: 0, category: "aqeedah" },
+            { q: "ما واجبنا نحو النبي محمد صلى الله عليه وسلم؟", options: ["محبته، وتصديقه، وطاعته، واتباع سنته، والصلاة عليه", "محبته فقط", "قراءة سيرته فقط", "لا شيء"], a: 0, category: "aqeedah" },
+            { q: "ما هي السنة النبوية؟", options: ["ما ورد عن النبي صلى الله عليه وسلم من قول أو فعل أو تقرير", "القرآن الكريم", "كتب الفقه

@@ -347,6 +347,10 @@
                     <div class="icon-box"><i class="fa-solid fa-book-quran"></i></div>
                     <h4>العقيدة</h4>
                 </div>
+                <div class="challenge-card" onclick="startQuiz('sahaba')">
+                    <div class="icon-box"><i class="fa-solid fa-users"></i></div>
+                    <h4>الصحابة</h4>
+                </div>
                 <div class="challenge-card" onclick="startQuiz('fiqh')">
                     <div class="icon-box"><i class="fa-solid fa-mosque"></i></div>
                     <h4>الفقه</h4>
@@ -354,10 +358,6 @@
                 <div class="challenge-card" onclick="startQuiz('seerah')">
                     <div class="icon-box"><i class="fa-solid fa-kaaba"></i></div>
                     <h4>السيرة</h4>
-                </div>
-                <div class="challenge-card" onclick="startQuiz('sahaba')">
-                    <div class="icon-box"><i class="fa-solid fa-users"></i></div>
-                    <h4>الصحابة</h4>
                 </div>
                 <div class="challenge-card" onclick="startQuiz('sunan')">
                     <div class="icon-box"><i class="fa-solid fa-sun"></i></div>
@@ -391,7 +391,18 @@
                         <div class="section-item-icon"><i class="fa-solid fa-book-quran"></i></div>
                         <div class="section-item-text">
                             <h4>العقيدة والقيم الإيمانية</h4>
-                            <p id="aqeedah-count">150 سؤالاً</p>
+                            <p id="aqeedah-count">0 سؤالاً</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('sahaba', 'الصحابة والصحابيات')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="section-item-text">
+                            <h4>الصحابة والصحابيات</h4>
+                            <p id="sahaba-count">0 سؤالاً</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
@@ -403,28 +414,6 @@
                         <div class="section-item-text">
                             <h4>الفقه والعبادات</h4>
                             <p>413 سؤالاً</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-chevron-left"></i>
-                </div>
-
-                <div class="section-item" onclick="alert('قريباً')">
-                    <div class="section-item-info">
-                        <div class="section-item-icon"><i class="fa-solid fa-kaaba"></i></div>
-                        <div class="section-item-text">
-                            <h4>السيرة النبوية</h4>
-                            <p>100 سؤال</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-chevron-left"></i>
-                </div>
-
-                <div class="section-item" onclick="alert('قريباً')">
-                    <div class="section-item-info">
-                        <div class="section-item-icon"><i class="fa-solid fa-users"></i></div>
-                        <div class="section-item-text">
-                            <h4>الصحابة والصحابيات</h4>
-                            <p>150 سؤالاً</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
@@ -533,10 +522,16 @@
 
     </div>
 
-    <!-- ربط ملف الأسئلة -->
+    <!-- ربط ملفات الأسئلة (لا تحذف هذه الأسطر) -->
     <script src="data.js"></script>
+    <script src="sahaba.js"></script>
 
     <script>
+        // دمج جميع الأسئلة في مكان واحد
+        let finalData = [];
+        if (typeof quizData !== 'undefined') finalData = finalData.concat(quizData);
+        if (typeof sahabaData !== 'undefined') finalData = finalData.concat(sahabaData);
+
         let currentQuestions = [];
         let currentQuestion = 0;
         let correctCount = 0;
@@ -544,6 +539,7 @@
         let canAnswer = true;
         let correctAnswerText = "";
         let currentCategory = 'all';
+        let advanceTimeout;
         const encouragements = ["🎉", "🌟", "🔥", "👏", "💪", "🏆"];
 
         function hideSplash() {
@@ -554,10 +550,13 @@
         window.addEventListener('load', () => {
             try { loadSettings(); } catch(e) {}
             setTimeout(hideSplash, 3000);
-            const aqeedahCount = document.getElementById('aqeedah-count');
-            if (aqeedahCount) {
-                aqeedahCount.innerText = `${quizData.filter(q => q.category === 'aqeedah').length} سؤالاً`;
-            }
+            
+            // تحديث عدد الأسئلة في الواجهة
+            const aqCount = document.getElementById('aqeedah-count');
+            if (aqCount) aqCount.innerText = `${finalData.filter(q => q.category === 'aqeedah').length} سؤالاً`;
+            
+            const sahCount = document.getElementById('sahaba-count');
+            if (sahCount) sahCount.innerText = `${finalData.filter(q => q.category === 'sahaba').length} سؤالاً`;
         });
 
         function switchTab(tabName) {
@@ -577,7 +576,7 @@
         }
 
         function startStudy(category, title) {
-            const filteredQuestions = quizData.filter(q => q.category === category);
+            const filteredQuestions = finalData.filter(q => q.category === category);
             if (filteredQuestions.length === 0) {
                 alert("هذا القسم قيد الإعداد.");
                 return;
@@ -588,10 +587,7 @@
             filteredQuestions.forEach((q, index) => {
                 const card = document.createElement('div');
                 card.className = 'study-card';
-                card.innerHTML = `
-                    <h4>${index + 1}. ${q.q}</h4>
-                    <p><i class="fa-solid fa-check-circle"></i> ${q.options[q.a]}</p>
-                `;
+                card.innerHTML = `<h4>${index + 1}. ${q.q}</h4><p><i class="fa-solid fa-check-circle"></i> ${q.options[q.a]}</p>`;
                 contentDiv.appendChild(card);
             });
             switchTab('study');
@@ -604,7 +600,7 @@
                 return;
             }
             const results = [];
-            quizData.forEach((item, index) => {
+            finalData.forEach((item, index) => {
                 if (item.q.includes(query) || item.options.some(o => o.includes(query))) {
                     results.push({...item, originalIndex: index});
                 }
@@ -622,7 +618,7 @@
         }
 
         function viewSingleQuestion(index) {
-            currentQuestions = [quizData[index]];
+            currentQuestions = [finalData[index]];
             currentQuestion = 0;
             correctCount = 0;
             wrongCount = 0;
@@ -636,10 +632,10 @@
         function startQuiz(category) {
             currentCategory = category;
             if (category === 'all') {
-                currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+                currentQuestions = [...finalData].sort(() => Math.random() - 0.5);
                 document.getElementById('quiz-title').innerText = "التحدي الشامل";
             } else {
-                const filtered = quizData.filter(q => q.category === category);
+                const filtered = finalData.filter(q => q.category === category);
                 if (filtered.length === 0) {
                     alert("هذا القسم قيد الإعداد.");
                     return;
@@ -667,7 +663,10 @@
 
         function loadQuestion() {
             canAnswer = true;
+            if (advanceTimeout) clearTimeout(advanceTimeout);
+            
             const q = currentQuestions[currentQuestion];
+            if (!q) { finishQuiz(false); return; }
             
             const progressPercent = ((currentQuestion) / currentQuestions.length) * 100;
             document.getElementById('progress-bar').style.width = `${progressPercent}%`;
@@ -715,7 +714,7 @@
                 const randomIcon = encouragements[Math.floor(Math.random() * encouragements.length)];
                 iconContainer.innerHTML = `<div class="encouragement">${randomIcon}</div>`;
                 
-                setTimeout(() => { advanceToNext(); }, 600);
+                advanceTimeout = setTimeout(() => { advanceToNext(); }, 600);
 
             } else {
                 btnElement.classList.add('wrong');
@@ -727,7 +726,7 @@
                 wrongCount++;
                 updateScoreTracker();
                 
-                setTimeout(() => { advanceToNext(); }, 1500);
+                advanceTimeout = setTimeout(() => { advanceToNext(); }, 1500);
             }
         }
 

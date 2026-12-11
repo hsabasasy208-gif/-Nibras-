@@ -57,6 +57,7 @@
         
         [data-theme="dark"] body { background-color: #000; }
 
+        /* شاشة المقدمة */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background-color: var(--bg-color);
@@ -76,6 +77,7 @@
         @keyframes luxuriousReveal { 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
         @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(15px); } 100% { opacity: 1; transform: translateY(0); } }
 
+        /* هيكل التطبيق */
         .app-container {
             width: 100%; max-width: 420px; height: 100vh; max-height: 900px;
             background-color: var(--bg-color); position: relative; overflow: hidden;
@@ -317,7 +319,7 @@
 </head>
 <body data-theme="light">
 
-    <div id="splash-screen">
+    <div id="splash-screen" onclick="hideSplash()">
         <div class="splash-title">نِبراس<br>الفتى المسلم</div>
         <div class="splash-credit">جمع وإعداد: يحيى النعسان</div>
     </div>
@@ -534,7 +536,7 @@
     </div>
 
     <script>
-        // قاعدة بيانات الأسئلة (150 سؤالاً كاملة)
+        // قاعدة البيانات كاملة (150 سؤالاً)
         const quizData = [
             { q: "لماذا خلقنا الله تعالى؟", options: ["لنعبده وحده لا شريك له ونعرفه ونطيعه", "لنجمع المال والجاه", "لنلعب ونلهو في الأرض", "لا يوجد سبب محدد"], a: 0, category: "aqeedah" },
             { q: "من هو ربنا وخالقنا؟", options: ["الله وحده، خالق كل شيء ومدبره", "الملائكة", "الأنبياء", "الشمس والقمر"], a: 0, category: "aqeedah" },
@@ -648,4 +650,4 @@
             { q: "ما أثر الإيمان بالرسل في تربية النفس؟", options: ["يجعل لنا قدوة صالحة في الصدق والصبر والشجاعة والرحمة", "يجعلنا نعتمد عليهم", "لا أثر له", "يجعلنا نتكبر"], a: 0, category: "aqeedah" },
             { q: "هل كان جميع الرسل يدعون إلى التوحيد؟", options: ["نعم، كل رسول قال لقومه: اعبدوا الله ما لكم من إله غيره", "لا، بعضهم دعا لعبادة الأصنام", "بعضهم دعا لعبادة الشمس", "لا نعلم"], a: 0, category: "aqeedah" },
             { q: "ما واجبنا تجاه الأنبياء السابقين كإبراهيم وموسى وعيسى عليهم السلام؟", options: ["نحبهم ونوقرهم ونؤمن بأنهم أنبياء الله ورسله الكرام", "نسبهم", "نكفر بهم", "نتجاهلهم"], a: 0, category: "aqeedah" },
-            { q: "لماذا نختم كل صلاة بالصلاة الإبراهيمية؟", options: ["لأن فيها صلاة على النبي محمد وعلى آله، وعلى إبراهيم وعلى آله، وفيها تذكير 
+            { q: "لماذا نختم كل صلاة بالصلاة الإبراهيمية؟", options: ["لأن

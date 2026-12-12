@@ -57,6 +57,24 @@
         
         [data-theme="dark"] body { background-color: #000; }
 
+        /* ============ تأثير النيون المضيء للأيقونات ============ */
+        .glow-teal { color: #00C4B4; border: 1px solid rgba(0, 196, 180, 0.4); box-shadow: 0 0 15px rgba(0, 196, 180, 0.5); background: rgba(0, 196, 180, 0.1) !important; }
+        .glow-gold { color: #FFD700; border: 1px solid rgba(255, 215, 0, 0.4); box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); background: rgba(255, 215, 0, 0.1) !important; }
+        .glow-green { color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.4); box-shadow: 0 0 15px rgba(46, 204, 113, 0.5); background: rgba(46, 204, 113, 0.1) !important; }
+        .glow-blue { color: #3498db; border: 1px solid rgba(52, 152, 219, 0.4); box-shadow: 0 0 15px rgba(52, 152, 219, 0.5); background: rgba(52, 152, 219, 0.1) !important; }
+        .glow-orange { color: #e67e22; border: 1px solid rgba(230, 126, 34, 0.4); box-shadow: 0 0 15px rgba(230, 126, 34, 0.5); background: rgba(230, 126, 34, 0.1) !important; }
+        .glow-purple { color: #9b59b6; border: 1px solid rgba(155, 89, 182, 0.4); box-shadow: 0 0 15px rgba(155, 89, 182, 0.5); background: rgba(155, 89, 182, 0.1) !important; }
+        .glow-red { color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.4); box-shadow: 0 0 15px rgba(231, 76, 60, 0.5); background: rgba(231, 76, 60, 0.1) !important; }
+        .glow-pink { color: #e84393; border: 1px solid rgba(232, 67, 147, 0.4); box-shadow: 0 0 15px rgba(232, 67, 147, 0.5); background: rgba(232, 67, 147, 0.1) !important; }
+
+        [data-theme="dark"] .glow-teal, [data-theme="dark"] .glow-gold, [data-theme="dark"] .glow-green, 
+        [data-theme="dark"] .glow-blue, [data-theme="dark"] .glow-orange, [data-theme="dark"] .glow-purple, 
+        [data-theme="dark"] .glow-red, [data-theme="dark"] .glow-pink {
+            box-shadow: 0 0 20px currentColor;
+            border-width: 1.5px;
+        }
+        /* ============================================= */
+
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background-color: var(--bg-color);
@@ -86,7 +104,8 @@
             .app-container { height: 90vh; border-radius: 40px; border: 8px solid var(--card-bg); }
         }
 
-        .screen { flex: 1; overflow-y: auto; padding: 24px 20px 20px 20px; display: none; }
+        /* تعديل هام: زيادة المساحة السفلية إلى 120px لكي لا يغطي البار السفلي المحتوى */
+        .screen { flex: 1; overflow-y: auto; padding: 24px 20px 120px 20px; display: none; }
         .screen.active { display: block; }
         
         .quiz-container { padding-bottom: 20px; height: 100%; }
@@ -131,8 +150,8 @@
         }
         .challenge-card:active { transform: scale(0.96); }
         .challenge-card .icon-box {
-            width: 50px; height: 50px; border-radius: 50%; background-color: var(--primary-light);
-            color: var(--primary); display: flex; justify-content: center; align-items: center;
+            width: 50px; height: 50px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
             font-size: 22px; margin-bottom: 10px;
         }
         .challenge-card h4 { font-size: 14px; font-weight: 700; color: var(--text-dark); }
@@ -149,8 +168,8 @@
         .section-item:active { transform: scale(0.98); }
         .section-item-info { display: flex; align-items: center; gap: 15px; }
         .section-item-icon {
-            width: 45px; height: 45px; border-radius: 14px; background-color: var(--primary-light);
-            color: var(--primary); display: flex; justify-content: center; align-items: center; font-size: 20px;
+            width: 45px; height: 45px; border-radius: 14px;
+            display: flex; justify-content: center; align-items: center; font-size: 20px;
         }
         .section-item-text h4 { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text-dark); }
         .section-item-text p { font-size: 12px; color: var(--text-gray); }
@@ -188,14 +207,16 @@
         .search-result-item h4 { font-size: 15px; margin-bottom: 8px; color: var(--text-dark); }
         .search-result-item p { font-size: 13px; color: var(--primary); font-weight: 700; }
 
+        /* ================= شاشة التحدي (الأسئلة) ================= */
         .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
         .quiz-header h3 { font-size: 16px; color: var(--text-dark); font-weight: 800; }
         
-        .score-tracker { display: flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 700; }
-        .score-badge { padding: 4px 8px; border-radius: 8px; display: flex; align-items: center; gap: 4px; }
-        .score-badge.correct { background-color: var(--success-light); color: var(--success); }
-        .score-badge.wrong { background-color: var(--error-light); color: var(--error); }
-        .score-badge.progress { background-color: var(--primary-light); color: var(--primary); }
+        /* العدادات النيون */
+        .score-tracker { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 800; }
+        .score-badge { padding: 6px 12px; border-radius: 12px; display: flex; align-items: center; gap: 6px; transition: all 0.3s ease; }
+        .score-badge.correct { color: #00ff87; border: 1px solid #00ff87; box-shadow: 0 0 10px rgba(0, 255, 135, 0.4), inset 0 0 10px rgba(0, 255, 135, 0.2); background: rgba(0, 255, 135, 0.05); text-shadow: 0 0 5px rgba(0, 255, 135, 0.5); }
+        .score-badge.wrong { color: #ff3366; border: 1px solid #ff3366; box-shadow: 0 0 10px rgba(255, 51, 102, 0.4), inset 0 0 10px rgba(255, 51, 102, 0.2); background: rgba(255, 51, 102, 0.05); text-shadow: 0 0 5px rgba(255, 51, 102, 0.5); }
+        .score-badge.progress { color: #00d2ff; border: 1px solid #00d2ff; box-shadow: 0 0 10px rgba(0, 210, 255, 0.4), inset 0 0 10px rgba(0, 210, 255, 0.2); background: rgba(0, 210, 255, 0.05); text-shadow: 0 0 5px rgba(0, 210, 255, 0.5); }
 
         .close-btn {
             background: var(--error-light); color: var(--error); border: none;
@@ -210,25 +231,64 @@
         .progress-bar {
             height: 100%; background-color: var(--primary); width: 0%;
             transition: width 0.4s ease;
+            box-shadow: 0 0 10px var(--primary);
         }
 
+        /* صندوق السؤال */
         .question-box {
-            background-color: var(--card-bg); border-radius: var(--border-radius); padding: 24px;
-            box-shadow: var(--shadow); margin-bottom: 20px; position: relative;
+            background: linear-gradient(135deg, rgba(155, 89, 182, 0.05) 0%, rgba(52, 152, 219, 0.05) 100%);
+            border: 2px solid rgba(155, 89, 182, 0.2);
+            box-shadow: 0 8px 32px rgba(155, 89, 182, 0.1);
+            border-radius: var(--border-radius); padding: 24px;
+            margin-bottom: 20px; position: relative;
+        }
+        
+        [data-theme="dark"] .question-box {
+            background: linear-gradient(135deg, rgba(155, 89, 182, 0.15) 0%, rgba(52, 152, 219, 0.15) 100%);
+            border: 2px solid rgba(155, 89, 182, 0.4);
+            box-shadow: 0 0 20px rgba(155, 89, 182, 0.2);
         }
 
-        .question-text { font-size: 18px; font-weight: 700; line-height: 1.6; color: var(--text-dark); margin-bottom: 20px; }
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed rgba(155, 89, 182, 0.3);
+        }
+
+        .question-icon {
+            font-size: 26px;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+            margin-top: 2px;
+        }
+
+        .question-text { 
+            font-size: 19px; 
+            font-weight: 800; 
+            line-height: 1.6; 
+            color: #4a235a; 
+        }
         
+        [data-theme="dark"] .question-text {
+            color: #e8daef; 
+            text-shadow: 0 0 8px rgba(255,255,255,0.1);
+        }
+        
+        /* الإجابات */
         .options-list { display: flex; flex-direction: column; gap: 12px; }
         .option-btn {
-            background-color: var(--bg-color); border: 2px solid var(--border-color);
+            background-color: var(--card-bg); border: 2px solid var(--border-color);
             padding: 15px 20px; border-radius: 16px; font-size: 16px; font-weight: 600;
             color: var(--text-dark); text-align: right; cursor: pointer; transition: all 0.3s ease;
             display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
         }
         .option-btn:hover { border-color: var(--primary); }
-        .option-btn.correct { background-color: var(--success); color: #fff; border-color: var(--success); }
-        .option-btn.wrong { background-color: var(--error); color: #fff; border-color: var(--error); animation: shake 0.4s ease; }
+        .option-btn.correct { background-color: var(--success); color: #fff; border-color: var(--success); box-shadow: 0 0 15px rgba(46, 204, 113, 0.5); }
+        .option-btn.wrong { background-color: var(--error); color: #fff; border-color: var(--error); animation: shake 0.4s ease; box-shadow: 0 0 15px rgba(231, 76, 60, 0.5); }
         .option-btn:disabled { cursor: default; }
 
         @keyframes shake {
@@ -238,13 +298,14 @@
             75% { transform: translateX(-5px); }
         }
 
-        .feedback { font-size: 16px; font-weight: 700; text-align: center; margin-top: 15px; display: none; }
-        .feedback.success { color: var(--success); display: block; }
-        .feedback.error { color: var(--error); display: block; }
+        .feedback { font-size: 16px; font-weight: 700; text-align: center; margin-top: 15px; display: none; padding: 10px; border-radius: 12px; }
+        .feedback.success { color: var(--success); display: block; background: var(--success-light); text-shadow: 0 0 5px rgba(46, 204, 113, 0.5); }
+        .feedback.error { color: var(--error); display: block; background: var(--error-light); text-shadow: 0 0 5px rgba(231, 76, 60, 0.5); }
 
         .encouragement {
             position: absolute; top: -20px; right: -20px; font-size: 40px;
             animation: floatUp 1.5s ease forwards; opacity: 0; pointer-events: none;
+            z-index: 10;
         }
         @keyframes floatUp {
             0% { transform: translateY(0) scale(0.5); opacity: 0; }
@@ -252,9 +313,10 @@
             100% { transform: translateY(-40px) scale(1); opacity: 0; }
         }
 
-        .result-icon { font-size: 80px; color: var(--primary); margin-bottom: 20px; }
+        /* شاشة النتيجة */
+        .result-icon { font-size: 80px; color: var(--primary); margin-bottom: 20px; text-shadow: 0 0 20px var(--primary); }
         .result-title { font-size: 24px; font-weight: 800; margin-bottom: 10px; }
-        .result-score { font-size: 48px; font-weight: 800; color: var(--success); margin-bottom: 20px; }
+        .result-score { font-size: 48px; font-weight: 800; color: var(--success); margin-bottom: 20px; text-shadow: 0 0 15px rgba(46, 204, 113, 0.5); }
         .result-msg { font-size: 16px; color: var(--text-gray); margin-bottom: 30px; }
         .result-btns { display: flex; gap: 15px; width: 100%; }
         .result-btn {
@@ -263,6 +325,7 @@
         .result-btn.primary { background-color: var(--primary); color: #fff; }
         .result-btn.secondary { background-color: var(--primary-light); color: var(--primary); }
 
+        /* الإعدادات */
         .settings-card {
             background-color: var(--card-bg); border-radius: var(--border-radius);
             padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px;
@@ -294,8 +357,9 @@
             font-family: 'Cairo', sans-serif; font-size: 14px; width: 130px; text-align: left; outline: none;
         }
         .name-input:focus { border-color: var(--primary); }
-        .stars-count { font-size: 18px; font-weight: 800; color: #FFD700; display: flex; align-items: center; gap: 5px; }
+        .stars-count { font-size: 18px; font-weight: 800; color: #FFD700; display: flex; align-items: center; gap: 5px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
 
+        /* الشريط السفلي */
         .bottom-nav {
             position: absolute; bottom: 20px; left: 20px; right: 20px;
             background-color: var(--card-bg); border-radius: 30px;
@@ -308,7 +372,7 @@
             font-weight: 600; cursor: pointer; transition: all 0.3s;
         }
         .nav-item i { font-size: 22px; margin-bottom: 4px; }
-        .nav-item.active { color: var(--primary); }
+        .nav-item.active { color: var(--primary); text-shadow: 0 0 10px rgba(0, 196, 180, 0.5); }
         .nav-item:active { transform: scale(0.9); }
 
         .footer-credit { text-align: center; margin-top: 30px; padding-bottom: 20px; color: var(--text-gray); }
@@ -344,35 +408,35 @@
 
             <div class="challenge-grid">
                 <div class="challenge-card" onclick="startQuiz('aqeedah')">
-                    <div class="icon-box"><i class="fa-solid fa-book-quran"></i></div>
+                    <div class="icon-box glow-teal"><i class="fa-solid fa-star-and-crescent"></i></div>
                     <h4>العقيدة</h4>
                 </div>
                 <div class="challenge-card" onclick="startQuiz('sahaba')">
-                    <div class="icon-box"><i class="fa-solid fa-users"></i></div>
+                    <div class="icon-box glow-gold"><i class="fa-solid fa-users"></i></div>
                     <h4>الصحابة</h4>
                 </div>
                 <div class="challenge-card" onclick="startQuiz('fiqh')">
-                    <div class="icon-box"><i class="fa-solid fa-mosque"></i></div>
+                    <div class="icon-box glow-green"><i class="fa-solid fa-mosque"></i></div>
                     <h4>الفقه</h4>
                 </div>
                 <div class="challenge-card" onclick="startQuiz('seerah')">
-                    <div class="icon-box"><i class="fa-solid fa-kaaba"></i></div>
+                    <div class="icon-box glow-blue"><i class="fa-solid fa-kaaba"></i></div>
                     <h4>السيرة</h4>
                 </div>
                 <div class="challenge-card" onclick="startQuiz('sunan')">
-                    <div class="icon-box"><i class="fa-solid fa-sun"></i></div>
+                    <div class="icon-box glow-orange"><i class="fa-solid fa-sun"></i></div>
                     <h4>السنن</h4>
                 </div>
                 <div class="challenge-card" onclick="startQuiz('hadith')">
-                    <div class="icon-box"><i class="fa-solid fa-scroll"></i></div>
+                    <div class="icon-box glow-purple"><i class="fa-solid fa-scroll"></i></div>
                     <h4>الأحاديث</h4>
                 </div>
                 <div class="challenge-card" onclick="startQuiz('tajweed')">
-                    <div class="icon-box"><i class="fa-solid fa-microphone-lines"></i></div>
+                    <div class="icon-box glow-red"><span style="font-family: 'Cairo'; font-size: 26px; font-weight: 800; line-height: 1;">شّ</span></div>
                     <h4>التجويد</h4>
                 </div>
                 <div class="challenge-card" onclick="startQuiz('quran_words')">
-                    <div class="icon-box"><i class="fa-solid fa-language"></i></div>
+                    <div class="icon-box glow-pink"><i class="fa-solid fa-book-quran"></i></div>
                     <h4>كلمات القرآن</h4>
                 </div>
             </div>
@@ -388,10 +452,10 @@
             <div class="sections-list">
                 <div class="section-item" onclick="startStudy('aqeedah', 'العقيدة والقيم الإيمانية')">
                     <div class="section-item-info">
-                        <div class="section-item-icon"><i class="fa-solid fa-book-quran"></i></div>
+                        <div class="section-item-icon glow-teal"><i class="fa-solid fa-star-and-crescent"></i></div>
                         <div class="section-item-text">
                             <h4>العقيدة والقيم الإيمانية</h4>
-                            <p id="aqeedah-count">0 سؤالاً</p>
+                            <p id="aqeedah-count">جاري التحميل...</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
@@ -399,21 +463,76 @@
 
                 <div class="section-item" onclick="startStudy('sahaba', 'الصحابة والصحابيات')">
                     <div class="section-item-info">
-                        <div class="section-item-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="section-item-icon glow-gold"><i class="fa-solid fa-users"></i></div>
                         <div class="section-item-text">
                             <h4>الصحابة والصحابيات</h4>
-                            <p id="sahaba-count">0 سؤالاً</p>
+                            <p id="sahaba-count">جاري التحميل...</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
 
-                <div class="section-item" onclick="alert('قريباً')">
+                <div class="section-item" onclick="startStudy('fiqh', 'الفقه والعبادات')">
                     <div class="section-item-info">
-                        <div class="section-item-icon"><i class="fa-solid fa-mosque"></i></div>
+                        <div class="section-item-icon glow-green"><i class="fa-solid fa-mosque"></i></div>
                         <div class="section-item-text">
                             <h4>الفقه والعبادات</h4>
-                            <p>413 سؤالاً</p>
+                            <p>قيد الإعداد</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('seerah', 'السيرة النبوية')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon glow-blue"><i class="fa-solid fa-kaaba"></i></div>
+                        <div class="section-item-text">
+                            <h4>السيرة النبوية</h4>
+                            <p>قيد الإعداد</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('sunan', 'السنن النبوية الثابتة')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon glow-orange"><i class="fa-solid fa-sun"></i></div>
+                        <div class="section-item-text">
+                            <h4>السنن النبوية الثابتة</h4>
+                            <p>قيد الإعداد</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('hadith', 'الأحاديث النبوية الصحيحة')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon glow-purple"><i class="fa-solid fa-scroll"></i></div>
+                        <div class="section-item-text">
+                            <h4>الأحاديث النبوية الصحيحة</h4>
+                            <p>قيد الإعداد</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('tajweed', 'علم التجويد')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon glow-red"><span style="font-family: 'Cairo'; font-size: 24px; font-weight: 800; line-height: 1;">شّ</span></div>
+                        <div class="section-item-text">
+                            <h4>علم التجويد</h4>
+                            <p>قيد الإعداد</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="startStudy('quran_words', 'أصعب كلمات القرآن')">
+                    <div class="section-item-info">
+                        <div class="section-item-icon glow-pink"><i class="fa-solid fa-book-quran"></i></div>
+                        <div class="section-item-text">
+                            <h4>أصعب كلمات القرآن</h4>
+                            <p>قيد الإعداد</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
@@ -444,8 +563,8 @@
                     <h3 id="quiz-title">التحدي</h3>
                 </div>
                 <div class="score-tracker">
-                    <span class="score-badge correct" id="score-correct">0 ✅</span>
-                    <span class="score-badge wrong" id="score-wrong">0 ❌</span>
+                    <span class="score-badge correct" id="score-correct">0 <i class="fa-solid fa-check"></i></span>
+                    <span class="score-badge wrong" id="score-wrong">0 <i class="fa-solid fa-xmark"></i></span>
                     <span class="score-badge progress" id="progress-text">1/1</span>
                 </div>
             </div>
@@ -456,7 +575,10 @@
 
             <div class="question-box" id="question-box">
                 <div id="encouragement-icon"></div>
-                <div class="question-text" id="question-text">جارٍ تحميل السؤال...</div>
+                <div class="question-header">
+                    <i class="fa-solid fa-circle-question question-icon"></i>
+                    <div class="question-text" id="question-text">جارٍ تحميل السؤال...</div>
+                </div>
                 <div class="options-list" id="options-list"></div>
                 <div class="feedback" id="feedback"></div>
             </div>
@@ -522,12 +644,11 @@
 
     </div>
 
-    <!-- ربط ملفات الأسئلة (لا تحذف هذه الأسطر) -->
     <script src="data.js"></script>
     <script src="sahaba.js"></script>
 
     <script>
-        // دمج جميع الأسئلة في مكان واحد
+        // دمج جميع الأسئلة
         let finalData = [];
         if (typeof quizData !== 'undefined') finalData = finalData.concat(quizData);
         if (typeof sahabaData !== 'undefined') finalData = finalData.concat(sahabaData);
@@ -551,12 +672,17 @@
             try { loadSettings(); } catch(e) {}
             setTimeout(hideSplash, 3000);
             
-            // تحديث عدد الأسئلة في الواجهة
             const aqCount = document.getElementById('aqeedah-count');
-            if (aqCount) aqCount.innerText = `${finalData.filter(q => q.category === 'aqeedah').length} سؤالاً`;
+            if (aqCount) {
+                const count = finalData.filter(q => q.category === 'aqeedah').length;
+                aqCount.innerText = count > 0 ? `${count} سؤالاً` : "قيد الإعداد";
+            }
             
             const sahCount = document.getElementById('sahaba-count');
-            if (sahCount) sahCount.innerText = `${finalData.filter(q => q.category === 'sahaba').length} سؤالاً`;
+            if (sahCount) {
+                const count = finalData.filter(q => q.category === 'sahaba').length;
+                sahCount.innerText = count > 0 ? `${count} سؤالاً` : "قيد الإعداد";
+            }
         });
 
         function switchTab(tabName) {
@@ -578,7 +704,7 @@
         function startStudy(category, title) {
             const filteredQuestions = finalData.filter(q => q.category === category);
             if (filteredQuestions.length === 0) {
-                alert("هذا القسم قيد الإعداد.");
+                alert("هذا القسم قيد الإعداد، سيتم إضافة دروسه قريباً بإذن الله.");
                 return;
             }
             document.getElementById('study-title').innerText = title;
@@ -637,7 +763,7 @@
             } else {
                 const filtered = finalData.filter(q => q.category === category);
                 if (filtered.length === 0) {
-                    alert("هذا القسم قيد الإعداد.");
+                    alert("هذا القسم قيد الإعداد، سيتم إضافة أسئلته قريباً بإذن الله.");
                     return;
                 }
                 currentQuestions = filtered.sort(() => Math.random() - 0.5);
@@ -657,8 +783,8 @@
         }
 
         function updateScoreTracker() {
-            document.getElementById('score-correct').innerText = `${correctCount} ✅`;
-            document.getElementById('score-wrong').innerText = `${wrongCount} ❌`;
+            document.getElementById('score-correct').innerHTML = `${correctCount} <i class="fa-solid fa-check"></i>`;
+            document.getElementById('score-wrong').innerHTML = `${wrongCount} <i class="fa-solid fa-xmark"></i>`;
         }
 
         function loadQuestion() {

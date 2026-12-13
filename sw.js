@@ -1,11 +1,11 @@
-const CACHE_NAME = 'nibras-v-final-125';
+const CACHE_NAME = 'nibras-v-all-updates-final';
 const ASSETS = [
   './',
   './index.html',
   './data.js',
   './sahaba.js',
   './tajweed.js',
-  './hadith.js',
+  './hadith.js', // تم التأكد من إضافة ملف الأحاديث هنا
   './manifest.json',
   './1797007105138.jpg' // تأكد من أن هذا هو اسم صورة الأيقونة لديك
 ];

@@ -57,7 +57,7 @@
         
         [data-theme="dark"] body { background-color: #000; }
 
-        /* النيون */
+        /* ============ تأثير النيون ============ */
         .glow-teal { color: #00C4B4; border: 1px solid rgba(0, 196, 180, 0.4); box-shadow: 0 0 15px rgba(0, 196, 180, 0.5); background: rgba(0, 196, 180, 0.1) !important; }
         .glow-gold { color: #FFD700; border: 1px solid rgba(255, 215, 0, 0.4); box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); background: rgba(255, 215, 0, 0.1) !important; }
         .glow-green { color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.4); box-shadow: 0 0 15px rgba(46, 204, 113, 0.5); background: rgba(46, 204, 113, 0.1) !important; }
@@ -177,12 +177,39 @@
             border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 800; flex-shrink: 0;
         }
         .lesson-title { font-size: 16px; font-weight: 700; color: var(--text-dark); flex: 1; }
+        
+        /* ======== شاشة محتوى الدرس (تلوين النصوص) ======== */
         .lesson-content-box {
             background-color: var(--card-bg); border-radius: var(--border-radius);
             padding: 24px; box-shadow: var(--shadow); border-right: 4px solid var(--primary);
-            line-height: 1.8; font-size: 16px; color: var(--text-dark);
+            line-height: 1.8; font-size: 18px; color: var(--text-dark);
             white-space: pre-wrap;
         }
+        /* تلوين الكلمات القرآنية بالأخضر */
+        .quran-text {
+            color: #008000; 
+            font-weight: 700;
+        }
+        [data-theme="dark"] .quran-text {
+            color: #2ecc71; /* أخضر فاتح للوضع الليلي */
+        }
+        /* تلوين الحروف بالأحمر */
+        .rule-text {
+            color: #e74c3c; 
+            font-weight: 800;
+        }
+        [data-theme="dark"] .rule-text {
+            color: #ff6b6b;
+        }
+        /* عنوان الدرس باللون الأسود */
+        #tajweed-lesson-title {
+            color: #000000 !important;
+            font-weight: 800;
+        }
+        [data-theme="dark"] #tajweed-lesson-title {
+            color: #FFFFFF !important;
+        }
+        /* ================================================= */
 
         .study-card {
             background-color: var(--card-bg); border-radius: 16px; padding: 20px;
@@ -384,6 +411,7 @@
 
     <div class="app-container" id="main-app">
         
+        <!-- الرئيسية -->
         <div id="home-screen" class="screen active">
             <div class="header">
                 <div class="app-title">نِبراس الفتى المسلم <span>.</span></div>
@@ -442,6 +470,7 @@
             </div>
         </div>
 
+        <!-- شاشة الأقسام -->
         <div id="sections-screen" class="screen">
             <div class="header"><div class="app-title">الأقسام <span>.</span></div></div>
             
@@ -536,22 +565,25 @@
             </div>
         </div>
 
+        <!-- فهرس التجويد -->
         <div id="tajweed-index-screen" class="screen">
             <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس دروس التجويد <span>.</span></div></div>
             <div id="tajweed-lessons-list"></div>
         </div>
 
+        <!-- محتوى درس التجويد -->
         <div id="tajweed-lesson-screen" class="screen">
             <button class="back-btn" onclick="openTajweedIndex()"><i class="fa-solid fa-arrow-right"></i> العودة للفهرس</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title" id="tajweed-lesson-title">الدرس</div></div>
             <div class="lesson-content-box" id="tajweed-lesson-content"></div>
         </div>
 
+        <!-- شاشة الدراسة العامة -->
         <div id="study-screen" class="screen">
             <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
             <div class="header" style="margin-bottom: 10px;"><div class="app-title" id="study-title">الأسئلة</div></div>
-            <p style="color: var(--text-gray); margin-bottom: 20px; font-size: 14px;">مراجعة الأسئلة والأجوبة بالترتيب.</p>
+            <p style="color: var(--text-gray); margin-bottom: 20px; font-size: 14px;" id="study-subtitle">مراجعة الأسئلة والأجوبة بالترتيب.</p>
             <div id="study-content"></div>
         </div>
 
@@ -651,7 +683,6 @@
 
     </div>
 
-    <!-- ربط ملف الأحاديث هنا -->
     <script src="data.js"></script>
     <script src="sahaba.js"></script>
     <script src="tajweed.js"></script>
@@ -662,7 +693,7 @@
         if (typeof quizData !== 'undefined') finalData = finalData.concat(quizData);
         if (typeof sahabaData !== 'undefined') finalData = finalData.concat(sahabaData);
         if (typeof tajweedData !== 'undefined') finalData = finalData.concat(tajweedData);
-        if (typeof hadithData !== 'undefined') finalData = finalData.concat(hadithData); // دمج الأحاديث
+        if (typeof hadithData !== 'undefined') finalData = finalData.concat(hadithData);
 
         let currentQuestions = [];
         let currentQuestion = 0;
@@ -740,8 +771,19 @@
             if (!lesson) return;
             
             document.getElementById('tajweed-lesson-title').innerText = lesson.q;
-            // عرض الإجابة الصحيحة كنص للدرس
-            document.getElementById('tajweed-lesson-content').innerText = lesson.options[lesson.a]; 
+            
+            // --- التلوين الذكي ---
+            let content = lesson.options[lesson.a];
+            
+            // 1. تلوين الآيات والكلمات القرآنية باللون الأخضر (ما بين ﴿ ﴾ أو « »)
+            content = content.replace(/﴿([^﴾]+)﴾/g, '<span class="quran-text">﴿$1﴾</span>');
+            content = content.replace(/«([^»]+)»/g, '<span class="quran-text">«$1»</span>');
+            
+            // 2. تلوين حروف الأحكام باللون الأحمر (تسلسل حروف تفصل بينها فواصل)
+            // هذا التعبير يبحث عن حرف عربي يتبعه فاصلة ثم حرف عربي... إلخ
+            content = content.replace(/([ء-ي](?:،\s*[ء-ي])+)/g, '<span class="rule-text">$1</span>');
+
+            document.getElementById('tajweed-lesson-content').innerHTML = content;
             
             switchTab('tajweed-lesson');
         }
@@ -755,10 +797,23 @@
             document.getElementById('study-title').innerText = title;
             const contentDiv = document.getElementById('study-content');
             contentDiv.innerHTML = '';
+            
             filteredQuestions.forEach((q, index) => {
                 const card = document.createElement('div');
                 card.className = 'study-card';
-                card.innerHTML = `<h4>${index + 1}. ${q.q}</h4><p><i class="fa-solid fa-check-circle"></i> ${q.options[q.a]}</p>`;
+                
+                // --- التعديل الخاص بالأحاديث ---
+                if (category === 'hadith') {
+                    // استبدال الفراغ بالإجابة الصحيحة لعرض الحديث كاملاً
+                    let fullHadith = q.q.replace('______', `<strong style="color: var(--primary);">${q.options[q.a]}</strong>`);
+                    card.innerHTML = `<h4>${index + 1}. ${fullHadith}</h4>`;
+                    document.getElementById('study-subtitle').innerText = "عرض الأحاديث كاملة (تم ملء الفراغات).";
+                } else {
+                    // عرض الأسئلة العادية
+                    card.innerHTML = `<h4>${index + 1}. ${q.q}</h4><p><i class="fa-solid fa-check-circle"></i> ${q.options[q.a]}</p>`;
+                    document.getElementById('study-subtitle').innerText = "مراجعة الأسئلة والأجوبة بالترتيب.";
+                }
+                
                 contentDiv.appendChild(card);
             });
             switchTab('study');

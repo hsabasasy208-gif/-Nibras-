@@ -1,9 +1,10 @@
-const CACHE_NAME = 'nibras-v-ultimate-2024';
+const CACHE_NAME = 'nibras-v-tajweed-complete-1';
 const ASSETS = [
   './',
   './index.html',
   './data.js',
   './sahaba.js',
+  './tajweed.js',
   './manifest.json',
   './1797007105138.jpg'
 ];

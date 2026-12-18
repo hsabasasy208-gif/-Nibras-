@@ -28,7 +28,7 @@ jobs:
           npx cap add android
           if [ -f icon.png ]; then
             cp icon.png assets/logo.png
-            npx capacitor-assets generate --android --iconBackgroundColor '#113657' --splashBackgroundColor '#F8F9FA'
+            npx capacitor-assets generate --android --iconBackgroundColor '#FFFFFF' --splashBackgroundColor '#FFFFFF'
           else
             echo "icon.png not found, using default icon"
           fi

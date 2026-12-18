@@ -20,10 +20,15 @@ jobs:
       - name: Create Android project
         run: |
           mkdir -p www assets
-          find . -maxdepth 1 -type f ! -name 'package*.json' ! -name 'icon.png' -exec cp {} www/ \;
+          find . -maxdepth 1 -type f ! -name 'package*.json' ! -name 'icon.png' ! -name 'icon.b64' -exec cp {} www/ \;
           npm init -y
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npm i -D @capacitor/assets
+          if [ -f icon.b64 ]; then
+            echo "Decoding icon.b64 ..."
+            tr -d ' \r\n' < icon.b64 | base64 -d > icon_small.png
+            node -e "require('sharp')('icon_small.png').resize(1024,1024,{kernel:'lanczos3'}).png().toFile('icon.png').then(()=>console.log('icon ready'))" || convert icon_small.png -resize 1024x1024 icon.png
+          fi
           npx cap init "Nibras" com.nibras.app --web-dir www
           npx cap add android
           if [ -f icon.png ]; then

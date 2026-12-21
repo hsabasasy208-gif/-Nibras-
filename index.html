@@ -1090,19 +1090,32 @@
                 if (matches(qy, l.q, l.options[0])) push({ tag: 'التجويد', title: l.q, body: 'اضغط لفتح الدرس', lesson: i });
             });
 
+            // البحث في مفردات القرآن: اللفظ والمعنى واسم السورة
+            quranWordEntries.forEach(entry => {
+                if (matches(qy, entry.word, entry.meaning) || norm(entry.surah).includes(qy)) {
+                    push({
+                        tag: 'كلمات القرآن · ' + entry.surah,
+                        title: entry.word,
+                        body: entry.meaning,
+                        quranSurah: entry.surahIndex
+                    });
+                }
+            });
+
             if (results.length === 0) {
                 box.innerHTML = '<p class="muted-center">لا توجد نتائج.</p>';
                 return;
             }
             box.innerHTML = '';
             results.forEach(r => {
-                const card = makeEl('div', 'search-result-item' + (r.lesson !== undefined ? ' clickable' : ''));
+                const card = makeEl('div', 'search-result-item' + (r.lesson !== undefined || r.quranSurah !== undefined ? ' clickable' : ''));
                 card.appendChild(makeEl('span', 'result-tag', r.tag));
                 card.appendChild(makeEl('h4', '', r.title));
                 const p = makeEl('p');
                 p.innerHTML = r.body;
                 card.appendChild(p);
                 if (r.lesson !== undefined) card.onclick = () => openTajweedLesson(r.lesson);
+                if (r.quranSurah !== undefined) card.onclick = () => openQuranWordsLesson(r.quranSurah);
                 box.appendChild(card);
             });
             if (total > MAX) {

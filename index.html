@@ -160,6 +160,17 @@
             cursor: pointer; transition: transform 0.2s; border-right: 4px solid var(--primary);
         }
         .section-item:active { transform: scale(0.98); }
+
+        /* لون بطاقة كل قسم يطابق لون أيقونته */
+        .section-item:has(.glow-teal), .challenge-card:has(.glow-teal) { background: rgba(0,196,180,.10); border-color: #00C4B4; }
+        .section-item:has(.glow-gold), .challenge-card:has(.glow-gold) { background: rgba(255,215,0,.11); border-color: #FFD700; }
+        .section-item:has(.glow-green), .challenge-card:has(.glow-green) { background: rgba(46,204,113,.10); border-color: #2ecc71; }
+        .section-item:has(.glow-blue), .challenge-card:has(.glow-blue) { background: rgba(52,152,219,.10); border-color: #3498db; }
+        .section-item:has(.glow-orange), .challenge-card:has(.glow-orange) { background: rgba(230,126,34,.11); border-color: #e67e22; }
+        .section-item:has(.glow-purple), .challenge-card:has(.glow-purple) { background: rgba(155,89,182,.10); border-color: #9b59b6; }
+        .section-item:has(.glow-red), .challenge-card:has(.glow-red) { background: rgba(231,76,60,.10); border-color: #e74c3c; }
+        .section-item:has(.glow-pink), .challenge-card:has(.glow-pink) { background: rgba(232,67,147,.10); border-color: #e84393; }
+        .challenge-card { border: 1px solid var(--border-color); border-top-width: 3px; }
         .section-item-info { display: flex; align-items: center; gap: 15px; }
         .section-item-icon {
             width: 45px; height: 45px; border-radius: 14px;

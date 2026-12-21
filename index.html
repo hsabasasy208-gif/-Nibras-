@@ -148,6 +148,7 @@
             font-size: 22px; margin-bottom: 10px;
         }
         .challenge-card h4 { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+        .challenge-card .challenge-subtitle { margin-top: 4px; font-size: 10px; line-height: 1.5; color: var(--text-gray); }
 
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .section-header h3 { font-size: 18px; font-weight: 700; }
@@ -191,6 +192,10 @@
         [data-theme="dark"] .quran-text { color: #2ecc71; }
         .rule-text { color: #e74c3c; font-weight: 800; }
         [data-theme="dark"] .rule-text { color: #ff6b6b; }
+        .quran-word-entry { padding: 10px 0; border-bottom: 1px solid var(--border-color); }
+        .quran-word-entry:first-child { padding-top: 0; }
+        .quran-word-term { display: block; color: var(--primary); font-size: 17px; font-weight: 800; margin-bottom: 3px; }
+        .quran-word-meaning { color: var(--text-dark); font-size: 15px; line-height: 1.9; }
         #tajweed-lesson-title { color: #000000 !important; font-weight: 800; }
         [data-theme="dark"] #tajweed-lesson-title { color: #FFFFFF !important; }
 
@@ -461,6 +466,7 @@
                 <div class="challenge-card" onclick="startQuiz('quran_words')">
                     <div class="icon-box glow-pink"><i class="fa-solid fa-book-quran"></i></div>
                     <h4>كلمات القرآن</h4>
+                    <p id="quran-words-quiz-count" class="challenge-subtitle">سؤال لكل مفردة</p>
                 </div>
             </div>
 
@@ -551,12 +557,12 @@
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
 
-                <div class="section-item" onclick="startStudy('quran_words', 'أصعب كلمات القرآن')">
+                <div class="section-item" onclick="openQuranWordsIndex()">
                     <div class="section-item-info">
                         <div class="section-item-icon glow-pink"><i class="fa-solid fa-book-quran"></i></div>
                         <div class="section-item-text">
-                            <h4>أصعب كلمات القرآن</h4>
-                            <p>قيد الإعداد</p>
+                            <h4>كلمات القرآن</h4>
+                            <p id="quran-words-count">جاري التحميل...</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
@@ -576,6 +582,20 @@
             <button class="back-btn" onclick="openTajweedIndex()"><i class="fa-solid fa-arrow-right"></i> العودة للفهرس</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title" id="tajweed-lesson-title">الدرس</div></div>
             <div class="lesson-content-box" id="tajweed-lesson-content"></div>
+        </div>
+
+        <!-- فهرس مفردات القرآن: بنفس نمط فهرس التجويد -->
+        <div id="quran-words-index-screen" class="screen">
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس كلمات القرآن <span>.</span></div></div>
+            <div id="quran-words-lessons-list"></div>
+        </div>
+
+        <!-- مفردات السورة ومعانيها: بنفس نمط صفحة درس التجويد -->
+        <div id="quran-words-lesson-screen" class="screen">
+            <button class="back-btn" onclick="openQuranWordsIndex()"><i class="fa-solid fa-arrow-right"></i> العودة للفهرس</button>
+            <div class="header" style="margin-bottom: 20px;"><div class="app-title" id="quran-words-lesson-title">تفسير مفردات السورة</div></div>
+            <div class="lesson-content-box" id="quran-words-lesson-content"></div>
         </div>
 
         <!-- شاشة الدراسة العامة -->
@@ -691,6 +711,7 @@
     <script src="tajweed.js"></script>
     <script src="tajweed_quiz.js"></script>
     <script src="hadith.js"></script>
+    <script src="quran_words.js"></script>
 
     <script>
         /* ===================== البيانات ===================== */
@@ -699,6 +720,20 @@
         const hadithItems  = (typeof hadithData !== 'undefined') ? hadithData : [];
         const tajweedLessons = (typeof tajweedData !== 'undefined') ? tajweedData : [];
         const tajweedQuiz  = (typeof tajweedQuizData !== 'undefined') ? tajweedQuizData : [];
+        const quranWordSurahs = (typeof quranWordsData !== 'undefined') ? quranWordsData : [];
+        const quranWordEntries = [];
+        quranWordSurahs.forEach((surah, surahIndex) => {
+            (surah.words || []).forEach(word => {
+                quranWordEntries.push({
+                    number: word.number,
+                    word: word.word,
+                    meaning: word.meaning,
+                    surah: surah.surah,
+                    surahIndex: surahIndex
+                });
+            });
+        });
+        const quranWordMeanings = Array.from(new Set(quranWordEntries.map(entry => entry.meaning)));
 
         // كل كلمة من شرح المفردات = سؤال في تحدي الأحاديث
         const wordEntries = [];
@@ -709,7 +744,7 @@
         });
 
         const ALL_PER_CATEGORY = 13;   // عدد أسئلة كل قسم في «التحدي الشامل»
-        const CATEGORY_TITLES = { aqeedah: 'العقيدة', sahaba: 'الصحابة', hadith: 'الأحاديث', tajweed: 'التجويد' };
+        const CATEGORY_TITLES = { aqeedah: 'العقيدة', sahaba: 'الصحابة', hadith: 'الأحاديث', tajweed: 'التجويد', quran_words: 'كلمات القرآن' };
 
         /* ===================== حالة التحدي ===================== */
         let currentQuestions = [];
@@ -821,6 +856,18 @@
             };
         }
 
+        // كلمات القرآن: السؤال والمعنى الصحيح من الكتاب، والمشتتات من معاني مفردات أخرى فيه.
+        function makeQuranWordQuestion(entry) {
+            const distractors = shuffle(quranWordMeanings.filter(meaning => meaning !== entry.meaning).slice());
+            return {
+                q: 'ما معنى «' + entry.word + '»؟',
+                context: entry.surah,
+                options: [entry.meaning].concat(distractors.slice(0, 3)),
+                a: 0,
+                category: 'quran_words'
+            };
+        }
+
         function buildChallenge(category, limit) {
             if (category === 'aqeedah' || category === 'sahaba') {
                 const pool = category === 'aqeedah' ? aqeedahData : sahabaItems;
@@ -836,6 +883,10 @@
                 return (limit ? items.slice(0, limit) : items).map(it => ({
                     q: it.q, options: it.options.slice(), a: 0, category: 'tajweed'
                 }));
+            }
+            if (category === 'quran_words') {
+                const entries = shuffle(quranWordEntries.slice());
+                return (limit ? entries.slice(0, limit) : entries).map(makeQuranWordQuestion);
             }
             return [];
         }
@@ -853,6 +904,8 @@
             setText('sahaba-count', sahabaItems.length + ' سؤالاً');
             setText('tajweed-count', tajweedLessons.length + ' درساً');
             setText('hadith-count', hadithItems.length + ' حديثاً');
+            setText('quran-words-count', quranWordEntries.length + ' مفردة في ' + quranWordSurahs.length + ' سورة');
+            setText('quran-words-quiz-count', quranWordEntries.length + ' سؤالاً — سؤال لكل مفردة');
         });
 
         function switchTab(tabName) {
@@ -867,7 +920,7 @@
 
             if (targetScreen) targetScreen.scrollTop = 0;
 
-            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson');
+            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson' || tabName === 'quran-words-index' || tabName === 'quran-words-lesson');
             document.getElementById('main-nav').style.display = hideNav ? 'none' : 'flex';
         }
 
@@ -909,6 +962,51 @@
 
             document.getElementById('tajweed-lesson-content').innerHTML = content;
             switchTab('tajweed-lesson');
+        }
+
+        /* ===================== فهرس ودروس كلمات القرآن ===================== */
+        function openQuranWordsIndex() {
+            if (quranWordSurahs.length === 0) {
+                alert('بيانات كلمات القرآن غير متاحة.');
+                return;
+            }
+            const listContainer = document.getElementById('quran-words-lessons-list');
+            listContainer.innerHTML = '';
+
+            quranWordSurahs.forEach((surah, index) => {
+                const item = makeEl('div', 'lesson-item');
+                item.onclick = () => openQuranWordsLesson(index);
+                const num = makeEl('div', 'lesson-number', String(index + 1));
+                const title = makeEl('div', 'lesson-title', surah.title);
+                const arrow = makeEl('i', 'fa-solid fa-chevron-left');
+                arrow.style.color = 'var(--text-gray)';
+                item.appendChild(num);
+                item.appendChild(title);
+                item.appendChild(arrow);
+                listContainer.appendChild(item);
+            });
+
+            switchTab('quran-words-index');
+        }
+
+        function openQuranWordsLesson(index) {
+            const surah = quranWordSurahs[index];
+            if (!surah) return;
+
+            document.getElementById('quran-words-lesson-title').innerText = surah.title;
+            const content = document.getElementById('quran-words-lesson-content');
+            content.innerHTML = '';
+
+            (surah.words || []).forEach(entry => {
+                const row = makeEl('div', 'quran-word-entry');
+                const term = makeEl('span', 'quran-word-term', entry.number + '- ' + entry.word);
+                const meaning = makeEl('div', 'quran-word-meaning', entry.meaning);
+                row.appendChild(term);
+                row.appendChild(meaning);
+                content.appendChild(row);
+            });
+
+            switchTab('quran-words-lesson');
         }
 
         /* ===================== شاشة الدراسة (الأقسام) ===================== */
@@ -1024,7 +1122,8 @@
                     buildChallenge('aqeedah', ALL_PER_CATEGORY),
                     buildChallenge('sahaba', ALL_PER_CATEGORY),
                     buildChallenge('hadith', ALL_PER_CATEGORY),
-                    buildChallenge('tajweed', ALL_PER_CATEGORY)
+                    buildChallenge('tajweed', ALL_PER_CATEGORY),
+                    buildChallenge('quran_words', ALL_PER_CATEGORY)
                 ));
             } else {
                 questions = buildChallenge(category);

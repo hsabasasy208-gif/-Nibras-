@@ -207,6 +207,12 @@
         .quran-word-entry:first-child { padding-top: 0; }
         .quran-word-term { display: block; color: var(--primary); font-size: 17px; font-weight: 800; margin-bottom: 3px; }
         .quran-word-meaning { color: var(--text-dark); font-size: 15px; line-height: 1.9; }
+        .seerah-entry { padding: 16px 0; border-bottom: 1px solid var(--border-color); }
+        .seerah-entry:first-child { padding-top: 0; }
+        .seerah-question { display: block; color: #3498db; font-size: 16px; font-weight: 800; line-height: 1.9; margin-bottom: 8px; }
+        .seerah-answer-label { color: #3498db; font-size: 12px; font-weight: 800; margin-bottom: 3px; }
+        [data-theme="dark"] .seerah-question, [data-theme="dark"] .seerah-answer-label { color: #74c0fc; }
+        .seerah-section-count { color: var(--text-gray); font-size: 12px; font-weight: 600; margin-top: 4px; }
         #tajweed-lesson-title { color: #000000 !important; font-weight: 800; }
         [data-theme="dark"] #tajweed-lesson-title { color: #FFFFFF !important; }
 
@@ -461,6 +467,7 @@
                 <div class="challenge-card" onclick="startQuiz('seerah')">
                     <div class="icon-box glow-blue"><i class="fa-solid fa-kaaba"></i></div>
                     <h4>السيرة</h4>
+                    <p id="seerah-quiz-count" class="challenge-subtitle">200 سؤال</p>
                 </div>
                 <div class="challenge-card" onclick="startQuiz('sunan')">
                     <div class="icon-box glow-orange"><i class="fa-solid fa-sun"></i></div>
@@ -524,12 +531,12 @@
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
 
-                <div class="section-item" onclick="startStudy('seerah', 'السيرة النبوية')">
+                <div class="section-item" onclick="openSeerahIndex()">
                     <div class="section-item-info">
                         <div class="section-item-icon glow-blue"><i class="fa-solid fa-kaaba"></i></div>
                         <div class="section-item-text">
                             <h4>السيرة النبوية</h4>
-                            <p>قيد الإعداد</p>
+                            <p id="seerah-count">جاري التحميل...</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
@@ -607,6 +614,22 @@
             <button class="back-btn" onclick="openQuranWordsIndex()"><i class="fa-solid fa-arrow-right"></i> العودة للفهرس</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title" id="quran-words-lesson-title">تفسير مفردات السورة</div></div>
             <div class="lesson-content-box" id="quran-words-lesson-content"></div>
+        </div>
+
+        <!-- فهرس السيرة النبوية -->
+        <div id="seerah-index-screen" class="screen">
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس السيرة النبوية <span>.</span></div></div>
+            <div id="seerah-chapters-list"></div>
+            <button class="hero-btn" style="width:100%; margin-top:12px;" onclick="startQuiz('seerah')"><i class="fa-solid fa-bolt"></i> ابدأ تحدي السيرة كاملاً</button>
+        </div>
+
+        <!-- أسئلة وأجوبة فصل السيرة -->
+        <div id="seerah-lesson-screen" class="screen">
+            <button class="back-btn" onclick="openSeerahIndex()"><i class="fa-solid fa-arrow-right"></i> العودة للفهرس</button>
+            <div class="header" style="margin-bottom: 20px;"><div class="app-title" id="seerah-lesson-title">السيرة النبوية</div></div>
+            <div class="lesson-content-box" id="seerah-lesson-content"></div>
+            <button class="hero-btn" style="width:100%; margin-top:16px;" onclick="startQuiz('seerah')"><i class="fa-solid fa-bolt"></i> اختبر معلوماتك في السيرة</button>
         </div>
 
         <!-- شاشة الدراسة العامة -->
@@ -723,6 +746,7 @@
     <script src="tajweed_quiz.js"></script>
     <script src="hadith.js"></script>
     <script src="quran_words.js"></script>
+    <script src="seerah.js"></script>
 
     <script>
         /* ===================== البيانات ===================== */
@@ -732,6 +756,18 @@
         const tajweedLessons = (typeof tajweedData !== 'undefined') ? tajweedData : [];
         const tajweedQuiz  = (typeof tajweedQuizData !== 'undefined') ? tajweedQuizData : [];
         const quranWordSurahs = (typeof quranWordsData !== 'undefined') ? quranWordsData : [];
+        const seerahItems = (typeof seerahData !== 'undefined') ? seerahData : [];
+        const seerahSections = [];
+        const seerahEntries = seerahItems.map((entry, index) => {
+            let sectionIndex = seerahSections.findIndex(section => section.title === entry.section);
+            if (sectionIndex === -1) {
+                sectionIndex = seerahSections.length;
+                seerahSections.push({ title: entry.section, questions: [] });
+            }
+            const prepared = Object.assign({ index: index }, entry, { sectionIndex: sectionIndex });
+            seerahSections[sectionIndex].questions.push(prepared);
+            return prepared;
+        });
         const quranWordEntries = [];
         quranWordSurahs.forEach((surah, surahIndex) => {
             (surah.words || []).forEach(word => {
@@ -755,7 +791,7 @@
         });
 
         const ALL_PER_CATEGORY = 13;   // عدد أسئلة كل قسم في «التحدي الشامل»
-        const CATEGORY_TITLES = { aqeedah: 'العقيدة', sahaba: 'الصحابة', hadith: 'الأحاديث', tajweed: 'التجويد', quran_words: 'كلمات القرآن' };
+        const CATEGORY_TITLES = { aqeedah: 'العقيدة', sahaba: 'الصحابة', hadith: 'الأحاديث', tajweed: 'التجويد', quran_words: 'كلمات القرآن', seerah: 'السيرة النبوية' };
 
         /* ===================== حالة التحدي ===================== */
         let currentQuestions = [];
@@ -879,6 +915,59 @@
             };
         }
 
+        function seerahQuestionFamily(question) {
+            const q = norm(question).replace(/[؟?]/g, '').trim();
+            if (/^ما اسم/.test(q)) return 'ما اسم';
+            if (/^ما السورة/.test(q)) return 'ما السورة';
+            if (/^ما الشهر/.test(q)) return 'ما الشهر';
+            if (/^ما اليوم/.test(q)) return 'ما اليوم';
+            if (/^في اي/.test(q)) return 'في أي';
+            if (/^من(?:\s|$)/.test(q)) return 'من';
+            if (/^اين(?:\s|$)/.test(q)) return 'أين';
+            if (/^متي(?:\s|$)/.test(q)) return 'متى';
+            if (/^كم(?:\s|$)/.test(q)) return 'كم';
+            if (/^هل(?:\s|$)/.test(q)) return 'هل';
+            if (/^ماذا(?:\s|$)/.test(q)) return 'ماذا';
+            if (/^كيف(?:\s|$)/.test(q)) return 'كيف';
+            return q.split(/\s+/)[0] || '';
+        }
+
+        // السيرة: إجابة السؤال الصحيحة مع ثلاثة مشتتات من إجابات أسئلة قريبة في النوع أو الفصل.
+        function makeSeerahQuestion(entry) {
+            const correct = entry.answer;
+            const family = seerahQuestionFamily(entry.q);
+            const firstTwo = firstWords(norm(entry.q), 2);
+            const candidates = shuffle(seerahEntries.filter(other => other.number !== entry.number && other.answer !== correct).slice())
+                .map(other => {
+                    let score = 0;
+                    if (other.sectionIndex === entry.sectionIndex) score += 5;
+                    if (seerahQuestionFamily(other.q) === family) score += 4;
+                    if (firstWords(norm(other.q), 2) === firstTwo) score += 3;
+                    return { answer: other.answer, score: score };
+                })
+                .sort((a, b) => b.score - a.score);
+            const picks = [];
+            const seen = new Set([correct]);
+            for (const candidate of candidates) {
+                if (!seen.has(candidate.answer)) { seen.add(candidate.answer); picks.push(candidate.answer); }
+                if (picks.length === 3) break;
+            }
+            // احتياط لضمان أربعة خيارات مختلفة إن تكرر بعض الأجوبة في المصدر.
+            if (picks.length < 3) {
+                for (const other of shuffle(seerahEntries.slice())) {
+                    if (!seen.has(other.answer)) { seen.add(other.answer); picks.push(other.answer); }
+                    if (picks.length === 3) break;
+                }
+            }
+            return {
+                q: entry.q,
+                context: entry.section,
+                options: [correct].concat(picks).map(plainText),
+                a: 0,
+                category: 'seerah'
+            };
+        }
+
         function buildChallenge(category, limit) {
             if (category === 'aqeedah' || category === 'sahaba') {
                 const pool = category === 'aqeedah' ? aqeedahData : sahabaItems;
@@ -899,6 +988,10 @@
                 const entries = shuffle(quranWordEntries.slice());
                 return (limit ? entries.slice(0, limit) : entries).map(makeQuranWordQuestion);
             }
+            if (category === 'seerah') {
+                const entries = shuffle(seerahEntries.slice());
+                return (limit ? entries.slice(0, limit) : entries).map(makeSeerahQuestion);
+            }
             return [];
         }
 
@@ -917,6 +1010,8 @@
             setText('hadith-count', hadithItems.length + ' حديثاً');
             setText('quran-words-count', quranWordEntries.length + ' مفردة في ' + quranWordSurahs.length + ' سورة');
             setText('quran-words-quiz-count', quranWordEntries.length + ' سؤالاً — سؤال لكل مفردة');
+            setText('seerah-count', seerahEntries.length + ' سؤال وجواب في ' + seerahSections.length + ' فصول');
+            setText('seerah-quiz-count', seerahEntries.length + ' سؤالاً — سؤال لكل معلومة');
         });
 
         function switchTab(tabName) {
@@ -931,7 +1026,7 @@
 
             if (targetScreen) targetScreen.scrollTop = 0;
 
-            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson' || tabName === 'quran-words-index' || tabName === 'quran-words-lesson');
+            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson' || tabName === 'quran-words-index' || tabName === 'quran-words-lesson' || tabName === 'seerah-index' || tabName === 'seerah-lesson');
             document.getElementById('main-nav').style.display = hideNav ? 'none' : 'flex';
         }
 
@@ -1018,6 +1113,52 @@
             });
 
             switchTab('quran-words-lesson');
+        }
+
+        /* ===================== فهرس وفصول السيرة النبوية ===================== */
+        function openSeerahIndex() {
+            if (seerahSections.length === 0) {
+                alert('بيانات السيرة النبوية غير متاحة. تأكد من رفع ملف seerah.js.');
+                return;
+            }
+            const list = document.getElementById('seerah-chapters-list');
+            list.innerHTML = '';
+            seerahSections.forEach((section, index) => {
+                const item = makeEl('div', 'lesson-item');
+                item.onclick = () => openSeerahLesson(index);
+                const num = makeEl('div', 'lesson-number', String(index + 1));
+                const info = makeEl('div', 'lesson-title');
+                info.appendChild(makeEl('div', '', section.title));
+                info.appendChild(makeEl('div', 'seerah-section-count', section.questions.length + ' سؤالاً'));
+                const arrow = makeEl('i', 'fa-solid fa-chevron-left');
+                arrow.style.color = 'var(--text-gray)';
+                item.appendChild(num); item.appendChild(info); item.appendChild(arrow);
+                list.appendChild(item);
+            });
+            switchTab('seerah-index');
+        }
+
+        function openSeerahLesson(sectionIndex, focusNumber) {
+            const section = seerahSections[sectionIndex];
+            if (!section) return;
+            document.getElementById('seerah-lesson-title').innerText = section.title;
+            const content = document.getElementById('seerah-lesson-content');
+            content.innerHTML = '';
+            section.questions.forEach(entry => {
+                const row = makeEl('div', 'seerah-entry');
+                row.id = 'seerah-q-' + entry.number;
+                row.appendChild(makeEl('div', 'seerah-question', entry.number + '. ' + entry.q));
+                row.appendChild(makeEl('div', 'seerah-answer-label', 'الإجابة'));
+                row.appendChild(makeEl('div', 'quran-word-meaning', entry.answer));
+                content.appendChild(row);
+            });
+            switchTab('seerah-lesson');
+            if (focusNumber !== undefined && focusNumber !== null) {
+                setTimeout(() => {
+                    const target = document.getElementById('seerah-q-' + focusNumber);
+                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 40);
+            }
         }
 
         /* ===================== شاشة الدراسة (الأقسام) ===================== */
@@ -1113,13 +1254,26 @@
                 }
             });
 
+            // البحث في السيرة: نص السؤال والجواب واسم الفصل.
+            seerahEntries.forEach(entry => {
+                if (matches(qy, entry.q, entry.answer) || norm(entry.section).includes(qy)) {
+                    push({
+                        tag: 'السيرة النبوية · ' + entry.section,
+                        title: entry.number + '. ' + entry.q,
+                        body: entry.answer,
+                        seerahSection: entry.sectionIndex,
+                        seerahQuestion: entry.number
+                    });
+                }
+            });
+
             if (results.length === 0) {
                 box.innerHTML = '<p class="muted-center">لا توجد نتائج.</p>';
                 return;
             }
             box.innerHTML = '';
             results.forEach(r => {
-                const card = makeEl('div', 'search-result-item' + (r.lesson !== undefined || r.quranSurah !== undefined ? ' clickable' : ''));
+                const card = makeEl('div', 'search-result-item' + (r.lesson !== undefined || r.quranSurah !== undefined || r.seerahSection !== undefined ? ' clickable' : ''));
                 card.appendChild(makeEl('span', 'result-tag', r.tag));
                 card.appendChild(makeEl('h4', '', r.title));
                 const p = makeEl('p');
@@ -1127,6 +1281,7 @@
                 card.appendChild(p);
                 if (r.lesson !== undefined) card.onclick = () => openTajweedLesson(r.lesson);
                 if (r.quranSurah !== undefined) card.onclick = () => openQuranWordsLesson(r.quranSurah);
+                if (r.seerahSection !== undefined) card.onclick = () => openSeerahLesson(r.seerahSection, r.seerahQuestion);
                 box.appendChild(card);
             });
             if (total > MAX) {
@@ -1147,7 +1302,8 @@
                     buildChallenge('sahaba', ALL_PER_CATEGORY),
                     buildChallenge('hadith', ALL_PER_CATEGORY),
                     buildChallenge('tajweed', ALL_PER_CATEGORY),
-                    buildChallenge('quran_words', ALL_PER_CATEGORY)
+                    buildChallenge('quran_words', ALL_PER_CATEGORY),
+                    buildChallenge('seerah', ALL_PER_CATEGORY)
                 ));
             } else {
                 questions = buildChallenge(category);

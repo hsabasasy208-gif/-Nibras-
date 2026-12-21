@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v3';
+const CACHE_NAME = 'nibras-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const ASSETS = [
   './tajweed.js',
   './tajweed_quiz.js',
   './hadith.js',
+  './quran_words.js',
+  './seerah.js',
   './manifest.json',
   './1797007105138.jpg'
 ];

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>نِبراس الفتى المسلم</title>
+    <title>نِبراسُ الفتى المُسلم</title>
 
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#087f7d">
@@ -484,14 +484,16 @@
 <link rel="stylesheet" href="nibras-skin.css">
 <style id="nibras-startup-compat-fix">
 /* Startup safety: do not let a delayed or blocked script leave the splash over the app. */
-#splash-screen { display:none !important; }
+/* المقدمة تظهر ثم تختفي تلقائياً حتى لو تأخرت السكربتات */
+#splash-screen { animation:splashOut .6s ease 2.6s forwards; }
+@keyframes splashOut { to { opacity:0; visibility:hidden; pointer-events:none; } }
 #main-app { visibility:visible !important; opacity:1 !important; }
 </style>
 </head>
 <body data-theme="light">
 
     <div id="splash-screen" onclick="hideSplash()">
-        <div class="splash-title">نِبراس<br>الفتى المسلم</div>
+        <div class="splash-title">نِبراسُ<br>الفتى المُسلم</div>
         <div class="splash-credit">جمع وإعداد: يحيى النعسان</div>
     </div>
 
@@ -500,7 +502,7 @@
         <!-- الرئيسية -->
         <div id="home-screen" class="screen active">
             <div class="header">
-                <div class="app-title">نِبراس الفتى المسلم <span>.</span></div>
+                <div class="app-title">نِبراسُ الفتى المُسلم <span>.</span></div>
                 <div class="avatar"><i class="fa-solid fa-user"></i></div>
             </div>
 

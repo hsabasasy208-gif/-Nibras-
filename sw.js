@@ -1,10 +1,11 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v9-sunan';
+const CACHE_NAME = 'nibras-v10-fiqh';
 const ASSETS = [
   './',
   './index.html',
   './nibras-skin.css',
   './sunan.js',
+  './fiqh.js',
   './data.js',
   './sahaba.js',
   './tajweed.js',

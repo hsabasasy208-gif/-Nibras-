@@ -513,237 +513,72 @@
 [data-theme="dark"] .fiqh-question, [data-theme="dark"] .fiqh-answer-label { color:#8fe0a8; }
 [data-theme="dark"] .fiqh-chapter-number { background:#183d2b; color:#8fe0a8; }
 </style>
-
-<style id="nibras-reference-redesign">
-    :root {
-        --primary:#078f88;
-        --primary-light:#e4f8f5;
-        --bg-color:#fbfcf7;
-        --card-bg:#ffffff;
-        --text-dark:#183a40;
-        --text-gray:#75898b;
-        --shadow:0 7px 20px rgba(28,68,69,.10);
-        --border-radius:25px;
-        --border-color:#e7eeea;
-    }
-    body { background:#f7f8ef !important; }
-    .app-container {
-        background-color:#fbfcf8 !important;
-        background-image:
-          radial-gradient(circle at 12% 12%, rgba(218,207,163,.14) 0 1px, transparent 1.6px),
-          radial-gradient(circle at 88% 78%, rgba(190,205,177,.12) 0 1px, transparent 1.6px),
-          linear-gradient(135deg,rgba(245,243,226,.4),rgba(255,255,255,.6));
-        background-size:24px 24px,28px 28px,100% 100%;
-    }
-    #splash-screen {
-        background:radial-gradient(circle at 50% 35%,#fff 0,#f4f9ef 70%,#eaf4ee 100%);
-    }
-    .splash-emblem {
-        width:94px;height:94px;border-radius:30px;display:grid;place-items:center;
-        color:#fff;background:linear-gradient(145deg,#159f94,#086c6d);
-        border:5px solid #f4e4b6;box-shadow:0 12px 28px rgba(8,112,108,.22),inset 0 0 0 2px rgba(255,255,255,.45);
-        font-size:43px;margin-bottom:22px;transform:rotate(-3deg);
-    }
-    .splash-emblem svg { width:67px;height:67px;display:block; }
-    .home-card-icon .home-emoji { font-size:42px;line-height:1;filter:drop-shadow(0 3px 2px rgba(32,55,55,.13)); }
-    .splash-title { color:#087a78;text-shadow:0 5px 17px rgba(4,118,111,.16); }
-    .splash-credit { margin-top:9px;color:#54716d; }
-    .splash-author { margin-top:8px;font-size:12px;font-weight:700;color:#8b7952; }
-    .screen { padding:17px 13px 112px !important; }
-    #home-screen { padding-top:20px !important; }
-    #home-screen .home-toolbar {
-        width:100%;display:flex;gap:9px;align-items:center;margin:0 0 24px;
-    }
-    .toolbar-search {
-        flex:1;min-width:0;height:57px;border:1px solid #e7efeb;border-radius:22px;
-        background:rgba(255,255,255,.96);box-shadow:0 5px 16px rgba(34,73,71,.09);
-        padding:0 17px;display:flex;align-items:center;justify-content:space-between;
-        color:#738184;font:600 14px 'Cairo',sans-serif;cursor:pointer;
-    }
-    .toolbar-search span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-    .toolbar-search i { color:#0a555a;font-size:23px; }
-    .toolbar-filter {
-        flex:0 0 51px;width:51px;height:57px;border:1px solid #e7efeb;border-radius:19px;
-        background:#fff;color:#164b50;box-shadow:0 5px 16px rgba(34,73,71,.09);font-size:22px;cursor:pointer;
-    }
-    .visually-hidden { position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important; }
-    .home-sections-grid {
-        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;
-        direction:rtl;margin:0 0 15px;
-    }
-    .home-section-card {
-        min-width:0;min-height:96px;height:auto;border-radius:24px;padding:10px 9px;
-        display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:7px;
-        position:relative;overflow:hidden;text-align:center;
-        border:2px solid rgba(255,255,255,.94);
-        box-shadow:0 5px 12px rgba(35,66,73,.12),inset 0 0 0 1px rgba(255,255,255,.62);
-        cursor:pointer;transition:transform .16s ease,box-shadow .16s ease;
-    }
-    .home-section-card:before {
-        content:'';position:absolute;inset:0;pointer-events:none;
-        background:radial-gradient(circle at 82% 20%,rgba(255,255,255,.52),transparent 35%);
-        border-radius:inherit;
-    }
-    .home-section-card:after {
-        content:'';position:absolute;inset:4px;border:1px solid rgba(255,255,255,.42);border-radius:19px;pointer-events:none;
-    }
-    .home-section-card:active { transform:scale(.975);box-shadow:0 3px 8px rgba(35,66,73,.12); }
-    .home-card-icon {
-        position:relative;z-index:1;flex:0 0 67px;width:67px;height:67px;margin:0;
-        border-radius:20px;display:grid;place-items:center;
-        color:inherit;background:rgba(255,255,255,.31);
-        border:1px solid rgba(255,255,255,.45);box-shadow:0 4px 11px rgba(38,68,69,.09);
-        font-size:39px;
-    }
-    .home-card-icon i { filter:drop-shadow(0 3px 2px rgba(32,55,55,.13)); }
-    .home-card-copy { flex:1;min-width:0;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center; }
-    .home-section-card h4 { color:#173f43!important;font-size:13px;line-height:1.45;font-weight:800;margin:0;overflow-wrap:anywhere; }
-    .home-section-card p { color:#49696b!important;font-size:10.5px;line-height:1.5;margin:3px 0 0; }
-    .home-shamail { background:linear-gradient(135deg,#d6f2d9 0%,#73ce8b 100%);color:#16844f; }
-    .home-videos { background:linear-gradient(135deg,#c8f5ef 0%,#65d4ca 100%);color:#087d81; }
-    .home-amber { background:linear-gradient(135deg,#fff0c5 0%,#f5c56c 100%);color:#b77b16; }
-    .home-aqeedah { background:linear-gradient(135deg,#c8f1fa 0%,#77cce5 100%);color:#137ba8; }
-    .home-seerah { background:linear-gradient(135deg,#e2ddff 0%,#a49af1 100%);color:#6558cb; }
-    .home-fiqh { background:linear-gradient(135deg,#c8d8ff 0%,#7698f0 100%);color:#275bc5; }
-    .home-hadith { background:linear-gradient(135deg,#ead4ff 0%,#bd8be9 100%);color:#8547c1; }
-    .home-sunan { background:linear-gradient(135deg,#ffd2d1 0%,#f17c7e 100%);color:#c43b4b; }
-    .home-quran { background:linear-gradient(135deg,#e7f5c8 0%,#acd66b 100%);color:#5d8b2c; }
-    .home-tajweed { background:linear-gradient(135deg,#ffe7ed 0%,#f4b8cb 100%);color:#cf4774; }
-    .tajweed-logo { font-family:'Cairo',sans-serif;font-size:47px!important;font-weight:800;line-height:1;color:#c82e61;text-shadow:0 3px 2px rgba(90,24,48,.12); }
-    .home-challenge-banner {
-        min-height:79px;margin:6px 0 15px;padding:10px 12px;border-radius:26px;
-        border:2px solid #f2dfad;background:linear-gradient(110deg,#fff6d9 0%,#fff 52%,#fff1cb 100%);
-        box-shadow:0 6px 17px rgba(153,117,42,.12);gap:9px;
-    }
-    .challenge-trophy { width:48px;height:48px;background:#fff0c8;color:#d99a21;font-size:28px;border-radius:15px; }
-    .challenge-copy strong { color:#62491b;font-size:17px; }
-    .challenge-copy small { color:#8c7959;font-size:10px; }
-    .challenge-start { background:linear-gradient(135deg,#139b94,#087a78);border-radius:18px;padding:10px 12px;font-size:11px; }
-    .footer-credit { margin:3px 0 18px!important;text-align:center; }
-    .footer-credit .credit { color:#76613f;font-weight:800;font-size:13px; }
-    .bottom-nav {
-        position:absolute!important;bottom:10px!important;left:12px!important;right:12px!important;
-        min-height:75px;padding:8px 10px!important;border-radius:28px!important;
-        display:flex;align-items:center;justify-content:space-around;gap:5px;
-        border:1px solid #e5eee9!important;background:rgba(255,255,255,.97)!important;
-        box-shadow:0 7px 22px rgba(25,65,63,.13)!important;backdrop-filter:blur(14px);z-index:50;
-    }
-    .nav-item { flex:1;min-width:0;padding:7px 5px!important;border-radius:21px!important;color:#365b60!important;font-size:11px!important;gap:2px; }
-    .nav-item i { font-size:22px!important;margin-bottom:2px!important; }
-    .nav-item span { font-weight:700; }
-    .nav-item.active { color:#078e85!important;background:#dff8f3!important;box-shadow:inset 0 0 0 1px rgba(15,161,148,.16);text-shadow:none!important; }
-    .sections-list { gap:10px!important; }
-    .planned-section-item { border-right:4px solid #0b9b8e!important; }
-    .planned-content-screen { padding-top:16px!important; }
-    .planned-hero { border-radius:27px;padding:24px 18px;margin:8px 0 18px;text-align:center;position:relative;overflow:hidden;box-shadow:0 9px 22px rgba(40,78,76,.12); }
-    .planned-hero:before { content:'';position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.2);top:-75px;left:-45px; }
-    .planned-hero-icon { width:76px;height:76px;margin:0 auto 12px;border-radius:24px;display:grid;place-items:center;background:rgba(255,255,255,.48);font-size:39px;color:inherit;box-shadow:0 5px 14px rgba(40,60,60,.09); }
-    .planned-hero h2 { font-size:21px;font-weight:800;margin-bottom:7px;color:#183e40; }
-    .planned-hero p { font-size:13px;line-height:1.9;color:#466669; }
-    .shamail-hero { background:linear-gradient(135deg,#d7f1d9,#82d49a);color:#16844f; }
-    .videos-hero { background:linear-gradient(135deg,#d0f5f1,#72d9d0);color:#087f83; }
-    .planned-empty-state { border:1px dashed #bed8d0;background:rgba(255,255,255,.78);border-radius:22px;padding:28px 18px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;color:#58706e; }
-    .planned-empty-state > i { font-size:34px;color:#159b90;margin-bottom:3px; }
-    .planned-empty-state strong { color:#244c4d;font-size:15px; }
-    .planned-empty-state span { font-size:12px;line-height:1.9; }
-    [data-theme="dark"] .app-container { background:#13201f!important; }
-    [data-theme="dark"] .toolbar-search,[data-theme="dark"] .toolbar-filter,[data-theme="dark"] .bottom-nav { background:#1e302f!important;border-color:#344a47!important;color:#eaf8f5!important; }
-    [data-theme="dark"] .toolbar-search { color:#c4d6d2; }
-    [data-theme="dark"] .toolbar-search i,[data-theme="dark"] .toolbar-filter { color:#9de2d8; }
-    [data-theme="dark"] .home-section-card h4 { color:#173f43!important; }
-    [data-theme="dark"] .home-section-card p { color:#49696b!important; }
-    [data-theme="dark"] .home-challenge-banner { background:#342f22!important;border-color:#685a36!important; }
-    [data-theme="dark"] .challenge-copy strong { color:#f1d99c; }
-    [data-theme="dark"] .challenge-copy small { color:#d2c39e; }
-    [data-theme="dark"] .nav-item { color:#d1e5e0!important; }
-    [data-theme="dark"] .nav-item.active { background:#244a46!important;color:#a2eee2!important; }
-    [data-theme="dark"] .planned-empty-state { background:#1d302e;border-color:#41625d;color:#c0d8d2; }
-    [data-theme="dark"] .planned-empty-state strong { color:#e1f4ed; }
-    [data-theme="dark"] .planned-hero h2,[data-theme="dark"] .planned-hero p { color:#173f43; }
-    @media(max-width:360px) {
-        .home-sections-grid { gap:8px; }
-        .home-section-card { min-height:91px;padding:8px 6px;gap:5px;border-radius:20px; }
-        .home-card-icon { flex-basis:55px;width:55px;height:55px;font-size:31px;border-radius:17px; }
-        .home-card-icon .home-emoji { font-size:34px; }
-        .home-section-card h4 { font-size:11px; }
-        .home-section-card p { font-size:9px; }
-        .toolbar-search { height:53px;font-size:12px; }
-        .toolbar-filter { height:53px;flex-basis:46px;width:46px; }
-    }
-</style>
-
 </head>
 <body data-theme="light">
 
     <div id="splash-screen" onclick="hideSplash()">
-        <div class="splash-emblem" aria-hidden="true">
-            <svg viewBox="0 0 100 100" role="img" aria-label="كتاب مفتوح">
-                <path d="M12 31 Q31 18 49 34 Q68 18 88 31 L88 76 Q68 64 50 81 Q31 64 12 76 Z" fill="#fff9e9" stroke="#e0bd70" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M50 34 L50 81" fill="none" stroke="#c79b43" stroke-width="3"/>
-                <path d="M20 40 Q34 34 43 42 M20 50 Q34 44 43 52 M20 60 Q34 54 43 62 M57 42 Q70 34 81 40 M57 52 Q70 44 81 50 M57 62 Q70 54 81 60" fill="none" stroke="#8aaf9e" stroke-width="2" stroke-linecap="round"/>
-                <path d="M50 12 L54 21 L64 24 L54 27 L50 36 L46 27 L36 24 L46 21 Z" fill="#e8c46f"/>
-            </svg>
-        </div>
         <div class="splash-title">نِبراسُ<br>الفتى المُسلم</div>
-        <div class="splash-credit">معاً نرتقي في ديننا وعلمنا</div>
-        <div class="splash-author">جمع وإعداد: يحيى النعسان</div>
+        <div class="splash-credit">جمع وإعداد: يحيى النعسان</div>
     </div>
 
     <div class="app-container" id="main-app">
 
         <!-- الرئيسية -->
         <div id="home-screen" class="screen active">
-            <div class="home-toolbar" dir="rtl">
-                <button class="toolbar-search" onclick="openHomeSearch()" aria-label="البحث في أقسام التطبيق">
-                    <span>ابحث في أقسام التطبيق...</span>
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
-                <button class="toolbar-filter" onclick="switchTab('settings')" aria-label="الإعدادات والخيارات">
-                    <i class="fa-solid fa-sliders"></i>
+            <div class="header">
+                <div class="app-title">نِبراسُ الفتى المُسلم <span>.</span></div>
+                <div class="avatar"><i class="fa-solid fa-user"></i></div>
+            </div>
+
+            <div class="hero-card">
+                <h2 id="welcome-msg">أهلاً بك يا فتى المسلم</h2>
+                <p>اختبر معلوماتك الآن في شتى علوم الكتاب الجامع.</p>
+                <button class="hero-btn" onclick="startQuiz('all')">
+                    <i class="fa-solid fa-bolt"></i> ابدأ التحدي الشامل
                 </button>
             </div>
-            <div id="welcome-msg" class="visually-hidden">أهلاً بك يا فتى المسلم</div>
 
-            <div class="home-sections-grid" aria-label="أقسام نِبراس">
-                <div class="home-section-card home-shamail" onclick="openShamailIndex()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openShamailIndex();}">
-                    <div class="home-card-icon"><span class="home-emoji">🕌</span></div>
-                    <div class="home-card-copy"><h4>الشمائل النبوية</h4><p>صفات النبي ﷺ ومحاسنه</p></div>
+            <button class="home-search" onclick="switchTab('search')" aria-label="فتح البحث">
+                <span>ابحث في أقسام التطبيق...</span><i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+
+            <div class="section-header home-section-heading">
+                <h3>اكتشف أقسام نِبراس</h3>
+                <span>تعلّم واختبر معلوماتك</span>
+            </div>
+
+            <div class="home-sections-grid">
+                <div class="home-section-card home-gold" onclick="startStudy('aqeedah', 'العقيدة والقيم الإيمانية')">
+                    <div class="home-card-icon"><i class="fa-solid fa-star-and-crescent"></i></div>
+                    <h4>العقيدة والقيم الإيمانية</h4><p id="home-aqeedah-count">150 سؤالاً</p>
                 </div>
-                <div class="home-section-card home-videos" onclick="openVideoLibrary()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openVideoLibrary();}">
-                    <div class="home-card-icon"><span class="home-emoji">🎬</span></div>
-                    <div class="home-card-copy"><h4>دروس مرئية</h4><p>مشاهدة الدروس بجودة عالية</p></div>
+                <div class="home-section-card home-amber" onclick="startStudy('sahaba', 'الصحابة والصحابيات')">
+                    <div class="home-card-icon"><i class="fa-solid fa-users"></i></div>
+                    <h4>الصحابة والصحابيات</h4><p>150 سؤالاً</p>
                 </div>
-                <div class="home-section-card home-amber" onclick="startStudy('sahaba', 'الصحابة والصحابيات')" role="button" tabindex="0">
-                    <div class="home-card-icon"><span class="home-emoji">👥</span></div>
-                    <div class="home-card-copy"><h4>الصحابة والصحابيات</h4><p id="home-sahaba-count">150 سؤالاً</p></div>
+                <div class="home-section-card home-mint" onclick="startStudy('fiqh', 'الفقه الحنفي والعبادات')">
+                    <div class="home-card-icon"><i class="fa-solid fa-mosque"></i></div>
+                    <h4>الفقه الحنفي والعبادات</h4><p id="home-fiqh-count">413 سؤالاً</p>
                 </div>
-                <div class="home-section-card home-aqeedah" onclick="startStudy('aqeedah', 'العقيدة والقيم الإيمانية')" role="button" tabindex="0">
-                    <div class="home-card-icon"><span class="home-emoji">📖</span></div>
-                    <div class="home-card-copy"><h4>العقيدة الإسلامية</h4><p id="home-aqeedah-count">150 سؤالاً</p></div>
+                <div class="home-section-card home-blue" onclick="openSeerahIndex()">
+                    <div class="home-card-icon"><i class="fa-solid fa-kaaba"></i></div>
+                    <h4>السيرة النبوية</h4><p>200 سؤال وجواب</p>
                 </div>
-                <div class="home-section-card home-seerah" onclick="openSeerahIndex()" role="button" tabindex="0">
-                    <div class="home-card-icon"><span class="home-emoji">🐪</span></div>
-                    <div class="home-card-copy"><h4>السيرة النبوية</h4><p id="home-seerah-count">200 سؤال وجواب</p></div>
+                <div class="home-section-card home-orange" onclick="startStudy('sunan', 'السنن النبوية والآداب الإسلامية')">
+                    <div class="home-card-icon"><i class="fa-solid fa-sun"></i></div>
+                    <h4>السنن النبوية والآداب الإسلامية</h4><p id="home-sunan-count">262 سنة وذكراً وأدباً</p>
                 </div>
-                <div class="home-section-card home-fiqh" onclick="startStudy('fiqh', 'الفقه الحنفي والعبادات')" role="button" tabindex="0">
-                    <div class="home-card-icon"><span class="home-emoji">🕌</span></div>
-                    <div class="home-card-copy"><h4>الفقه الحنفي والعبادات</h4><p id="home-fiqh-count">413 سؤالاً</p></div>
+                <div class="home-section-card home-purple" onclick="startStudy('hadith', 'الأحاديث النبوية الصحيحة')">
+                    <div class="home-card-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <h4>الأحاديث النبوية الصحيحة</h4><p>125 حديثاً</p>
                 </div>
-                <div class="home-section-card home-hadith" onclick="startStudy('hadith', 'الأحاديث النبوية الصحيحة')" role="button" tabindex="0">
-                    <div class="home-card-icon"><span class="home-emoji">📜</span></div>
-                    <div class="home-card-copy"><h4>الأحاديث النبوية الصحيحة</h4><p id="home-hadith-count">125 حديثاً</p></div>
+                <div class="home-section-card home-rose" onclick="openTajweedIndex()">
+                    <div class="home-card-icon"><span>ق</span></div>
+                    <h4>علم التجويد</h4><p>67 درساً</p>
                 </div>
-                <div class="home-section-card home-sunan" onclick="startStudy('sunan', 'السنن النبوية والآداب الإسلامية')" role="button" tabindex="0">
-                    <div class="home-card-icon"><span class="home-emoji">🌿</span></div>
-                    <div class="home-card-copy"><h4>السنن النبوية والآداب الإسلامية</h4><p id="home-sunan-count">262 سنة وذكراً</p></div>
-                </div>
-                <div class="home-section-card home-quran" onclick="openQuranWordsIndex()" role="button" tabindex="0">
-                    <div class="home-card-icon"><span class="home-emoji">📚</span></div>
-                    <div class="home-card-copy"><h4>تفسير مفردات القرآن الكريم</h4><p id="home-quran-count">1533 مفردة</p></div>
-                </div>
-                <div class="home-section-card home-tajweed" onclick="openTajweedIndex()" role="button" tabindex="0">
-                    <div class="home-card-icon"><span class="tajweed-logo">ق</span></div>
-                    <div class="home-card-copy"><h4>علم التجويد</h4><p id="home-tajweed-count">67 درساً</p></div>
+                <div class="home-section-card home-sage" onclick="openQuranWordsIndex()">
+                    <div class="home-card-icon"><i class="fa-solid fa-book-quran"></i></div>
+                    <h4>تفسير مفردات القرآن الكريم</h4><p>1533 مفردة</p>
                 </div>
             </div>
 
@@ -804,12 +639,6 @@
             <div class="header"><div class="app-title">الأقسام <span>.</span></div></div>
 
             <div class="sections-list">
-                <div class="section-item planned-section-item" onclick="openShamailIndex()">
-                    <div class="section-item-info"><div class="section-item-icon glow-green"><i class="fa-solid fa-mosque"></i></div><div class="section-item-text"><h4>الشمائل النبوية</h4><p>صفات النبي ﷺ ومحاسنه · قيد الإعداد</p></div></div><i class="fa-solid fa-chevron-left"></i>
-                </div>
-                <div class="section-item planned-section-item" onclick="openVideoLibrary()">
-                    <div class="section-item-info"><div class="section-item-icon glow-teal"><i class="fa-solid fa-film"></i></div><div class="section-item-text"><h4>دروس مرئية</h4><p>مشاهدة مباشرة وتحميل الدروس لاحقاً</p></div></div><i class="fa-solid fa-chevron-left"></i>
-                </div>
                 <div class="section-item" onclick="startStudy('aqeedah', 'العقيدة والقيم الإيمانية')">
                     <div class="section-item-info">
                         <div class="section-item-icon glow-teal"><i class="fa-solid fa-star-and-crescent"></i></div>
@@ -897,36 +726,6 @@
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
-            </div>
-        </div>
-
-        <!-- قسم الشمائل النبوية: واجهة جاهزة لإضافة الدروس لاحقاً -->
-        <div id="shamail-screen" class="screen planned-content-screen">
-            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
-            <div class="planned-hero shamail-hero">
-                <div class="planned-hero-icon"><i class="fa-solid fa-mosque"></i></div>
-                <h2>الشمائل النبوية</h2>
-                <p>نتعرّف إلى صفات النبي ﷺ الخَلقية والخُلقية وهديه ومحاسنه.</p>
-            </div>
-            <div id="shamail-lessons-list" class="planned-empty-state">
-                <i class="fa-solid fa-book-open"></i>
-                <strong>الدروس ستُضاف قريباً بإذن الله</strong>
-                <span>هذه الواجهة جاهزة لاستقبال دروس الشمائل وترتيبها في وحدات ودروس.</span>
-            </div>
-        </div>
-
-        <!-- المكتبة المرئية: واجهة جاهزة للبث والتنزيل عند إضافة الفيديوهات -->
-        <div id="videos-screen" class="screen planned-content-screen">
-            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
-            <div class="planned-hero videos-hero">
-                <div class="planned-hero-icon"><i class="fa-solid fa-film"></i></div>
-                <h2>الدروس المرئية</h2>
-                <p>مكتبة دروس تعليمية للمشاهدة المباشرة، مع خيار تحميل كل درس لمشاهدته دون إنترنت.</p>
-            </div>
-            <div id="videos-lessons-list" class="planned-empty-state">
-                <i class="fa-solid fa-circle-play"></i>
-                <strong>المكتبة المرئية قيد التجهيز</strong>
-                <span>ستظهر الدروس هنا مع زر للمشاهدة وزر مستقل للتحميل عند إضافة روابط الفيديوهات.</span>
             </div>
         </div>
 
@@ -1487,22 +1286,6 @@
             setText('seerah-quiz-count', seerahEntries.length + ' سؤالاً — سؤال لكل معلومة');
         });
 
-        function openHomeSearch() {
-            switchTab('search');
-            window.setTimeout(() => {
-                const input = document.getElementById('search-input');
-                if (input) input.focus();
-            }, 80);
-        }
-
-        function openShamailIndex() {
-            switchTab('shamail');
-        }
-
-        function openVideoLibrary() {
-            switchTab('videos');
-        }
-
         function switchTab(tabName) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -1515,7 +1298,7 @@
 
             if (targetScreen) targetScreen.scrollTop = 0;
 
-            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson' || tabName === 'quran-words-index' || tabName === 'quran-words-lesson' || tabName === 'seerah-index' || tabName === 'seerah-lesson' || tabName === 'fiqh-index' || tabName === 'fiqh-chapter' || tabName === 'shamail' || tabName === 'videos');
+            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson' || tabName === 'quran-words-index' || tabName === 'quran-words-lesson' || tabName === 'seerah-index' || tabName === 'seerah-lesson' || tabName === 'fiqh-index' || tabName === 'fiqh-chapter');
             document.getElementById('main-nav').style.display = hideNav ? 'none' : 'flex';
         }
 

@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v11-reference-ui-20261222';
+const CACHE_NAME = 'nibras-v10-fiqh';
 const ASSETS = [
   './',
   './index.html',

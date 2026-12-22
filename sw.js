@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v7';
+const CACHE_NAME = 'nibras-v8';
 const ASSETS = [
   './',
   './index.html',

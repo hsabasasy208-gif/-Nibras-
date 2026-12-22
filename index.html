@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نِبراسُ الفتى المُسلم</title>
 
     <link rel="manifest" href="manifest.json">
@@ -513,6 +513,7 @@
 [data-theme="dark"] .fiqh-question, [data-theme="dark"] .fiqh-answer-label { color:#8fe0a8; }
 [data-theme="dark"] .fiqh-chapter-number { background:#183d2b; color:#8fe0a8; }
 </style>
+<link rel="stylesheet" href="extra.css">
 </head>
 <body data-theme="light">
 
@@ -579,6 +580,14 @@
                 <div class="home-section-card home-sage" onclick="openQuranWordsIndex()">
                     <div class="home-card-icon"><i class="fa-solid fa-book-quran"></i></div>
                     <h4>تفسير مفردات القرآن الكريم</h4><p>1533 مفردة</p>
+                </div>
+                <div class="home-section-card home-gold" onclick="openShamail()">
+                    <div class="home-card-icon custom-art"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#bfe8cd"/><circle cx="40" cy="40" r="25" fill="#e9f9ee"/><path d="M40 14l7 15 17 3-12 12 3 18-15-8-15 8 3-18-12-12 17-3z" fill="#d7a64b"/><circle cx="40" cy="41" r="9" fill="#1f8a63"/></svg></div>
+                    <h4>الشمائل</h4>
+                </div>
+                <div class="home-section-card home-blue" onclick="openVideos()">
+                    <div class="home-card-icon custom-art"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#c5dcf7"/><rect x="14" y="21" width="52" height="38" rx="9" fill="#2b6ca8"/><rect x="19" y="26" width="42" height="28" rx="5" fill="#eef6ff"/><path d="M34 31l17 9-17 9z" fill="#d7a64b"/></svg></div>
+                    <h4>الدروس المرئية</h4>
                 </div>
             </div>
 
@@ -726,13 +735,46 @@
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
+
+                <div class="section-item" onclick="openShamail()">
+                    <div class="section-item-info">
+                        <div class="section-item-icon custom-art"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#bfe8cd"/><circle cx="40" cy="40" r="25" fill="#e9f9ee"/><path d="M40 14l7 15 17 3-12 12 3 18-15-8-15 8 3-18-12-12 17-3z" fill="#d7a64b"/><circle cx="40" cy="41" r="9" fill="#1f8a63"/></svg></div>
+                        <div class="section-item-text"><h4>الشمائل</h4></div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+
+                <div class="section-item" onclick="openVideos()">
+                    <div class="section-item-info">
+                        <div class="section-item-icon custom-art"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#c5dcf7"/><rect x="14" y="21" width="52" height="38" rx="9" fill="#2b6ca8"/><rect x="19" y="26" width="42" height="28" rx="5" fill="#eef6ff"/><path d="M34 31l17 9-17 9z" fill="#d7a64b"/></svg></div>
+                        <div class="section-item-text"><h4>الدروس المرئية</h4></div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
             </div>
+        </div>
+
+        <div id="shamail-index-screen" class="screen">
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <div class="header"><div class="app-title">الشمائل <span>.</span></div></div>
+            <div id="shamail-list"></div>
+        </div>
+        <div id="shamail-lesson-screen" class="screen">
+            <button class="back-btn" onclick="openShamail()"><i class="fa-solid fa-arrow-right"></i> العودة للفهرس</button>
+            <div class="header"><div class="app-title" id="shamail-lesson-title"></div></div>
+            <div class="lesson-content-box shamail-text" id="shamail-lesson-content"></div>
+        </div>
+        <div id="videos-screen" class="screen">
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <div class="header"><div class="app-title">الدروس المرئية <span>.</span></div></div>
+            <div id="videos-list"></div>
         </div>
 
         <!-- فهرس التجويد -->
         <div id="tajweed-index-screen" class="screen">
             <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس دروس التجويد <span>.</span></div></div>
+            <button class="hero-btn quiz-btn" onclick="startQuiz('tajweed')">ابدأ التحدي</button>
             <div id="tajweed-lessons-list"></div>
         </div>
 
@@ -747,6 +789,7 @@
         <div id="quran-words-index-screen" class="screen">
             <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس تفسير مفردات القرآن الكريم <span>.</span></div></div>
+            <button class="hero-btn quiz-btn" onclick="startQuiz('quran_words')">ابدأ التحدي</button>
             <div id="quran-words-lessons-list"></div>
         </div>
 
@@ -874,6 +917,21 @@
             </div>
 
             <div class="settings-card">
+                <div class="settings-info"><div><h4>حجم خط القراءة</h4><p id="zoom-value">100%</p></div></div>
+                <div style="display:flex; gap:8px;">
+                    <button class="zoom-btn" onclick="changeZoom(-0.1)">أ−</button>
+                    <button class="zoom-btn" onclick="changeZoom(0.1)">أ+</button>
+                </div>
+            </div>
+
+            <button class="hero-btn continue-btn" id="continue-btn" style="display:none" onclick="continueReading()"></button>
+
+            <div class="settings-card" onclick="openMistakes()" style="cursor:pointer">
+                <div class="settings-info"><div><h4>مراجعة أخطائي</h4><p id="mistakes-count"></p></div></div>
+                <i class="fa-solid fa-chevron-left"></i>
+            </div>
+
+            <div class="settings-card">
                 <div class="settings-info">
                     <div class="settings-icon"><i class="fa-solid fa-user-pen"></i></div>
                     <div><h4>اسمي</h4><p>تغيير الاسم</p></div>
@@ -908,6 +966,8 @@
     <script src="seerah.js"></script>
     <script src="sunan.js"></script>
     <script src="fiqh.js"></script>
+    <script src="shamail.js"></script>
+    <script src="videos.js"></script>
 
     <script>
         /* ===================== البيانات ===================== */
@@ -1163,7 +1223,7 @@
 
         function makeSunanQuestion(entry) {
             const correct = entry.title;
-            const alternatives = shuffle(sunanEntries.filter(other => other.number !== entry.number && other.title !== correct).slice());
+            const alternatives = shuffle(sunanEntries.filter(other => (other.sectionIndex !== entry.sectionIndex || other.topicIndex !== entry.topicIndex) && other.title !== correct).slice());
             const picks = [];
             const seen = new Set([correct]);
             for (const candidate of alternatives) {
@@ -1298,7 +1358,7 @@
 
             if (targetScreen) targetScreen.scrollTop = 0;
 
-            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson' || tabName === 'quran-words-index' || tabName === 'quran-words-lesson' || tabName === 'seerah-index' || tabName === 'seerah-lesson' || tabName === 'fiqh-index' || tabName === 'fiqh-chapter');
+            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson' || tabName === 'quran-words-index' || tabName === 'quran-words-lesson' || tabName === 'seerah-index' || tabName === 'seerah-lesson' || tabName === 'fiqh-index' || tabName === 'fiqh-chapter' || tabName === 'shamail-index' || tabName === 'shamail-lesson' || tabName === 'videos');
             document.getElementById('main-nav').style.display = hideNav ? 'none' : 'flex';
         }
 
@@ -1462,6 +1522,7 @@
                 });
                 subtitle.innerText = "مراجعة الأسئلة والأجوبة بالترتيب.";
                 ok = true;
+                addQuizButton(contentDiv, category);
             } else if (category === 'hadith') {
                 if (hadithItems.length === 0) { alert("هذا القسم قيد الإعداد، سيتم إضافة أحاديثه قريباً بإذن الله."); return; }
                 contentDiv.innerHTML = '';
@@ -1486,6 +1547,7 @@
                     contentDiv.appendChild(card);
                 });
                 subtitle.innerText = "الأحاديث كاملة مع مصدر كل حديث وشرح مفرداته.";
+                addQuizButton(contentDiv, category);
                 ok = true;
             }
 
@@ -1495,6 +1557,12 @@
             }
             document.getElementById('study-title').innerText = title;
             switchTab('study');
+        }
+
+        function addQuizButton(container, category) {
+            const b = makeEl('button', 'hero-btn quiz-btn', 'ابدأ تحدي هذا القسم');
+            b.onclick = () => startQuiz(category);
+            container.prepend(b);
         }
 
         /* ===================== قسم الفقه الحنفي ===================== */
@@ -1992,5 +2060,6 @@
             });
         }
     </script>
+    <script src="extra.js"></script>
 </body>
 </html>

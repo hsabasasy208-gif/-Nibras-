@@ -488,6 +488,20 @@
 #splash-screen { animation:splashOut .6s ease 2.6s forwards; }
 @keyframes splashOut { to { opacity:0; visibility:hidden; pointer-events:none; } }
 #main-app { visibility:visible !important; opacity:1 !important; }
+.fiqh-index-summary { color:var(--text-gray); font-size:13px; line-height:1.9; margin:0 3px 8px; }
+.fiqh-chapter-item { border-right:4px solid #2ecc71; }
+.fiqh-chapter-number { background:#e7f8ed; color:#21884d; }
+.fiqh-chapter-info { flex:1; min-width:0; }
+.fiqh-chapter-info .lesson-title { line-height:1.55; }
+.fiqh-chapter-count { color:var(--text-gray); font-size:11px; margin-top:4px; }
+.fiqh-subsection { margin:20px 3px 10px; padding:7px 11px; border-right:3px solid #2ecc71; color:#21884d; background:rgba(46,204,113,.08); border-radius:9px; font-size:14px; font-weight:800; }
+.fiqh-entry { background:var(--card-bg); border:1px solid var(--border-color); border-right:4px solid #2ecc71; border-radius:16px; padding:15px; margin-bottom:13px; box-shadow:var(--shadow); }
+.fiqh-question { color:#21884d; font-size:15px; font-weight:800; line-height:1.9; margin-bottom:8px; }
+.fiqh-answer-label { color:#21884d; font-size:12px; font-weight:800; margin-bottom:4px; }
+.fiqh-answer-text { color:var(--text-dark); font-size:14px; line-height:2; white-space:pre-line; overflow-wrap:anywhere; }
+[data-theme="dark"] .fiqh-subsection { color:#8fe0a8; background:rgba(46,204,113,.12); }
+[data-theme="dark"] .fiqh-question, [data-theme="dark"] .fiqh-answer-label { color:#8fe0a8; }
+[data-theme="dark"] .fiqh-chapter-number { background:#183d2b; color:#8fe0a8; }
 </style>
 </head>
 <body data-theme="light">
@@ -532,9 +546,9 @@
                     <div class="home-card-icon"><i class="fa-solid fa-users"></i></div>
                     <h4>الصحابة والصحابيات</h4><p>150 سؤالاً</p>
                 </div>
-                <div class="home-section-card home-mint" onclick="startStudy('fiqh', 'الفقه والعبادات')">
+                <div class="home-section-card home-mint" onclick="startStudy('fiqh', 'الفقه الحنفي والعبادات')">
                     <div class="home-card-icon"><i class="fa-solid fa-mosque"></i></div>
-                    <h4>الفقه والعبادات</h4><p>قيد الإعداد</p>
+                    <h4>الفقه الحنفي والعبادات</h4><p id="home-fiqh-count">413 سؤالاً</p>
                 </div>
                 <div class="home-section-card home-blue" onclick="openSeerahIndex()">
                     <div class="home-card-icon"><i class="fa-solid fa-kaaba"></i></div>
@@ -637,12 +651,12 @@
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
 
-                <div class="section-item" onclick="startStudy('fiqh', 'الفقه والعبادات')">
+                <div class="section-item" onclick="startStudy('fiqh', 'الفقه الحنفي والعبادات')">
                     <div class="section-item-info">
                         <div class="section-item-icon glow-green"><i class="fa-solid fa-mosque"></i></div>
                         <div class="section-item-text">
-                            <h4>الفقه والعبادات</h4>
-                            <p>قيد الإعداد</p>
+                            <h4>الفقه الحنفي والعبادات</h4>
+                            <p id="fiqh-count">413 سؤالاً في 16 باباً</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
@@ -747,6 +761,24 @@
             <div class="header" style="margin-bottom: 20px;"><div class="app-title" id="seerah-lesson-title">السيرة النبوية</div></div>
             <div class="lesson-content-box" id="seerah-lesson-content"></div>
             <button class="hero-btn" style="width:100%; margin-top:16px;" onclick="startQuiz('seerah')"><i class="fa-solid fa-bolt"></i> اختبر معلوماتك في السيرة</button>
+        </div>
+
+        <!-- فهرس الفقه الحنفي -->
+        <div id="fiqh-index-screen" class="screen">
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <div class="header" style="margin-bottom: 12px;"><div class="app-title">فهرس أبواب الفقه الحنفي <span>.</span></div></div>
+            <p class="fiqh-index-summary" id="fiqh-index-summary">413 سؤالاً وجواباً موزعة على 16 باباً وفق ترتيب الكتاب.</p>
+            <button class="hero-btn" style="width:100%; margin:12px 0 18px;" onclick="startQuiz('fiqh')"><i class="fa-solid fa-bolt"></i> ابدأ تحدي الفقه كاملاً</button>
+            <div id="fiqh-chapters-list"></div>
+        </div>
+
+        <!-- أسئلة وأجوبة باب الفقه -->
+        <div id="fiqh-chapter-screen" class="screen">
+            <button class="back-btn" onclick="openFiqhIndex()"><i class="fa-solid fa-arrow-right"></i> العودة لفهرس الفقه</button>
+            <div class="header" style="margin-bottom: 8px;"><div class="app-title" id="fiqh-chapter-title">باب الفقه</div></div>
+            <p id="fiqh-chapter-subtitle" style="color:var(--text-gray); margin-bottom:14px; font-size:13px;"></p>
+            <button class="hero-btn" style="width:100%; margin-bottom:16px;" onclick="startQuiz('fiqh')"><i class="fa-solid fa-bolt"></i> اختبر معلوماتك في الفقه</button>
+            <div id="fiqh-chapter-content"></div>
         </div>
 
         <!-- شاشة الدراسة العامة -->
@@ -865,6 +897,7 @@
     <script src="quran_words.js"></script>
     <script src="seerah.js"></script>
     <script src="sunan.js"></script>
+    <script src="fiqh.js"></script>
 
     <script>
         /* ===================== البيانات ===================== */
@@ -902,6 +935,22 @@
                 });
             });
         });
+
+        // الفقه الحنفي: 413 سؤالاً وجواباً، مجمعة في الأبواب والعناوين الفرعية الواردة في الكتاب.
+        const fiqhItems = (typeof fiqhData !== 'undefined' && Array.isArray(fiqhData)) ? fiqhData : [];
+        const fiqhChapters = [];
+        const fiqhEntries = [];
+        fiqhItems.forEach((entry, index) => {
+            let sectionIndex = fiqhChapters.findIndex(section => section.title === entry.sectionTitle);
+            if (sectionIndex === -1) {
+                sectionIndex = fiqhChapters.length;
+                fiqhChapters.push({ title: entry.sectionTitle, questions: [] });
+            }
+            const prepared = Object.assign({ index: index, sectionIndex: sectionIndex }, entry);
+            fiqhChapters[sectionIndex].questions.push(prepared);
+            fiqhEntries.push(prepared);
+        });
+
         const quranWordEntries = [];
         quranWordSurahs.forEach((surah, surahIndex) => {
             (surah.words || []).forEach(word => {
@@ -925,7 +974,7 @@
         });
 
         const ALL_PER_CATEGORY = 13;   // عدد أسئلة كل قسم في «التحدي الشامل»
-        const CATEGORY_TITLES = { aqeedah: 'العقيدة', sahaba: 'الصحابة', hadith: 'الأحاديث', tajweed: 'التجويد', quran_words: 'تفسير مفردات القرآن الكريم', seerah: 'السيرة النبوية', sunan: 'السنن النبوية والآداب الإسلامية' };
+        const CATEGORY_TITLES = { aqeedah: 'العقيدة', sahaba: 'الصحابة', fiqh: 'الفقه الحنفي', hadith: 'الأحاديث', tajweed: 'التجويد', quran_words: 'تفسير مفردات القرآن الكريم', seerah: 'السيرة النبوية', sunan: 'السنن النبوية والآداب الإسلامية' };
 
         /* ===================== حالة التحدي ===================== */
         let currentQuestions = [];
@@ -1120,7 +1169,60 @@
             };
         }
 
+        function fiqhQuestionFamily(question) {
+            const q = norm(question).replace(/[؟?]/g, '').trim();
+            const prefixes = ['ما حكم', 'ما معنى', 'ما اقسام', 'ما مقدار', 'ما المراد', 'ما هو', 'ما هي', 'بماذا', 'بأي', 'لماذا', 'متى', 'كم', 'كيف', 'هل', 'من'];
+            for (const prefix of prefixes) if (q.startsWith(prefix)) return prefix;
+            return firstWords(q, 2);
+        }
+
+        // خيارات الفقه تُختار من أجوبة الكتاب نفسه، مع تفضيل الباب ونمط السؤال المتشابه.
+        function makeFiqhQuestion(entry) {
+            const correct = entry.answer;
+            const family = fiqhQuestionFamily(entry.q);
+            const candidates = fiqhEntries
+                .filter(other => other.number !== entry.number && other.answer !== correct && other.answer)
+                .map(other => {
+                    let score = 0;
+                    if (other.sectionIndex === entry.sectionIndex) score += 6;
+                    if (entry.subsectionTitle && other.subsectionTitle === entry.subsectionTitle) score += 3;
+                    if (fiqhQuestionFamily(other.q) === family) score += 4;
+                    const lengthGap = Math.abs(other.answer.length - correct.length);
+                    if (lengthGap < 100) score += 2;
+                    else if (lengthGap < 220) score += 1;
+                    return { answer: other.answer, score: score };
+                })
+                .sort((a, b) => b.score - a.score);
+            const picks = [];
+            const seen = new Set([correct]);
+            // نخلط أفضل المرشحين فقط: نحافظ على التشابه مع ترتيب الأسئلة، مع تنويع الخيارات.
+            const relevantPool = candidates.slice(0, Math.min(30, candidates.length));
+            for (const candidate of shuffle(relevantPool)) {
+                if (!seen.has(candidate.answer)) { seen.add(candidate.answer); picks.push(candidate.answer); }
+                if (picks.length === 3) break;
+            }
+            if (picks.length < 3) {
+                for (const other of shuffle(fiqhEntries.slice())) {
+                    if (other.number !== entry.number && other.answer && !seen.has(other.answer)) {
+                        seen.add(other.answer); picks.push(other.answer);
+                    }
+                    if (picks.length === 3) break;
+                }
+            }
+            return {
+                q: entry.q,
+                context: entry.sectionTitle + (entry.subsectionTitle ? ' · ' + entry.subsectionTitle : ''),
+                options: [correct].concat(picks),
+                a: 0,
+                category: 'fiqh'
+            };
+        }
+
         function buildChallenge(category, limit) {
+            if (category === 'fiqh') {
+                const entries = shuffle(fiqhEntries.slice());
+                return (limit ? entries.slice(0, limit) : entries).map(makeFiqhQuestion);
+            }
             if (category === 'sunan') {
                 const entries = shuffle(sunanEntries.slice());
                 return (limit ? entries.slice(0, limit) : entries).map(makeSunanQuestion);
@@ -1162,6 +1264,8 @@
             setTimeout(hideSplash, 3000);
             setText('aqeedah-count', aqeedahData.length + ' سؤالاً');
             setText('sahaba-count', sahabaItems.length + ' سؤالاً');
+            setText('fiqh-count', fiqhEntries.length + ' سؤالاً في ' + fiqhChapters.length + ' باباً');
+            setText('home-fiqh-count', fiqhEntries.length + ' سؤالاً في ' + fiqhChapters.length + ' باباً');
             setText('tajweed-count', tajweedLessons.length + ' درساً');
             setText('hadith-count', hadithItems.length + ' حديثاً');
             setText('quran-words-count', quranWordEntries.length + ' مفردة في ' + quranWordSurahs.length + ' سورة');
@@ -1184,7 +1288,7 @@
 
             if (targetScreen) targetScreen.scrollTop = 0;
 
-            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson' || tabName === 'quran-words-index' || tabName === 'quran-words-lesson' || tabName === 'seerah-index' || tabName === 'seerah-lesson');
+            const hideNav = (tabName === 'quiz' || tabName === 'result' || tabName === 'study' || tabName === 'tajweed-index' || tabName === 'tajweed-lesson' || tabName === 'quran-words-index' || tabName === 'quran-words-lesson' || tabName === 'seerah-index' || tabName === 'seerah-lesson' || tabName === 'fiqh-index' || tabName === 'fiqh-chapter');
             document.getElementById('main-nav').style.display = hideNav ? 'none' : 'flex';
         }
 
@@ -1321,6 +1425,7 @@
 
         /* ===================== شاشة الدراسة (الأقسام) ===================== */
         function startStudy(category, title) {
+            if (category === 'fiqh') { openFiqhIndex(); return; }
             if (category === 'sunan') { openSunanIndex(); return; }
             const backButton = document.getElementById('study-back-btn');
             if (backButton) {
@@ -1377,6 +1482,66 @@
             }
             document.getElementById('study-title').innerText = title;
             switchTab('study');
+        }
+
+        /* ===================== قسم الفقه الحنفي ===================== */
+        function openFiqhIndex() {
+            if (!fiqhEntries.length || !fiqhChapters.length) {
+                alert('بيانات الفقه غير متاحة. تأكد من وجود ملف fiqh.js بجانب index.html.');
+                return;
+            }
+            const list = document.getElementById('fiqh-chapters-list');
+            list.innerHTML = '';
+            fiqhChapters.forEach((chapter, index) => {
+                const item = makeEl('div', 'lesson-item fiqh-chapter-item');
+                item.onclick = () => openFiqhChapter(index);
+                const number = makeEl('div', 'lesson-number fiqh-chapter-number', String(index + 1));
+                const info = makeEl('div', 'fiqh-chapter-info');
+                info.appendChild(makeEl('div', 'lesson-title', chapter.title));
+                const first = chapter.questions[0].number;
+                const last = chapter.questions[chapter.questions.length - 1].number;
+                info.appendChild(makeEl('div', 'fiqh-chapter-count', chapter.questions.length + ' سؤالاً · من ' + first + ' إلى ' + last));
+                const arrow = makeEl('i', 'fa-solid fa-chevron-left');
+                arrow.style.color = 'var(--text-gray)';
+                item.appendChild(number);
+                item.appendChild(info);
+                item.appendChild(arrow);
+                list.appendChild(item);
+            });
+            document.getElementById('fiqh-index-summary').innerText = fiqhEntries.length + ' سؤالاً وجواباً موزعة على ' + fiqhChapters.length + ' باباً، بحسب ترتيب الكتاب المرفق.';
+            switchTab('fiqh-index');
+        }
+
+        function openFiqhChapter(sectionIndex, focusNumber) {
+            const chapter = fiqhChapters[sectionIndex];
+            if (!chapter) return;
+            document.getElementById('fiqh-chapter-title').innerText = chapter.title;
+            document.getElementById('fiqh-chapter-subtitle').innerText = chapter.questions.length + ' سؤالاً وجواباً';
+            const content = document.getElementById('fiqh-chapter-content');
+            content.innerHTML = '';
+            let lastSubsection = '';
+            chapter.questions.forEach(entry => {
+                const sub = entry.subsectionTitle || '';
+                if (sub && sub !== lastSubsection) {
+                    content.appendChild(makeEl('div', 'fiqh-subsection', sub));
+                }
+                lastSubsection = sub;
+                const row = makeEl('div', 'fiqh-entry');
+                row.id = 'fiqh-q-' + entry.number;
+                row.appendChild(makeEl('div', 'fiqh-question', entry.number + '. ' + entry.q));
+                row.appendChild(makeEl('div', 'fiqh-answer-label', 'الجواب'));
+                const answer = makeEl('div', 'fiqh-answer-text');
+                answer.textContent = entry.answer;
+                row.appendChild(answer);
+                content.appendChild(row);
+            });
+            switchTab('fiqh-chapter');
+            if (focusNumber !== undefined && focusNumber !== null) {
+                setTimeout(() => {
+                    const target = document.getElementById('fiqh-q-' + focusNumber);
+                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 40);
+            }
         }
 
         /* ===================== قسم السنن والآداب ===================== */
@@ -1535,13 +1700,27 @@
                 }
             });
 
+            // البحث في أسئلة الفقه وأجوبتها وأبوابها وعناوينها الفرعية.
+            fiqhEntries.forEach(entry => {
+                const searchable = [entry.answer, entry.sectionTitle, entry.subsectionTitle].join(' ');
+                if (matches(qy, entry.q, searchable)) {
+                    push({
+                        tag: 'الفقه الحنفي · ' + entry.sectionTitle,
+                        title: entry.number + '. ' + entry.q,
+                        body: entry.answer,
+                        fiqhSection: entry.sectionIndex,
+                        fiqhQuestion: entry.number
+                    });
+                }
+            });
+
             if (results.length === 0) {
                 box.innerHTML = '<p class="muted-center">لا توجد نتائج.</p>';
                 return;
             }
             box.innerHTML = '';
             results.forEach(r => {
-                const card = makeEl('div', 'search-result-item' + (r.lesson !== undefined || r.quranSurah !== undefined || r.seerahSection !== undefined || r.sunanSection !== undefined ? ' clickable' : ''));
+                const card = makeEl('div', 'search-result-item' + (r.lesson !== undefined || r.quranSurah !== undefined || r.seerahSection !== undefined || r.sunanSection !== undefined || r.fiqhSection !== undefined ? ' clickable' : ''));
                 card.appendChild(makeEl('span', 'result-tag', r.tag));
                 card.appendChild(makeEl('h4', '', r.title));
                 const p = makeEl('p');
@@ -1551,6 +1730,7 @@
                 if (r.quranSurah !== undefined) card.onclick = () => openQuranWordsLesson(r.quranSurah);
                 if (r.seerahSection !== undefined) card.onclick = () => openSeerahLesson(r.seerahSection, r.seerahQuestion);
                 if (r.sunanSection !== undefined) card.onclick = () => openSunanTopic(r.sunanSection, r.sunanTopic, r.sunanNumber);
+                if (r.fiqhSection !== undefined) card.onclick = () => openFiqhChapter(r.fiqhSection, r.fiqhQuestion);
                 box.appendChild(card);
             });
             if (total > MAX) {
@@ -1569,6 +1749,7 @@
                 questions = shuffle([].concat(
                     buildChallenge('aqeedah', ALL_PER_CATEGORY),
                     buildChallenge('sahaba', ALL_PER_CATEGORY),
+                    buildChallenge('fiqh', ALL_PER_CATEGORY),
                     buildChallenge('hadith', ALL_PER_CATEGORY),
                     buildChallenge('tajweed', ALL_PER_CATEGORY),
                     buildChallenge('quran_words', ALL_PER_CATEGORY),

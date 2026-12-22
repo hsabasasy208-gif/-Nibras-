@@ -883,22 +883,109 @@
 }
 </style>
 
+
+<style id="nibras-previous-home-layout">
+  /* إلغاء شاشة الشعار الافتتاحية والبانر المصوّر القديم أعلى الرئيسية */
+  #splash-screen { display:none !important; }
+  #home-screen:before {
+    content:"" !important;
+    display:block !important;
+    height:96px !important;
+    margin:0 -13px 10px !important;
+    background-color:#fbfaf3 !important;
+    background-image:
+      linear-gradient(45deg, transparent 47%, rgba(195,178,135,.17) 48%, rgba(195,178,135,.17) 51%, transparent 52%),
+      linear-gradient(-45deg, transparent 47%, rgba(195,178,135,.17) 48%, rgba(195,178,135,.17) 51%, transparent 52%),
+      radial-gradient(circle, rgba(195,178,135,.16) 1px, transparent 1.6px) !important;
+    background-size:34px 34px,34px 34px,17px 17px !important;
+    background-position:center !important;
+    border:0 !important;
+    box-shadow:none !important;
+  }
+  #home-screen .home-toolbar {
+    display:flex !important;
+    width:100% !important;
+    height:55px !important;
+    gap:0 !important;
+    align-items:center !important;
+    margin:0 0 13px !important;
+    padding:0 8px !important;
+    border:1px solid #e1ebe6 !important;
+    border-radius:30px !important;
+    background:rgba(255,255,255,.98) !important;
+    box-shadow:0 5px 15px rgba(31,75,73,.12) !important;
+  }
+  #home-screen .toolbar-search {
+    flex:1 1 auto !important;
+    min-width:0 !important;
+    height:100% !important;
+    padding:0 11px !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    color:#778486 !important;
+    font-size:13px !important;
+  }
+  #home-screen .toolbar-search i { order:0 !important; color:#15545b !important; font-size:21px !important; margin:0 0 0 9px !important; }
+  #home-screen .toolbar-search span { order:1 !important; flex:1 1 auto !important; text-align:right !important; }
+  #home-screen .toolbar-filter {
+    flex:0 0 45px !important;
+    width:45px !important;
+    height:34px !important;
+    border:0 !important;
+    border-right:1px solid #e8e1d3 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    color:#15545b !important;
+    font-size:19px !important;
+  }
+  #home-screen .home-sections-grid {
+    direction:rtl !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;
+    margin:0 0 10px !important;
+  }
+  #home-screen .home-section-card {
+    min-width:0 !important;
+    min-height:84px !important;
+    height:auto !important;
+    aspect-ratio:2.05 !important;
+    padding:6px 6px !important;
+    border-radius:20px !important;
+  }
+  #home-screen .home-card-icon {
+    flex:0 0 clamp(54px,18vw,72px) !important;
+    width:clamp(54px,18vw,72px) !important;
+    height:clamp(58px,19vw,76px) !important;
+  }
+  #home-screen .home-card-icon img { width:100% !important; height:100% !important; object-fit:contain !important; }
+  #home-screen .home-card-copy { padding:0 1px !important; }
+  #home-screen .home-section-card h4 { font-size:11.5px !important; line-height:1.35 !important; }
+  #home-screen .home-section-card p { font-size:9.5px !important; line-height:1.35 !important; }
+  #home-screen .home-card-arrow { flex:0 0 23px !important; width:23px !important; height:23px !important; }
+  #home-screen .home-challenge-banner { min-height:68px !important; margin:2px 0 8px !important; padding:7px 9px !important; }
+  #home-screen .challenge-trophy { flex-basis:40px !important; width:40px !important; height:40px !important; font-size:30px !important; }
+  #home-screen .challenge-copy strong { font-size:16px !important; }
+  #home-screen .challenge-copy small { font-size:9px !important; }
+  #home-screen .challenge-start { padding:8px 10px !important; font-size:10px !important; }
+  #home-screen .footer-credit { margin:2px 0 8px !important; }
+  .bottom-nav { bottom:9px !important; min-height:68px !important; }
+  @media (max-width:380px) {
+    #home-screen:before { height:88px !important; }
+    #home-screen .home-section-card { min-height:79px !important; }
+    #home-screen .home-section-card h4 { font-size:10.8px !important; }
+    #home-screen .home-section-card p { font-size:9px !important; }
+    #home-screen .home-card-icon { flex-basis:53px !important; width:53px !important; height:58px !important; }
+  }
+</style>
+
 </head>
 <body data-theme="light">
-
-    <div id="splash-screen" onclick="hideSplash()">
-        <div class="splash-emblem" aria-hidden="true">
-            <svg viewBox="0 0 100 100" role="img" aria-label="كتاب مفتوح">
-                <path d="M12 31 Q31 18 49 34 Q68 18 88 31 L88 76 Q68 64 50 81 Q31 64 12 76 Z" fill="#fff9e9" stroke="#e0bd70" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M50 34 L50 81" fill="none" stroke="#c79b43" stroke-width="3"/>
-                <path d="M20 40 Q34 34 43 42 M20 50 Q34 44 43 52 M20 60 Q34 54 43 62 M57 42 Q70 34 81 40 M57 52 Q70 44 81 50 M57 62 Q70 54 81 60" fill="none" stroke="#8aaf9e" stroke-width="2" stroke-linecap="round"/>
-                <path d="M50 12 L54 21 L64 24 L54 27 L50 36 L46 27 L36 24 L46 21 Z" fill="#e8c46f"/>
-            </svg>
-        </div>
-        <div class="splash-title">نِبراسُ<br>الفتى المُسلم</div>
-        <div class="splash-credit">معاً نرتقي في ديننا وعلمنا</div>
-        <div class="splash-author">جمع وإعداد: يحيى النعسان</div>
-    </div>
 
     <div class="app-container" id="main-app">
 
@@ -1676,14 +1763,8 @@
         }
 
         /* ===================== التنقل ===================== */
-        function hideSplash() {
-            document.getElementById('splash-screen').style.opacity = '0';
-            document.getElementById('splash-screen').style.visibility = 'hidden';
-        }
-
-        window.addEventListener('load', () => {
+window.addEventListener('load', () => {
             try { loadSettings(); } catch (e) {}
-            setTimeout(hideSplash, 3000);
             setText('aqeedah-count', aqeedahData.length + ' سؤالاً');
             setText('sahaba-count', sahabaItems.length + ' سؤالاً');
             setText('fiqh-count', fiqhEntries.length + ' سؤالاً في ' + fiqhChapters.length + ' باباً');

@@ -1,6 +1,6 @@
 /* نِبراس الفتى المسلم — Service Worker */
 /* غيّر رقم الإصدار عند كل تحديث حتى يحصل المستخدم على النسخة الجديدة. */
-const CACHE_NAME = 'nibras-v14-layout-icons-fixed-20261222';
+const CACHE_NAME = 'nibras-v15-no-splash-classic-home-20261222';
 const APP_ASSETS = [
   './',
   './index.html',

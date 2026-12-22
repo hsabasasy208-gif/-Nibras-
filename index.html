@@ -205,8 +205,20 @@
         [data-theme="dark"] .rule-text { color: #ff6b6b; }
         .quran-word-entry { padding: 10px 0; border-bottom: 1px solid var(--border-color); }
         .quran-word-entry:first-child { padding-top: 0; }
-        .quran-word-term { display: block; color: var(--primary); font-size: 17px; font-weight: 800; margin-bottom: 3px; }
-        .quran-word-meaning { color: var(--text-dark); font-size: 15px; line-height: 1.9; }
+        .quran-word-term { display: block; color: #171717; font-size: 17px; font-weight: 900; margin-bottom: 3px; }
+        .quran-word-label, .hadith-words-label, .fiqh-meaning-label { color: #D32F2F; font-size: 13px; font-weight: 900; margin: 7px 0 3px; }
+        .quran-word-meaning { color: #1976D2; font-size: 15px; line-height: 1.9; }
+        .hadith-words { background-color: var(--primary-light); border-radius: 10px; padding: 10px 12px; }
+        .word-row { font-size: 13px; line-height: 1.9; color: #1976D2; padding: 2px 0; }
+        .word-row b { color: #171717; font-weight: 900; }
+        .hadith-words-label { margin-top: 0; }
+        .fiqh-meaning-term { color: #171717; font-weight: 900; }
+        .fiqh-meaning-line { line-height: 1.9; }
+        .fiqh-answer-main { color: var(--text-dark); }
+        .fiqh-meaning-text { color: #1976D2; }
+        [data-theme="dark"] .quran-word-term, [data-theme="dark"] .word-row b, [data-theme="dark"] .fiqh-meaning-term { color: #FFFFFF; }
+        [data-theme="dark"] .quran-word-label, [data-theme="dark"] .hadith-words-label, [data-theme="dark"] .fiqh-meaning-label { color: #FF7777; }
+        [data-theme="dark"] .quran-word-meaning, [data-theme="dark"] .word-row, [data-theme="dark"] .fiqh-meaning-text { color: #75B9FF; }
         .seerah-entry { padding: 16px 0; border-bottom: 1px solid var(--border-color); }
         .seerah-entry:first-child { padding-top: 0; }
         .seerah-question { display: block; color: #3498db; font-size: 16px; font-weight: 800; line-height: 1.9; margin-bottom: 8px; }
@@ -228,9 +240,7 @@
             margin: 22px 4px 12px; padding-bottom: 6px; border-bottom: 2px solid var(--primary-light);
         }
         .hadith-source { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
-        .hadith-words { background-color: var(--primary-light); border-radius: 10px; padding: 10px 12px; }
-        .word-row { font-size: 13px; line-height: 1.9; color: var(--text-dark); }
-        .word-row b { color: var(--primary); }
+        
 
         .back-btn {
             background-color: var(--card-bg); color: var(--text-dark); border: 1px solid var(--border-color);
@@ -1367,8 +1377,10 @@
 
             (surah.words || []).forEach(entry => {
                 const row = makeEl('div', 'quran-word-entry');
+                const label = makeEl('div', 'quran-word-label', 'معاني الكلمات');
                 const term = makeEl('span', 'quran-word-term', entry.number + '- ' + entry.word);
                 const meaning = makeEl('div', 'quran-word-meaning', entry.meaning);
+                row.appendChild(label);
                 row.appendChild(term);
                 row.appendChild(meaning);
                 content.appendChild(row);
@@ -1463,6 +1475,7 @@
                     card.appendChild(makeEl('h4', '', (index + 1) + '. ' + h.q));
                     card.appendChild(makeEl('div', 'hadith-source', 'المصدر: ' + h.source));
                     const box = makeEl('div', 'hadith-words');
+                    box.appendChild(makeEl('div', 'hadith-words-label', 'شرح المفردات'));
                     (h.words || []).forEach(([w, m]) => {
                         const row = makeEl('div', 'word-row');
                         row.appendChild(makeEl('b', '', w));
@@ -1531,7 +1544,33 @@
                 row.appendChild(makeEl('div', 'fiqh-question', entry.number + '. ' + entry.q));
                 row.appendChild(makeEl('div', 'fiqh-answer-label', 'الجواب'));
                 const answer = makeEl('div', 'fiqh-answer-text');
-                answer.textContent = entry.answer;
+                const answerText = String(entry.answer || '');
+                const meaningsAt = answerText.indexOf('معاني الكلمات');
+                if (meaningsAt === -1) {
+                    answer.textContent = answerText;
+                } else {
+                    const mainAnswer = answerText.slice(0, meaningsAt).trim();
+                    if (mainAnswer) {
+                        const main = makeEl('div', 'fiqh-answer-main');
+                        main.textContent = mainAnswer;
+                        answer.appendChild(main);
+                    }
+                    const meaningsLabel = makeEl('div', 'fiqh-meaning-label', 'معاني الكلمات');
+                    answer.appendChild(meaningsLabel);
+                    const meaningsText = answerText.slice(meaningsAt + 'معاني الكلمات'.length).trim();
+                    meaningsText.split('●').map(part => part.trim()).filter(Boolean).forEach(part => {
+                        const pair = part.match(/^([^:：]+?)\s*[:：]\s*(.+)$/s);
+                        const line = makeEl('div', 'fiqh-meaning-line');
+                        if (pair) {
+                            line.appendChild(makeEl('span', 'fiqh-meaning-term', pair[1].trim()));
+                            line.appendChild(document.createTextNode(': '));
+                            line.appendChild(makeEl('span', 'fiqh-meaning-text', pair[2].trim()));
+                        } else {
+                            line.appendChild(makeEl('span', 'fiqh-meaning-text', part));
+                        }
+                        answer.appendChild(line);
+                    });
+                }
                 row.appendChild(answer);
                 content.appendChild(row);
             });

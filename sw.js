@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v10-fiqh';
+const CACHE_NAME = 'nibras-v12-glossy-3d-20261222';
 const ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,17 @@ const ASSETS = [
   './quran_words.js',
   './seerah.js',
   './manifest.json',
-  './1797007105138.jpg'
+  './1797007105138.jpg',
+  './assets/videos.png',
+  './assets/shamail.png',
+  './assets/aqeedah.png',
+  './assets/sahaba.png',
+  './assets/fiqh.png',
+  './assets/seerah.png',
+  './assets/sunan.png',
+  './assets/hadith.png',
+  './assets/tajweed.png',
+  './assets/quran.png'
 ];
 
 self.addEventListener('install', (e) => {

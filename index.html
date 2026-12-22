@@ -540,9 +540,9 @@
                     <div class="home-card-icon"><i class="fa-solid fa-kaaba"></i></div>
                     <h4>السيرة النبوية</h4><p>200 سؤال وجواب</p>
                 </div>
-                <div class="home-section-card home-orange" onclick="startStudy('sunan', 'السنن النبوية الثابتة')">
+                <div class="home-section-card home-orange" onclick="startStudy('sunan', 'السنن النبوية والآداب الإسلامية')">
                     <div class="home-card-icon"><i class="fa-solid fa-sun"></i></div>
-                    <h4>السنن النبوية الثابتة</h4><p>قيد الإعداد</p>
+                    <h4>السنن النبوية والآداب الإسلامية</h4><p id="home-sunan-count">262 سنة وذكراً وأدباً</p>
                 </div>
                 <div class="home-section-card home-purple" onclick="startStudy('hadith', 'الأحاديث النبوية الصحيحة')">
                     <div class="home-card-icon"><i class="fa-solid fa-book-open"></i></div>
@@ -659,12 +659,12 @@
                     <i class="fa-solid fa-chevron-left"></i>
                 </div>
 
-                <div class="section-item" onclick="startStudy('sunan', 'السنن النبوية الثابتة')">
+                <div class="section-item" onclick="startStudy('sunan', 'السنن النبوية والآداب الإسلامية')">
                     <div class="section-item-info">
                         <div class="section-item-icon glow-orange"><i class="fa-solid fa-sun"></i></div>
                         <div class="section-item-text">
-                            <h4>السنن النبوية الثابتة</h4>
-                            <p>قيد الإعداد</p>
+                            <h4>السنن النبوية والآداب الإسلامية</h4>
+                            <p id="sunan-count">262 سنة وذكراً وأدباً</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-chevron-left"></i>
@@ -751,7 +751,7 @@
 
         <!-- شاشة الدراسة العامة -->
         <div id="study-screen" class="screen">
-            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <button class="back-btn" id="study-back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
             <div class="header" style="margin-bottom: 10px;"><div class="app-title" id="study-title">الأسئلة</div></div>
             <p style="color: var(--text-gray); margin-bottom: 20px; font-size: 14px;" id="study-subtitle">مراجعة الأسئلة والأجوبة بالترتيب.</p>
             <div id="study-content"></div>
@@ -864,6 +864,7 @@
     <script src="hadith.js"></script>
     <script src="quran_words.js"></script>
     <script src="seerah.js"></script>
+    <script src="sunan.js"></script>
 
     <script>
         /* ===================== البيانات ===================== */
@@ -884,6 +885,22 @@
             const prepared = Object.assign({ index: index }, entry, { sectionIndex: sectionIndex });
             seerahSections[sectionIndex].questions.push(prepared);
             return prepared;
+        });
+        // السنن: بيانات مستقلة في sunan.js، مع الاحتفاظ بترتيب الأبواب والموضوعات.
+        const sunanSections = (typeof sunanData !== 'undefined' && Array.isArray(sunanData.sections)) ? sunanData.sections : [];
+        const sunanEntries = [];
+        sunanSections.forEach((section, sectionIndex) => {
+            (section.topics || []).forEach((topic, topicIndex) => {
+                (topic.items || []).forEach(item => {
+                    sunanEntries.push(Object.assign({}, item, {
+                        sectionIndex: sectionIndex,
+                        sectionTitle: section.title,
+                        topicIndex: topicIndex,
+                        topicTitle: topic.title,
+                        searchText: [item.title, item.detail, topic.title, section.title].join(' ')
+                    }));
+                });
+            });
         });
         const quranWordEntries = [];
         quranWordSurahs.forEach((surah, surahIndex) => {
@@ -908,7 +925,7 @@
         });
 
         const ALL_PER_CATEGORY = 13;   // عدد أسئلة كل قسم في «التحدي الشامل»
-        const CATEGORY_TITLES = { aqeedah: 'العقيدة', sahaba: 'الصحابة', hadith: 'الأحاديث', tajweed: 'التجويد', quran_words: 'تفسير مفردات القرآن الكريم', seerah: 'السيرة النبوية' };
+        const CATEGORY_TITLES = { aqeedah: 'العقيدة', sahaba: 'الصحابة', hadith: 'الأحاديث', tajweed: 'التجويد', quran_words: 'تفسير مفردات القرآن الكريم', seerah: 'السيرة النبوية', sunan: 'السنن النبوية والآداب الإسلامية' };
 
         /* ===================== حالة التحدي ===================== */
         let currentQuestions = [];
@@ -1085,7 +1102,29 @@
             };
         }
 
+        function makeSunanQuestion(entry) {
+            const correct = entry.title;
+            const alternatives = shuffle(sunanEntries.filter(other => other.number !== entry.number && other.title !== correct).slice());
+            const picks = [];
+            const seen = new Set([correct]);
+            for (const candidate of alternatives) {
+                if (!seen.has(candidate.title)) { seen.add(candidate.title); picks.push(candidate.title); }
+                if (picks.length === 3) break;
+            }
+            return {
+                q: 'أيّ مما يأتي ورد ضمن «' + entry.topicTitle + '»؟',
+                context: entry.sectionTitle,
+                options: [correct].concat(picks).map(plainText),
+                a: 0,
+                category: 'sunan'
+            };
+        }
+
         function buildChallenge(category, limit) {
+            if (category === 'sunan') {
+                const entries = shuffle(sunanEntries.slice());
+                return (limit ? entries.slice(0, limit) : entries).map(makeSunanQuestion);
+            }
             if (category === 'aqeedah' || category === 'sahaba') {
                 const pool = category === 'aqeedah' ? aqeedahData : sahabaItems;
                 const items = shuffle(pool.slice());
@@ -1128,6 +1167,8 @@
             setText('quran-words-count', quranWordEntries.length + ' مفردة في ' + quranWordSurahs.length + ' سورة');
             setText('quran-words-quiz-count', quranWordEntries.length + ' سؤالاً — سؤال لكل مفردة');
             setText('seerah-count', seerahEntries.length + ' سؤال وجواب في ' + seerahSections.length + ' فصول');
+            setText('sunan-count', sunanEntries.length + ' سنة وذكراً وأدباً');
+            setText('home-sunan-count', sunanEntries.length + ' سنة وذكراً وأدباً');
             setText('seerah-quiz-count', seerahEntries.length + ' سؤالاً — سؤال لكل معلومة');
         });
 
@@ -1280,6 +1321,12 @@
 
         /* ===================== شاشة الدراسة (الأقسام) ===================== */
         function startStudy(category, title) {
+            if (category === 'sunan') { openSunanIndex(); return; }
+            const backButton = document.getElementById('study-back-btn');
+            if (backButton) {
+                backButton.innerHTML = '<i class="fa-solid fa-arrow-right"></i> العودة للأقسام';
+                backButton.onclick = () => switchTab('sections');
+            }
             const contentDiv = document.getElementById('study-content');
             const subtitle = document.getElementById('study-subtitle');
             let ok = false;
@@ -1332,6 +1379,96 @@
             switchTab('study');
         }
 
+        /* ===================== قسم السنن والآداب ===================== */
+        function setSunanBackButton(label, handler) {
+            const back = document.getElementById('study-back-btn');
+            if (!back) return;
+            back.innerHTML = '<i class="fa-solid fa-arrow-right"></i> ' + label;
+            back.onclick = handler;
+        }
+
+        function showSunanStudy(title, subtitle) {
+            document.getElementById('study-title').innerText = title;
+            document.getElementById('study-subtitle').innerText = subtitle;
+            document.getElementById('study-content').innerHTML = '';
+            switchTab('study');
+        }
+
+        function addSunanIntro(container) {
+            const note = makeEl('div', 'sunan-disclaimer', 'تجمع هذه القائمة السنن والأذكار والآداب الواردة في الأبواب المختلفة. وقد يرد في بعض البنود خلاف في درجة الحديث أو الحكم؛ لذلك لا يُجزم بنسبة ما كان ضعيفاً إلى النبي ﷺ. والضعيف لا يُعمل به في الفضائل إلا على القول المجيز وبشروطه، وألا يكون شديد الضعف وأن يندرج تحت أصل ثابت.');
+            container.appendChild(note);
+        }
+
+        function openSunanIndex() {
+            const content = document.getElementById('study-content');
+            showSunanStudy('السنن النبوية والآداب الإسلامية', sunanEntries.length + ' بنداً في خمسة أبواب رئيسية');
+            setSunanBackButton('العودة للأقسام', () => switchTab('sections'));
+            addSunanIntro(content);
+
+            const quizButton = makeEl('button', 'hero-btn sunan-quiz-button', 'ابدأ تحدي السنن كاملاً');
+            quizButton.type = 'button';
+            quizButton.onclick = () => startQuiz('sunan');
+            content.appendChild(quizButton);
+
+            sunanSections.forEach((section, index) => {
+                const count = (section.topics || []).reduce((sum, topic) => sum + (topic.items || []).length, 0);
+                const card = makeEl('div', 'lesson-item sunan-section-item');
+                card.onclick = () => openSunanSection(index);
+                card.appendChild(makeEl('div', 'lesson-number', String(index + 1)));
+                const info = makeEl('div', 'lesson-title');
+                info.appendChild(makeEl('strong', '', section.title));
+                info.appendChild(makeEl('small', 'sunan-meta', section.subtitle + ' · ' + count + ' بنداً'));
+                card.appendChild(info);
+                card.appendChild(makeEl('i', 'fa-solid fa-chevron-left sunan-arrow'));
+                content.appendChild(card);
+            });
+        }
+
+        function openSunanSection(sectionIndex) {
+            const section = sunanSections[sectionIndex];
+            if (!section) return;
+            const content = document.getElementById('study-content');
+            showSunanStudy(section.title, section.subtitle);
+            setSunanBackButton('العودة للأبواب', openSunanIndex);
+            addSunanIntro(content);
+
+            (section.topics || []).forEach((topic, topicIndex) => {
+                const card = makeEl('div', 'lesson-item sunan-topic-item');
+                card.onclick = () => openSunanTopic(sectionIndex, topicIndex);
+                card.appendChild(makeEl('div', 'lesson-number', String(topicIndex + 1)));
+                const info = makeEl('div', 'lesson-title');
+                info.appendChild(makeEl('strong', '', topic.title));
+                info.appendChild(makeEl('small', 'sunan-meta', (topic.items || []).length + ' بنداً'));
+                card.appendChild(info);
+                card.appendChild(makeEl('i', 'fa-solid fa-chevron-left sunan-arrow'));
+                content.appendChild(card);
+            });
+        }
+
+        function openSunanTopic(sectionIndex, topicIndex, focusNumber) {
+            const section = sunanSections[sectionIndex];
+            const topic = section && section.topics ? section.topics[topicIndex] : null;
+            if (!section || !topic) return;
+            const content = document.getElementById('study-content');
+            showSunanStudy(topic.title, (topic.items || []).length + ' بنداً');
+            setSunanBackButton('العودة للباب', () => openSunanSection(sectionIndex));
+            addSunanIntro(content);
+
+            (topic.items || []).forEach(item => {
+                const card = makeEl('div', 'study-card sunan-item-card');
+                card.id = 'sunan-item-' + item.number;
+                card.appendChild(makeEl('h4', '', item.number + '. ' + item.title));
+                if (item.detail) card.appendChild(makeEl('p', 'sunan-detail', item.detail));
+                content.appendChild(card);
+            });
+            if (focusNumber !== undefined && focusNumber !== null) {
+                setTimeout(() => {
+                    const target = document.getElementById('sunan-item-' + focusNumber);
+                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 60);
+            }
+        }
+
         /* ===================== البحث ===================== */
         function matches(qy, a, b) {
             return norm(a).includes(qy) || (b && norm(b).includes(qy));
@@ -1371,6 +1508,20 @@
                 }
             });
 
+            // البحث في السنن والأذكار والآداب، مع فتح الباب والموضوع المطابق.
+            sunanEntries.forEach(entry => {
+                if (matches(qy, entry.title, entry.searchText)) {
+                    push({
+                        tag: 'السنن · ' + entry.topicTitle,
+                        title: entry.number + '. ' + entry.title,
+                        body: entry.detail || entry.sectionTitle,
+                        sunanSection: entry.sectionIndex,
+                        sunanTopic: entry.topicIndex,
+                        sunanNumber: entry.number
+                    });
+                }
+            });
+
             // البحث في السيرة: نص السؤال والجواب واسم الفصل.
             seerahEntries.forEach(entry => {
                 if (matches(qy, entry.q, entry.answer) || norm(entry.section).includes(qy)) {
@@ -1390,7 +1541,7 @@
             }
             box.innerHTML = '';
             results.forEach(r => {
-                const card = makeEl('div', 'search-result-item' + (r.lesson !== undefined || r.quranSurah !== undefined || r.seerahSection !== undefined ? ' clickable' : ''));
+                const card = makeEl('div', 'search-result-item' + (r.lesson !== undefined || r.quranSurah !== undefined || r.seerahSection !== undefined || r.sunanSection !== undefined ? ' clickable' : ''));
                 card.appendChild(makeEl('span', 'result-tag', r.tag));
                 card.appendChild(makeEl('h4', '', r.title));
                 const p = makeEl('p');
@@ -1399,6 +1550,7 @@
                 if (r.lesson !== undefined) card.onclick = () => openTajweedLesson(r.lesson);
                 if (r.quranSurah !== undefined) card.onclick = () => openQuranWordsLesson(r.quranSurah);
                 if (r.seerahSection !== undefined) card.onclick = () => openSeerahLesson(r.seerahSection, r.seerahQuestion);
+                if (r.sunanSection !== undefined) card.onclick = () => openSunanTopic(r.sunanSection, r.sunanTopic, r.sunanNumber);
                 box.appendChild(card);
             });
             if (total > MAX) {
@@ -1420,7 +1572,8 @@
                     buildChallenge('hadith', ALL_PER_CATEGORY),
                     buildChallenge('tajweed', ALL_PER_CATEGORY),
                     buildChallenge('quran_words', ALL_PER_CATEGORY),
-                    buildChallenge('seerah', ALL_PER_CATEGORY)
+                    buildChallenge('seerah', ALL_PER_CATEGORY),
+                    buildChallenge('sunan', ALL_PER_CATEGORY)
                 ));
             } else {
                 questions = buildChallenge(category);

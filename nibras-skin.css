@@ -456,3 +456,24 @@ body {
 #sections-screen .section-item-text h4 { font-size:11.5px !important; line-height:1.4 !important; margin:0 !important; }
 #sections-screen .section-item-text p { font-size:9.5px !important; line-height:1.4; }
 
+
+
+/* ================= قسم السنن والآداب الإسلامية ================= */
+.sunan-disclaimer {
+  margin: 10px 0 15px; padding: 13px 15px; border-radius: 15px;
+  color: #526d68; background: #f1f7f4; border: 1px solid #dce9e2;
+  font-size: 12px; line-height: 1.95; font-weight: 600;
+}
+.sunan-quiz-button { margin: 0 0 14px; min-height: 48px; }
+.sunan-section-item, .sunan-topic-item { min-height: 72px; cursor: pointer; }
+.sunan-section-item .lesson-title, .sunan-topic-item .lesson-title { flex: 1; min-width: 0; }
+.sunan-section-item .lesson-title strong, .sunan-topic-item .lesson-title strong { display:block; font-weight:800; }
+.sunan-meta { display:block; margin-top:3px; color:#78908a; font-size:11px; font-weight:600; line-height:1.7; }
+.sunan-arrow { color:#9a865d; font-size:13px; }
+.sunan-item-card { margin-bottom: 12px; }
+.sunan-item-card h4 { line-height: 2; }
+.sunan-item-card .sunan-detail { margin-top: 10px; padding: 10px 12px; border-radius: 12px; color:#54726a; background:#f2f8f4; border:1px solid #dfebe2; font-size:12px; line-height:1.9; font-weight:600; }
+[data-theme="dark"] .sunan-disclaimer { background:#1b302c; color:#c4d9d2; border-color:#34534a; }
+[data-theme="dark"] .sunan-meta { color:#a9c1b9; }
+[data-theme="dark"] .sunan-item-card .sunan-detail { background:#20342f; color:#d0e3dc; border-color:#38574d; }
+@media (prefers-reduced-motion: reduce) { .sunan-section-item, .sunan-topic-item { transition:none !important; } }

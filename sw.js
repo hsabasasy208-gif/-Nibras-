@@ -1,11 +1,10 @@
-// غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v13-embedded-icons-20261222';
-const ASSETS = [
+/* نِبراس الفتى المسلم — Service Worker */
+/* غيّر رقم الإصدار عند كل تحديث حتى يحصل المستخدم على النسخة الجديدة. */
+const CACHE_NAME = 'nibras-v14-layout-icons-fixed-20261222';
+const APP_ASSETS = [
   './',
   './index.html',
   './nibras-skin.css',
-  './sunan.js',
-  './fiqh.js',
   './data.js',
   './sahaba.js',
   './tajweed.js',
@@ -13,40 +12,65 @@ const ASSETS = [
   './hadith.js',
   './quran_words.js',
   './seerah.js',
+  './sunan.js',
+  './fiqh.js',
   './manifest.json',
-  './1797007105138.jpg',
+  './icon.png'
 ];
 
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.all(ASSETS.map((url) => cache.add(url).catch(() => {})))
-    )
-  );
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(APP_ASSETS.map(async (asset) => {
+      try {
+        await cache.add(new Request(asset, { cache: 'reload' }));
+      } catch (error) {
+        // لا نفشل تثبيت التطبيق كله بسبب ملف اختياري أو عطل شبكة عابر.
+        console.warn('تعذّر تخزين الملف مؤقتاً:', asset, error);
+      }
+    }));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null)))
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((key) => {
+      // نحذف إصدارات نبراس القديمة فقط، ولا نمسح كاش تطبيقات أخرى على النطاق نفسه.
+      if (key.startsWith('nibras-') && key !== CACHE_NAME) {
+        return caches.delete(key);
+      }
+      return Promise.resolve(false);
+    }));
+    await self.clients.claim();
+  })());
 });
 
-// الشبكة أولاً، ونحفظ نسخة جديدة في الكاش، وعند انقطاع الإنترنت نعرض المحفوظ
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res && res.ok && new URL(e.request.url).origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request))
-  );
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const requestUrl = new URL(request.url);
+  // نترك الخطوط والمكتبات الخارجية للمتصفح، وندير ملفات التطبيق المحلية فقط.
+  if (requestUrl.origin !== self.location.origin) return;
+
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch (error) {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      if (request.mode === 'navigate') {
+        const home = await caches.match('./index.html');
+        if (home) return home;
+      }
+      return Response.error();
+    }
+  })());
 });

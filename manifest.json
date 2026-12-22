@@ -1,15 +1,16 @@
 {
-  "name": "نبراس - الفتى المسلم",
+  "name": "نِبراس - الفتى المسلم",
   "short_name": "نبراس",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#F8F9FA",
-  "theme_color": "#00C4B4",
+  "theme_color": "#087f7d",
   "icons": [
     {
-      "src": "1797007105138.jpg",
+      "src": "./icon.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

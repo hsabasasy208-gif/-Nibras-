@@ -592,7 +592,7 @@
                 </div>
             </div>
 
-            <button class="home-challenge-banner" onclick="startQuiz('all')">
+            <button class="home-challenge-banner" onclick="openRihla()">
                 <span class="challenge-trophy"><i class="fa-solid fa-trophy"></i></span>
                 <span class="challenge-copy"><strong>التحديات</strong><small>اختبر معلوماتك في جميع الأقسام</small></span>
                 <span class="challenge-start">ابدأ الآن <i class="fa-solid fa-play"></i></span>
@@ -770,7 +770,6 @@
         <div id="tajweed-index-screen" class="screen">
             <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس دروس التجويد <span>.</span></div></div>
-            <button class="hero-btn quiz-btn" onclick="startQuiz('tajweed')">ابدأ التحدي</button>
             <div id="tajweed-lessons-list"></div>
         </div>
 
@@ -785,7 +784,6 @@
         <div id="quran-words-index-screen" class="screen">
             <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس تفسير مفردات القرآن الكريم <span>.</span></div></div>
-            <button class="hero-btn quiz-btn" onclick="startQuiz('quran_words')">ابدأ التحدي</button>
             <div id="quran-words-lessons-list"></div>
         </div>
 
@@ -885,11 +883,23 @@
             <div class="result-msg" id="result-msg">لقد أكملت التحدي بنجاح.</div>
 
             <div class="result-btns">
+                <button class="result-btn primary" id="rihla-back" style="display:none" onclick="renderMap();switchTab('rihla-map')">العودة للمراحل</button>
                 <button class="result-btn primary" onclick="restartQuiz()">إعادة التحدي</button>
                 <button class="result-btn secondary" onclick="switchTab('home')">الرئيسية</button>
             </div>
         </div>
 
+        <div id="rihla-screen" class="screen">
+            <button class="back-btn" onclick="switchTab('home')"><i class="fa-solid fa-arrow-right"></i> الرئيسية</button>
+            <div class="header"><div class="app-title">التحديات <span>.</span></div></div>
+            <div id="rihla-body"></div>
+        </div>
+        <div id="rihla-map-screen" class="screen">
+            <button class="back-btn" onclick="openRihla()"><i class="fa-solid fa-arrow-right"></i> كل الأقسام</button>
+            <div class="header"><div class="app-title" id="rihla-map-title"></div></div>
+            <div id="rihla-map-rank"></div>
+            <div id="rihla-stages" class="r-grid"></div>
+        </div>
         <div id="settings-screen" class="screen">
             <div class="header"><div class="app-title">الإعدادات <span>.</span></div></div>
 
@@ -942,6 +952,9 @@
             </div>
             <div class="nav-item" onclick="switchTab('sections')" id="nav-sections">
                 <i class="fa-solid fa-layer-group"></i><span>الأقسام</span>
+            </div>
+            <div class="nav-item" onclick="openRihla()" id="nav-rihla">
+                <i class="fa-solid fa-trophy"></i><span>التحديات</span>
             </div>
             <div class="nav-item" onclick="switchTab('search')" id="nav-search">
                 <i class="fa-solid fa-magnifying-glass"></i><span>البحث</span>
@@ -1518,7 +1531,6 @@
                 });
                 subtitle.innerText = "مراجعة الأسئلة والأجوبة بالترتيب.";
                 ok = true;
-                addQuizButton(contentDiv, category);
             } else if (category === 'hadith') {
                 if (hadithItems.length === 0) { alert("هذا القسم قيد الإعداد، سيتم إضافة أحاديثه قريباً بإذن الله."); return; }
                 contentDiv.innerHTML = '';
@@ -1543,7 +1555,6 @@
                     contentDiv.appendChild(card);
                 });
                 subtitle.innerText = "الأحاديث كاملة مع مصدر كل حديث وشرح مفرداته.";
-                addQuizButton(contentDiv, category);
                 ok = true;
             }
 
@@ -1553,12 +1564,6 @@
             }
             document.getElementById('study-title').innerText = title;
             switchTab('study');
-        }
-
-        function addQuizButton(container, category) {
-            const b = makeEl('button', 'hero-btn quiz-btn', 'ابدأ تحدي هذا القسم');
-            b.onclick = () => startQuiz(category);
-            container.prepend(b);
         }
 
         /* ===================== قسم الفقه الحنفي ===================== */
@@ -2057,5 +2062,6 @@
         }
     </script>
     <script src="extra.js"></script>
+    <script src="rihla.js"></script>
 </body>
 </html>

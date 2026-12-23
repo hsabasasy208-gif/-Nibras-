@@ -73,9 +73,7 @@ function renderHome() {
         card.querySelector('.r-info').appendChild(makeEl('p', '', done + ' من ' + count + ' فانوس'));
         card.onclick = () => { rSec = sec; renderMap(); switchTab('rihla-map'); };
         box.appendChild(card);
-        if (done >= count) box.appendChild(rButton('🎓 شهادة إتمام ' + sec.name, () => rCard(sec)));
     });
-    box.appendChild(rButton('📤 بطاقة وسامي', () => rCard(null)));
 }
 function renderMap() {
     if (!rSec) return;
@@ -96,11 +94,49 @@ function renderMap() {
         grid.appendChild(b);
     });
 }
+/* المشتتات: أقرب أجوبة القسم شبهاً بالصحيح، مع استبعاد ما يكاد يطابقه */
+const rClean = t => norm(t).replace(/[^\u0621-\u064A0-9٠-٩ ]/g, ' ').replace(/\s+/g, ' ').trim();
+const rPools = {};
+function rPool(id) {
+    if (rPools[id]) return rPools[id];
+    const get = {
+        aqeedah: () => aqeedahData.map(x => [plainText(x.options[x.a])]),
+        sahaba: () => sahabaItems.map(x => [plainText(x.options[x.a])]),
+        seerah: () => seerahEntries.map(x => [x.answer, x.sectionIndex]),
+        fiqh: () => fiqhEntries.map(x => [x.answer, x.sectionTitle]),
+        sunan: () => sunanEntries.map(x => [plainText(x.title), x.sectionTitle, x.topicTitle]),
+        hadith: () => wordEntries.map(x => [x.m, null, x.w]),
+        quran_words: () => quranWordEntries.map(x => [x.meaning, x.surah, x.word]),
+        shamail: () => shamailItems.map(x => [x.a])
+    }[id];
+    if (!get) return null;
+    return rPools[id] = get().filter(x => x[0]).map(x => { const c = rClean(x[0]); return { t: x[0], c: c, w: new Set(c.split(' ')), g: x[1], skip: x[2] }; });
+}
+function rHarden(q) {
+    const pool = rPool(q.category);
+    if (!pool) return q;
+    const right = q.options[q.a], c = rClean(right), words = new Set(c.split(' ')), seen = new Set([c]), ranked = [];
+    pool.forEach(o => {
+        if (!o.c || seen.has(o.c) || (o.skip && q.q.includes('«' + o.skip + '»'))) return;
+        if ((' ' + o.c + ' ').includes(' ' + c + ' ') || (' ' + c + ' ').includes(' ' + o.c + ' ')) return;
+        let same = 0; o.w.forEach(w => { if (words.has(w)) same++; });
+        const jac = same / (words.size + o.w.size - same);
+        if (jac >= .75) return;
+        seen.add(o.c);
+        const length = 1 - Math.abs(o.c.length - c.length) / Math.max(o.c.length, c.length);
+        const start = o.c.split(' ')[0] === c.split(' ')[0] ? 1.5 : 0;
+        ranked.push({ t: o.t, s: jac * 5 + length * 2 + start + (o.g !== undefined && q.context && o.g === q.context ? 1 : 0) });
+    });
+    if (ranked.length < 3) return q;
+    ranked.sort((x, y) => y.s - x.s);
+    const picks = shuffle(ranked.slice(0, 5)).slice(0, 3).map(x => x.t);
+    return { q: q.q, context: q.context, options: [right].concat(picks), a: 0, category: q.category };
+}
 function rStartStage() {
     rActive = true;
     rStartLevel = rLevel(rPoints(rLoad(), rSec.id), rMax(rSec));
     currentCategory = 'rihla';
-    currentQuestions = shuffle(rStages(rSec)[rIndex].map(rSec.make));
+    currentQuestions = shuffle(rStages(rSec)[rIndex].map(x => rHarden(rSec.make(x))));
     currentQuestion = 0; correctCount = 0; wrongCount = 0;
     $('quiz-title').innerText = 'المرحلة ' + (rIndex + 1);
     updateScoreTracker();
@@ -172,7 +208,7 @@ function rGold(g, y1, y2) {
     return gr;
 }
 /* تسعة أوسمة إسلامية: برونزي ثم فضي ثم ذهبي ثم ملكي */
-const R_METALS = [['#f3c9a0', '#c07c45', '#6e3f1c'], ['#ffffff', '#b9c6cf', '#66757f'], ['#fff1b8', '#e0b04a', '#8f5f10']];
+const R_METALS = [['#fff0e0', '#f0a666', '#a8602c'], ['#ffffff', '#dbe9f4', '#8aa0b4'], ['#fffbe0', '#ffd24d', '#c08a12']];
 function rMetal(g, y, r, m) {
     const gr = g.createLinearGradient(0, y - r, 0, y + r);
     gr.addColorStop(0, m[0]); gr.addColorStop(.5, m[1]); gr.addColorStop(1, m[2]);
@@ -191,36 +227,142 @@ function rCrescent(g, x, y, r, fill) {
     g.save(); g.fillStyle = fill; g.beginPath();
     g.arc(x, y, r, -0.608, Math.PI + 0.608, false);
     g.arc(x, y - r * .35, r * .85, Math.PI + 0.263, -0.263, true);
-    g.closePath(); g.fill(); g.restore();
-}
-/* سيف معقوف بمقبض ذهبي */
-function rSword(g, x, y, r, angle) {
-    g.save(); g.translate(x, y); g.rotate(angle);
-    const blade = g.createLinearGradient(-r * .1, 0, r * .15, 0);
-    blade.addColorStop(0, '#ffffff'); blade.addColorStop(1, '#93a6b3');
-    g.fillStyle = blade; g.strokeStyle = '#e9bd55'; g.lineWidth = r * .022;
-    g.beginPath();
-    g.moveTo(-r * .055, r * .24);
-    g.quadraticCurveTo(-r * .09, -r * .3, r * .2, -r * .74);
-    g.quadraticCurveTo(r * .13, -r * .34, r * .065, r * .24);
-    g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = rMetal(g, r * .38, r * .2, R_METALS[2]);
-    g.fillRect(-r * .17, r * .23, r * .34, r * .065);
-    g.fillRect(-r * .04, r * .29, r * .08, r * .2);
-    g.beginPath(); g.arc(0, r * .53, r * .065, 0, Math.PI * 2); g.fill();
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = r * .03; g.stroke();
+    g.fillStyle = '#fff6cf';
+    for (let i = 0; i < 9; i++) rDot(g, x + Math.cos(.35 + i * .3) * r * .8, y + Math.sin(.35 + i * .3) * r * .8, r * .032);
     g.restore();
 }
-function rDome(g, x, y, r, fill) {
-    g.save(); g.fillStyle = fill;
+function rDot(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+function rGem(g, x, y, r, color) {
+    g.save();
+    g.fillStyle = '#8f5f10'; rDot(g, x, y, r * 1.3);
+    const gr = g.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(.35, color); gr.addColorStop(1, '#3a0610');
+    g.fillStyle = gr; rDot(g, x, y, r);
+    g.restore();
+}
+/* نجمة مشطوفة: كل رأس نصف فاتح ونصف غامق */
+function rFacetStar(g, x, y, r, gem) {
+    g.save();
+    const pt = (i, k) => { const a = -Math.PI / 2 + i * Math.PI / 5; return [x + Math.cos(a) * k, y + Math.sin(a) * k]; };
+    for (let i = 0; i < 10; i++) {
+        const p = pt(i, i % 2 ? r * .44 : r), q = pt(i + 1, i % 2 ? r : r * .44);
+        g.fillStyle = i % 2 ? '#c98a14' : '#fff0a8';
+        g.beginPath(); g.moveTo(x, y); g.lineTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.closePath(); g.fill();
+    }
+    g.strokeStyle = '#fffbe6'; g.lineWidth = r * .03; g.beginPath();
+    for (let i = 0; i < 10; i++) { const p = pt(i, i % 2 ? r * .44 : r); g.lineTo(p[0], p[1]); }
+    g.closePath(); g.stroke();
+    if (gem) rGem(g, x, y, r * .17, gem);
+    g.restore();
+}
+/* سيف معقوف: نصل محزّز ومقبض ملفوف وجوهرة */
+function rSword(g, x, y, r, angle) {
+    g.save(); g.translate(x, y); g.rotate(angle);
+    const blade = g.createLinearGradient(-r * .1, 0, r * .18, 0);
+    blade.addColorStop(0, '#ffffff'); blade.addColorStop(.45, '#eef6fb'); blade.addColorStop(.55, '#8ea3b3'); blade.addColorStop(1, '#dbe6ee');
+    g.fillStyle = blade; g.strokeStyle = '#ffd766'; g.lineWidth = r * .022;
     g.beginPath();
-    g.moveTo(x - r * .34, y + r * .16);
-    g.bezierCurveTo(x - r * .46, y - r * .14, x - r * .1, y - r * .2, x, y - r * .4);
-    g.bezierCurveTo(x + r * .1, y - r * .2, x + r * .46, y - r * .14, x + r * .34, y + r * .16);
-    g.fill();
-    g.fillRect(x - r * .4, y + r * .18, r * .8, r * .2);
-    [-1, 1].forEach(s => { g.fillRect(x + s * r * .46 - r * .035, y - r * .14, r * .07, r * .52); rStar(g, x + s * r * .46, y - r * .2, r * .07); });
-    g.fillStyle = '#0a3a40';
-    [-.22, 0, .22].forEach(dx => { g.beginPath(); g.arc(x + dx * r, y + r * .29, r * .055, Math.PI, 0); g.rect(x + dx * r - r * .055, y + r * .29, r * .11, r * .09); g.fill(); });
+    g.moveTo(-r * .065, r * .24);
+    g.quadraticCurveTo(-r * .105, -r * .3, r * .22, -r * .77);
+    g.quadraticCurveTo(r * .15, -r * .34, r * .075, r * .24);
+    g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = '#5f7787'; g.lineWidth = r * .016;
+    g.beginPath(); g.moveTo(0, r * .18); g.quadraticCurveTo(-r * .025, -r * .25, r * .14, -r * .58); g.stroke();
+    const gold = rMetal(g, r * .38, r * .22, R_METALS[2]);
+    g.fillStyle = gold; g.strokeStyle = gold; g.lineWidth = r * .055; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-r * .19, r * .21); g.quadraticCurveTo(0, r * .33, r * .19, r * .21); g.stroke();
+    rDot(g, -r * .19, r * .205, r * .038); rDot(g, r * .19, r * .205, r * .038);
+    g.fillRect(-r * .045, r * .29, r * .09, r * .21);
+    g.strokeStyle = '#6e4708'; g.lineWidth = r * .016;
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-r * .045, r * (.33 + i * .045)); g.lineTo(r * .045, r * (.31 + i * .045)); g.stroke(); }
+    rDot(g, 0, r * .545, r * .07);
+    rGem(g, 0, r * .545, r * .033, '#d8243a');
+    g.restore();
+}
+/* قبة مضلّعة بهلال، ومئذنتان بشرفات، ونوافذ مقوّسة */
+function rDome(g, x, y, r, fill) {
+    g.save();
+    const shape = () => {
+        g.beginPath();
+        g.moveTo(x - r * .34, y + r * .16);
+        g.bezierCurveTo(x - r * .46, y - r * .14, x - r * .1, y - r * .2, x, y - r * .4);
+        g.bezierCurveTo(x + r * .1, y - r * .2, x + r * .46, y - r * .14, x + r * .34, y + r * .16);
+        g.closePath();
+    };
+    const green = g.createLinearGradient(x - r * .4, 0, x + r * .4, 0);
+    green.addColorStop(0, '#0c6b45'); green.addColorStop(.38, '#5fe0a0'); green.addColorStop(1, '#07512f');
+    g.fillStyle = green; shape(); g.fill();
+    g.strokeStyle = '#ffe28a'; g.lineWidth = r * .014;
+    [-.22, -.11, 0, .11, .22].forEach(k => { g.beginPath(); g.moveTo(x, y - r * .4); g.quadraticCurveTo(x + k * r * 2.1, y - r * .14, x + k * r * 1.35, y + r * .16); g.stroke(); });
+    g.lineWidth = r * .026; shape(); g.stroke();
+    g.fillStyle = fill; g.fillRect(x - r * .012, y - r * .48, r * .024, r * .09);
+    rCrescent(g, x, y - r * .52, r * .065, fill);
+    g.fillStyle = fill;
+    g.fillRect(x - r * .4, y + r * .16, r * .8, r * .23); g.fillRect(x - r * .43, y + r * .39, r * .86, r * .045);
+    [-1, 1].forEach(s => {
+        const mx = x + s * r * .47;
+        g.fillStyle = fill; g.fillRect(mx - r * .032, y - r * .16, r * .064, r * .57);
+        g.fillRect(mx - r * .058, y - r * .02, r * .116, r * .028); g.fillRect(mx - r * .058, y - r * .17, r * .116, r * .028);
+        g.beginPath(); g.moveTo(mx - r * .045, y - r * .17); g.lineTo(mx, y - r * .29); g.lineTo(mx + r * .045, y - r * .17); g.fill();
+        rDot(g, mx, y - r * .31, r * .022);
+    });
+    g.fillStyle = '#fff3bd';
+    for (let i = -4; i <= 4; i++) rDot(g, x + i * r * .085, y + r * .192, r * .016);
+    g.fillStyle = '#083b33';
+    [-.26, -.13, 0, .13, .26].forEach(dx => {
+        const w = dx ? r * .04 : r * .055, top = dx ? r * .29 : r * .265;
+        g.beginPath(); g.arc(x + dx * r, y + top, w, Math.PI, 0); g.lineTo(x + dx * r + w, y + r * .39); g.lineTo(x + dx * r - w, y + r * .39); g.fill();
+    });
+    g.restore();
+}
+/* زخرفة خلف الشعار تزداد مع المستوى */
+function rOrnament(g, x, y, r, lv) {
+    g.save(); g.strokeStyle = 'rgba(255,230,150,.55)'; g.fillStyle = '#ffe7a0'; g.lineWidth = r * .008;
+    if (lv >= 4) for (let i = 0; i < 48; i++) {
+        const a = i * Math.PI / 24, k = i % 2 ? .46 : .55;
+        g.beginPath(); g.moveTo(x + Math.cos(a) * r * .2, y + Math.sin(a) * r * .2); g.lineTo(x + Math.cos(a) * r * k, y + Math.sin(a) * r * k); g.stroke();
+    }
+    if (lv >= 2) { rOcta(g, x, y, r * .56); g.stroke(); }
+    if (lv >= 6) for (let i = 0; i < 16; i++) {
+        const a = i * Math.PI / 8;
+        g.beginPath(); g.ellipse(x + Math.cos(a) * r * .47, y + Math.sin(a) * r * .47, r * .11, r * .045, a, 0, Math.PI * 2); g.stroke();
+    }
+    const beads = 8 + lv * 4;
+    for (let i = 0; i < beads; i++) { const a = i * Math.PI * 2 / beads - Math.PI / 2; rDot(g, x + Math.cos(a) * r * .575, y + Math.sin(a) * r * .575, r * .017); }
+    g.restore();
+}
+function rEmblem(g, x, y, r, lv) {
+    const gold = rMetal(g, y, r * .6, R_METALS[2]);
+    const pair = (cy, size, angle) => [1, -1].forEach(s => { g.save(); g.translate(x, 0); g.scale(s, 1); rSword(g, 0, cy, size, angle); g.restore(); });
+    if (lv === 0) rFacetStar(g, x, y + r * .02, r * .42);
+    else if (lv === 1) { rCrescent(g, x, y + r * .02, r * .47, gold); rFacetStar(g, x, y - r * .08, r * .23, '#d8243a'); }
+    else if (lv === 2) { rSword(g, x, y + r * .05, r * .84, Math.PI / 7); rFacetStar(g, x - r * .25, y - r * .2, r * .13); }
+    else if (lv === 3) { pair(y + r * .05, r * .8, Math.PI / 4.5); rGem(g, x, y + r * .11, r * .065, '#1fae6c'); }
+    else if (lv === 4) { pair(y + r * .09, r * .76, Math.PI / 4.5); rFacetStar(g, x, y - r * .31, r * .22, '#d8243a'); rGem(g, x, y + r * .15, r * .06, '#1f7fd8'); }
+    else {
+        if (lv >= 6) pair(y - r * .02, r * .96, Math.PI / 3.5);
+        rDome(g, x, y + r * .07, lv >= 6 ? r * .86 : r * 1.02, gold);
+        if (lv >= 7) [-1, 0, 1].forEach(i => rFacetStar(g, x + i * r * .2, y - r * (i ? .43 : .5), r * (i ? .07 : .1)));
+    }
+}
+/* نقش بارز: الشعار يُرسم على طبقة منفصلة ثم يُرفع بظل وحافة مضيئة */
+function rRaised(g, x, y, r, lv) {
+    const layer = () => { const c = document.createElement('canvas'); c.width = g.canvas.width; c.height = g.canvas.height; return c; };
+    const art = layer(), a = art.getContext('2d');
+    a.setTransform(g.getTransform()); rEmblem(a, x, y, r, lv);
+    const tint = color => {
+        const c = layer(), t = c.getContext('2d');
+        t.drawImage(art, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = color; t.fillRect(0, 0, c.width, c.height);
+        return c;
+    };
+    const dark = tint('#03222a'), light = tint('#fffbe0'), unit = g.getTransform().a * r;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = .4; g.drawImage(dark, unit * .035, unit * .06);
+    g.globalAlpha = 1; for (let i = 3; i > 0; i--) g.drawImage(dark, 0, unit * .011 * i);
+    g.drawImage(light, -unit * .008, -unit * .012);
+    g.drawImage(art, 0, 0);
     g.restore();
 }
 function rFace(g, x, y, r, lv) {
@@ -240,25 +382,12 @@ function rFace(g, x, y, r, lv) {
     g.fillStyle = m; rOcta(g, x, y, r); g.fill();
     g.shadowColor = 'transparent';
     const green = g.createRadialGradient(x, y - r * .3, r * .1, x, y, r * .8);
-    green.addColorStop(0, lv >= 8 ? '#1d8f6f' : '#19707a'); green.addColorStop(1, lv >= 8 ? '#05382b' : '#072a33');
+    green.addColorStop(0, lv >= 8 ? '#3fdcae' : '#35c3d0'); green.addColorStop(1, lv >= 8 ? '#0b7a5c' : '#0f6978');
     g.beginPath(); g.arc(x, y, r * .7, 0, Math.PI * 2); g.fillStyle = green; g.fill();
     g.lineWidth = r * .06; g.strokeStyle = gold; g.stroke();
     g.beginPath(); g.arc(x, y, r * .62, 0, Math.PI * 2); g.lineWidth = r * .018; g.stroke();
-    g.fillStyle = m;
-    if (lv === 0) rStar(g, x, y, r * .34);
-    else if (lv === 1) { rCrescent(g, x, y - r * .02, r * .4, m); rStar(g, x, y - r * .1, r * .2); }
-    else if (lv === 2) rSword(g, x, y + r * .06, r * .82, Math.PI / 7);
-    else if (lv <= 4) {
-        rSword(g, x, y + r * .06, r * .78, Math.PI / 4.5);
-        g.save(); g.translate(x, 0); g.scale(-1, 1); rSword(g, 0, y + r * .06, r * .78, Math.PI / 4.5); g.restore();
-        if (lv === 4) { g.fillStyle = gold; rStar(g, x, y - r * .36, r * .16); }
-    } else {
-        if (lv >= 6) {
-            rSword(g, x, y, r * .95, Math.PI / 3.6);
-            g.save(); g.translate(x, 0); g.scale(-1, 1); rSword(g, 0, y, r * .95, Math.PI / 3.6); g.restore();
-        }
-        rDome(g, x, y + r * .04, lv >= 6 ? r * .82 : r, gold);
-    }
+    rOrnament(g, x, y, r, lv);
+    rRaised(g, x, y, r, lv);
     if (lv >= 6) { /* إكليل */
         g.fillStyle = gold;
         [-1, 1].forEach(s => {
@@ -281,7 +410,7 @@ function rFace(g, x, y, r, lv) {
 function rBadge(g, x, y, r, lv) {
     const metal = R_METALS[lv < 2 ? 0 : lv < 4 ? 1 : 2];
     g.save();
-    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = r * .18; g.shadowOffsetY = r * .12;
+    g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = r * .08; g.shadowOffsetY = r * .06;
     g.fillStyle = metal[2]; rOcta(g, x, y + r * .12, r); g.fill();
     g.shadowColor = 'transparent';
     for (let i = 9; i > 0; i--) {
@@ -291,10 +420,15 @@ function rBadge(g, x, y, r, lv) {
     g.restore();
     rFace(g, x, y, r, lv);
     g.save();
+    g.lineJoin = 'miter';
+    rOcta(g, x, y, r); g.strokeStyle = metal[2]; g.lineWidth = r * .035; g.stroke();
+    rOcta(g, x, y, r * .955); g.strokeStyle = '#fff'; g.lineWidth = r * .016; g.stroke();
+    g.restore();
+    g.save();
     rOcta(g, x, y, r); g.moveTo(x + r * .73, y); g.arc(x, y, r * .73, 0, Math.PI * 2); g.clip('evenodd');
     for (let i = 0; i < 16; i++) {
         const a = i * Math.PI / 8 - Math.PI / 2;
-        g.fillStyle = i % 2 ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.30)';
+        g.fillStyle = i % 2 ? 'rgba(120,60,0,.10)' : 'rgba(255,255,255,.45)';
         g.beginPath(); g.moveTo(x, y);
         g.lineTo(x + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1);
         g.lineTo(x + Math.cos(a + Math.PI / 8) * r * 1.1, y + Math.sin(a + Math.PI / 8) * r * 1.1);
@@ -312,8 +446,9 @@ function rBadge(g, x, y, r, lv) {
 function rMedal(lv, locked) {
     const wrap = makeEl('span', 'r-medal' + (locked ? ' locked' : ''));
     const spin = makeEl('span', 'r-spin');
-    const cv = document.createElement('canvas'); cv.width = 220; cv.height = 220;
-    rBadge(cv.getContext('2d'), 110, 112, 80, lv);
+    const cv = document.createElement('canvas'); cv.width = 440; cv.height = 440;
+    const g = cv.getContext('2d'); g.scale(2, 2);
+    rBadge(g, 110, 112, 80, lv);
     spin.appendChild(cv);
     if (!locked) {
         const shine = makeEl('i', 'r-shine');
@@ -322,6 +457,7 @@ function rMedal(lv, locked) {
         spin.appendChild(shine);
     }
     wrap.appendChild(spin);
+    if (locked) wrap.appendChild(makeEl('span', 'r-lock', '🔒'));
     return wrap;
 }
 function rStrip(current) {
@@ -330,62 +466,6 @@ function rStrip(current) {
     return box;
 }
 
-/* البطاقة الفاخرة والشهادة: صورة يرسلها الطالب */
-function rCard(sec) {
-    const s = rLoad();
-    const name = (readRawName() || '').trim();
-    if (!name) { alert('اكتب اسمك أولاً في خانة «اسمي» بالإعدادات.'); switchTab('settings'); return; }
-    const c = document.createElement('canvas'); c.width = 1080; c.height = 1500;
-    const g = c.getContext('2d');
-    const bg = g.createRadialGradient(540, 450, 50, 540, 750, 1100);
-    bg.addColorStop(0, '#12525a'); bg.addColorStop(.55, '#0a2f37'); bg.addColorStop(1, '#04161b');
-    g.fillStyle = bg; g.fillRect(0, 0, 1080, 1500);
-    g.fillStyle = 'rgba(255,220,140,.06)';
-    for (let y = 100; y < 1450; y += 130) for (let x = 100; x < 1050; x += 130) rStar(g, x, y, 34);
-    const gold = rGold(g, 0, 1500);
-    g.strokeStyle = gold; g.lineWidth = 16; g.strokeRect(28, 28, 1024, 1444);
-    g.lineWidth = 3; g.strokeRect(54, 54, 972, 1392);
-    g.fillStyle = gold;
-    [[54, 54], [1026, 54], [54, 1446], [1026, 1446]].forEach(p => rStar(g, p[0], p[1], 40));
-    g.textAlign = 'center'; g.direction = 'rtl';
-    const line = (t, x, y, size, color, width) => { g.fillStyle = color || '#f7efd8'; g.font = '800 ' + size + 'px Cairo, sans-serif'; g.fillText(t, x, y, width || 900); };
-    const points = sec ? rPoints(s, sec.id) : rAllPoints(s);
-    const lv = rLevel(points, sec ? rMax(sec) : rMaxAll());
-    line('نِبراسُ الفتى المُسلم', 540, 155, 60, rGold(g, 100, 170));
-    line(sec ? '✦  شهادة إتمام  ✦' : '✦  بطاقة الشرف  ✦', 540, 235, 40);
-    rBadge(g, 540, 450, 150, lv);
-    line(name, 540, 720, 82, rGold(g, 650, 740));
-    
-    if (sec) {
-        line('أتمّ بحمد الله جميع مراحل', 540, 960, 46);
-        line(sec.name, 540, 1055, 64, rGold(g, 1000, 1075));
-        line(points + ' نقطة', 540, 1170, 48);
-    } else {
-        [['النقاط', points], ['الفوانيس', rTotal(s)], ['أيام متتالية', rStreak(s)]].forEach((it, i) => {
-            const x = 820 - i * 280;
-            g.strokeStyle = gold; g.lineWidth = 3; g.strokeRect(x - 125, 865, 250, 140);
-            line(String(it[1]), x, 935, 56, '#ffe39a', 230); line(it[0], x, 985, 30, '#f7efd8', 230);
-        });
-        const medals = rSections.filter(x => rPoints(s, x.id) > 0);
-        if (medals.length) line('أوسمة الأقسام', 540, 1070, 36, '#ffe39a');
-        medals.forEach((x, i) => {
-            const row = Math.floor(i / 5), inRow = Math.min(5, medals.length - row * 5);
-            const cx = 540 + ((inRow - 1) / 2 - i % 5) * 190, cy = 1155 + row * 140;
-            rBadge(g, cx, cy, 45, rLevel(rPoints(s, x.id), rMax(x)));
-            line(x.name.split(' ').slice(0, 2).join(' '), cx, cy + 75, 24, '#f7efd8', 175);
-        });
-    }
-    line(new Date().toLocaleDateString('ar-SY'), 540, 1425, 32, '#cdbb8a');
-    c.toBlob(async blob => {
-        const file = new File([blob], 'nibras.png', { type: 'image/png' });
-        try {
-            if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
-        } catch (e) { if (e.name === 'AbortError') return; }
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nibras.png';
-        document.body.appendChild(a); a.click(); a.remove();
-    });
-}
-function readRawName() { try { return localStorage.getItem('nabras_username') || $('user-name-input').value; } catch (e) { return $('user-name-input').value; } }
 /* الغياب والمهمة اليومية: كل يوم غياب ينقص 5 نقاط من كل قسم بدأه الطالب (بحد 10 أيام للمرة)، وكل إجابة صحيحة تسترد 5 */
 const R_LOSS = 5, R_BACK = 5, R_GOAL = 20;
 const rDate = key => { const p = key.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };

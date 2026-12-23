@@ -13,23 +13,34 @@ function listItem(index, title, tag) {
     item.appendChild(makeEl('div', 'lesson-title', title));
     return item;
 }
+function shamailCard(l, i) {
+    const card = makeEl('div', 'study-card shamail-card');
+    card.id = 'shamail-' + i;
+    card.appendChild(makeEl('h4', 'sh-q', (i + 1) + '. ' + l.q));
+    card.appendChild(makeEl('div', 'sh-a', l.a));
+    if (l.words.length) {
+        const box = makeEl('div', 'sh-words');
+        box.appendChild(makeEl('div', 'sh-label', 'معاني المفردات'));
+        l.words.forEach(([w, m]) => {
+            const row = makeEl('div', 'sh-row');
+            row.appendChild(makeEl('b', '', w + ': '));
+            row.appendChild(makeEl('span', '', m));
+            box.appendChild(row);
+        });
+        card.appendChild(box);
+    }
+    const s = makeEl('div', 'sh-sharh');
+    s.appendChild(makeEl('b', '', 'الشرح: '));
+    s.appendChild(makeEl('span', '', l.sharh));
+    card.appendChild(s);
+    return card;
+}
 function openShamail() {
     const list = $('shamail-list');
     list.innerHTML = '';
-    if (!shamailItems.length) list.appendChild(makeEl('p', 'muted-center', 'ستضاف الدروس قريباً بإذن الله.'));
-    shamailItems.forEach((l, i) => {
-        const item = listItem(i, l.title);
-        item.onclick = () => openShamailLesson(i);
-        list.appendChild(item);
-    });
+    if (typeof shamailNote !== 'undefined') list.appendChild(makeEl('p', 'muted-center sh-note', shamailNote));
+    shamailItems.forEach((l, i) => list.appendChild(shamailCard(l, i)));
     switchTab('shamail-index');
-}
-function openShamailLesson(i) {
-    const l = shamailItems[i];
-    if (!l) return;
-    $('shamail-lesson-title').innerText = l.title;
-    $('shamail-lesson-content').textContent = l.text;
-    switchTab('shamail-lesson');
 }
 function openVideos() {
     const list = $('videos-list');
@@ -49,7 +60,7 @@ performSearch = function (query) {
     const qy = norm((query || '').trim());
     if (!qy) return;
     const found = [];
-    shamailItems.forEach((l, i) => { if (matches(qy, l.title, l.text)) found.push(['الشمائل', l.title, () => openShamailLesson(i)]); });
+    shamailItems.forEach((l, i) => { if (matches(qy, l.q, l.a, l.sharh, l.words.flat().join(' '))) found.push(['الشمائل النبوية', l.q, () => { openShamail(); setTimeout(() => $('shamail-' + i).scrollIntoView(), 150); }]); });
     videoItems.forEach(v => { if (matches(qy, v.title)) found.push(['الدروس المرئية', v.title, () => openVideos()]); });
     if (!found.length) return;
     const box = $('search-results');
@@ -127,7 +138,7 @@ function changeZoom(step) {
 /* ---------- زر الرجوع ومتابعة القراءة ---------- */
 const routeFns = ['switchTab', 'startStudy', 'openTajweedIndex', 'openTajweedLesson', 'openQuranWordsIndex', 'openQuranWordsLesson',
     'openSeerahIndex', 'openSeerahLesson', 'openFiqhIndex', 'openFiqhChapter', 'openSunanIndex', 'openSunanSection', 'openSunanTopic',
-    'openShamail', 'openShamailLesson', 'openVideos'];
+    'openShamail', 'openVideos'];
 const original = {};
 let stack = [{ fn: 'switchTab', args: ['home'], scroll: 0 }];
 let pos = 0, depth = 0, reading = null;
@@ -136,7 +147,7 @@ const isQuiz = r => r.fn === 'switchTab' && (r.args[0] === 'quiz' || r.args[0] =
 const activeScreen = () => document.querySelector('.screen.active');
 
 function isReading(r) {
-    return /Lesson$|Chapter$|SunanTopic$/.test(r.fn) || (r.fn === 'startStudy' && !['fiqh', 'sunan'].includes(r.args[0]));
+    return /Lesson$|Chapter$|SunanTopic$|^openShamail$/.test(r.fn) || (r.fn === 'startStudy' && !['fiqh', 'sunan'].includes(r.args[0]));
 }
 function showContinue() {
     const last = readStore('nabras_last', null);

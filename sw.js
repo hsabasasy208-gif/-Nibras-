@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v27';
+const CACHE_NAME = 'nibras-v28';
 // مواقع الخطوط والأيقونات نحفظها أيضاً لتعمل بلا إنترنت
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 const ASSETS = [
@@ -25,7 +25,8 @@ const ASSETS = [
   './shamail.js',
   './videos.js',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2'
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2'
 ];
 
 self.addEventListener('install', (e) => {

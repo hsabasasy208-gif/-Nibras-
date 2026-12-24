@@ -92,3 +92,7 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .c-card h4{color:var(--text-dark);}
 .c-card .name-input{width:100%;box-sizing:border-box;margin:0;}
 .c-card .c-msg{font-size:13px;color:var(--text-gray);text-align:center;}
+.up-link{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;border-radius:999px;color:#fff;font-weight:700;text-decoration:none;}
+.up-link i{font-size:22px;}
+.up-whatsapp{background:#128c4a;}
+.up-telegram{background:#1c87c4;}

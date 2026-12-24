@@ -107,3 +107,17 @@ function cRender() {
     window.addEventListener('online', () => cSync(true));
     document.addEventListener('visibilitychange', () => cSync(document.visibilityState === 'visible'));
 })();
+
+/* قنوات تحديثات التطبيق */
+(function () {
+    const card = makeEl('div', 'settings-card c-card');
+    card.appendChild(makeEl('h4', '', '🔄 قم بتحديث التطبيق عبر:'));
+    [['واتساب', 'whatsapp', 'https://chat.whatsapp.com/BDX6XCefZVn2oWxr1Ieh5I?s=cl&p=a&iam=2'],
+     ['تليجرام', 'telegram', 'https://t.me/Nibras136']].forEach(([label, id, url]) => {
+        const a = makeEl('a', 'up-link up-' + id);
+        a.href = url; a.target = '_blank'; a.rel = 'noopener';
+        a.append(makeEl('i', 'fa-brands fa-' + id), makeEl('span', '', label));
+        card.appendChild(a);
+    });
+    $('account-card').after(card);
+})();

@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v28';
+const CACHE_NAME = 'nibras-v29';
 // مواقع الخطوط والأيقونات نحفظها أيضاً لتعمل بلا إنترنت
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 const ASSETS = [

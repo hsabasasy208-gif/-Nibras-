@@ -19,6 +19,23 @@ async function cCall(action, acc, data) {
 }
 
 let cBusy = false, cNote = '';
+/* علامة صح زجاجية لامعة */
+let cBadgeN = 0;
+function cBadge(size) {
+    const id = 'cb' + (++cBadgeN), span = makeEl('span', 'c-badge');
+    const pts = [];
+    for (let i = 0; i < 120; i++) { const a = i / 120 * 2 * Math.PI, r = 21.5 + 1.9 * Math.cos(10 * a); pts.push((24 + r * Math.cos(a)).toFixed(2) + ',' + (24 + r * Math.sin(a)).toFixed(2)); }
+    span.style.width = span.style.height = size + 'px';
+    span.innerHTML = '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><defs>' +
+        '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fe7a8"/><stop offset=".55" stop-color="#1fbf6b"/><stop offset="1" stop-color="#0b8f55"/></linearGradient>' +
+        '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient></defs>' +
+        '<polygon points="' + pts.join(' ') + '" fill="url(#' + id + ')" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/>' +
+        '<ellipse cx="24" cy="15" rx="15" ry="9" fill="url(#' + id + 'g)"/>' +
+        '<path d="M15 25l6.5 6.500L34 18.500" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return span;
+}
+const C_SAVED = 'تقدمك محفوظ';
+function cMsg(el) { el.textContent = cNote; if (cNote === C_SAVED) el.prepend(cBadge(22)); }
 /* يرفع التغييرات. يرجع true إذا صار كل شي محفوظاً */
 async function cSync(check) {
     const acc = readStore(C_ACC, null);
@@ -38,7 +55,7 @@ async function cSync(check) {
             }
         } else if (r.status !== 'ok') { cNote = 'تعذّر الحفظ، سجّل خروجك ثم ادخل من جديد'; cRender(); return false; }
         writeStore(C_ACC, acc);
-        cNote = '✅ تقدمك محفوظ'; cRender();
+        cNote = C_SAVED; cRender();
         return cText(cSnap()) === acc.sent;
     } catch (e) {
         cNote = 'سيُحفظ تقدمك عند عودة الإنترنت'; cRender();
@@ -64,8 +81,9 @@ async function cEnter(action) {
         const data = Object.keys(r.data).length ? r.data : local;
         cApply(data);
         writeStore(C_ACC, { name, pin, rev: r.rev, sent: cText(data) });
+        try { sessionStorage.setItem('nabras_welcome', action); } catch (e) {}
         location.reload();
-    } catch (e) { say('تعذّر الاتصال، تأكد من الإنترنت'); }
+    } catch (e) { say('تعذّر الاتصال، تأكد من الإنترنت'); cShowSkip(); }
 }
 
 async function cLogout() {
@@ -79,10 +97,11 @@ function cRender() {
     const box = $('account-card');
     if (!box) return;
     const acc = readStore(C_ACC, null);
-    if (box.dataset.user === (acc ? acc.name : '') ) { if (acc) $('c-msg').textContent = cNote; return; }
+    if (box.dataset.user === (acc ? acc.name : '') ) { if (acc) cMsg($('c-msg')); return; }
     box.dataset.user = acc ? acc.name : '';
     box.innerHTML = '';
-    const msg = makeEl('p', 'c-msg', acc ? cNote : ''); msg.id = 'c-msg';
+    const msg = makeEl('p', 'c-msg'); msg.id = 'c-msg';
+    if (acc) cMsg(msg);
     if (acc) {
         box.appendChild(makeEl('h4', '', '👤 ' + acc.name));
         box.appendChild(msg);
@@ -112,7 +131,7 @@ function cRender() {
 (function () {
     const card = makeEl('div', 'settings-card c-card');
     card.appendChild(makeEl('h4', '', '🔄 قم بتحديث التطبيق عبر:'));
-    [['واتساب', 'whatsapp', 'https://chat.whatsapp.com/BDX6XCefZVn2oWxr1Ieh5I?s=cl&p=a&iam=2'],
+    [['واتساب', 'whatsapp', 'https://whatsapp.com/channel/0029VbEFfuyJENy4FSG84E1q'],
      ['تليجرام', 'telegram', 'https://t.me/Nibras136']].forEach(([label, id, url]) => {
         const a = makeEl('a', 'up-link up-' + id);
         a.href = url; a.target = '_blank'; a.rel = 'noopener';
@@ -120,4 +139,48 @@ function cRender() {
         card.appendChild(a);
     });
     $('account-card').after(card);
+})();
+
+/* المقدمة ثم تسجيل الدخول قبل دخول التطبيق، ورسالة النجاح */
+function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
+(function () {
+    const settings = $('settings-screen'), card = $('account-card');
+    const overlay = cls => { const o = makeEl('div', 'c-full ' + cls), inner = makeEl('div', 'c-inner'); o.appendChild(inner); document.body.appendChild(o); return [o, inner]; };
+
+    let welcome = null;
+    try { welcome = sessionStorage.getItem('nabras_welcome'); sessionStorage.removeItem('nabras_welcome'); } catch (e) {}
+
+    function gate() {
+        if (readStore(C_ACC, null)) return;
+        const [o, box] = overlay('c-gate');
+        box.appendChild(makeEl('h2', '', 'أهلاً بك 👋'));
+        box.appendChild(makeEl('p', '', 'سجّل دخولك لتبدأ ويُحفظ تقدمك'));
+        const next = card.nextSibling;
+        box.appendChild(card);
+        const skip = rButton('المتابعة الآن والتسجيل لاحقاً', () => { settings.insertBefore(card, next); o.remove(); }, 'c-skip');
+        skip.id = 'c-skip'; skip.style.display = 'none';
+        box.appendChild(skip);
+        if (!navigator.onLine) skip.style.display = '';
+    }
+
+    if (welcome) {
+        const [o, box] = overlay('c-done');
+        box.appendChild(cBadge(92));
+        box.appendChild(makeEl('h2', '', welcome === 'new' ? 'تم إنشاء حسابك الجديد بنجاح' : 'تم تسجيل الدخول بنجاح'));
+        box.appendChild(rButton('متابعة', () => o.remove()));
+    } else if (!readStore(C_ACC, null) && !readStore('nabras_intro', false)) {
+        const [o, box] = overlay('c-intro');
+        box.appendChild(makeEl('h2', '', 'نِبراسُ الفتى المُسلم'));
+        [['📚', 'كل العلوم الشرعية في مكان واحد', 'العقيدة، السيرة، الصحابة، الفقه الحنفي، الحديث، السنن، التجويد، مفردات القرآن والشمائل'],
+         ['🏮', 'تعلّم وتحدَّ', 'مراحل وفوانيس ونجوم وأوسمة ومهمة يومية'],
+         ['🎬', 'دروس مرئية', 'شاهد الدروس مباشرة على يوتيوب'],
+         ['🔍', 'سهل وسريع', 'ابحث عن أي كلمة، وكبّر الخط، واقرأ بالوضع الليلي'],
+         ['📴', 'يعمل بدون إنترنت', 'ويُحفظ تقدمك باسمك عند الاتصال']].forEach(([icon, title, text]) => {
+            const row = makeEl('div', 'c-feat'), info = makeEl('div');
+            info.append(makeEl('h4', '', title), makeEl('p', '', text));
+            row.append(makeEl('span', '', icon), info);
+            box.appendChild(row);
+        });
+        box.appendChild(rButton('ابدأ الآن', () => { writeStore('nabras_intro', true); gate(); o.remove(); }));
+    } else gate();
 })();

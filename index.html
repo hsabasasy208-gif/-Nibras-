@@ -756,81 +756,77 @@
         </div>
 
         <div id="shamail-index-screen" class="screen">
-            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header"><div class="app-title">الشمائل النبوية <span>.</span></div></div>
             <div id="shamail-list"></div>
         </div>
         <div id="videos-screen" class="screen">
-            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header"><div class="app-title">الدروس المرئية <span>.</span></div></div>
             <div id="videos-list"></div>
         </div>
 
         <!-- فهرس التجويد -->
         <div id="tajweed-index-screen" class="screen">
-            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس دروس التجويد <span>.</span></div></div>
             <div id="tajweed-lessons-list"></div>
         </div>
 
         <!-- محتوى درس التجويد -->
         <div id="tajweed-lesson-screen" class="screen">
-            <button class="back-btn" onclick="openTajweedIndex()"><i class="fa-solid fa-arrow-right"></i> العودة للفهرس</button>
+            <button class="back-btn" onclick="openTajweedIndex()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title" id="tajweed-lesson-title">الدرس</div></div>
             <div class="lesson-content-box" id="tajweed-lesson-content"></div>
         </div>
 
         <!-- فهرس مفردات القرآن: بنفس نمط فهرس التجويد -->
         <div id="quran-words-index-screen" class="screen">
-            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس تفسير مفردات القرآن الكريم <span>.</span></div></div>
             <div id="quran-words-lessons-list"></div>
         </div>
 
         <!-- مفردات السورة ومعانيها: بنفس نمط صفحة درس التجويد -->
         <div id="quran-words-lesson-screen" class="screen">
-            <button class="back-btn" onclick="openQuranWordsIndex()"><i class="fa-solid fa-arrow-right"></i> العودة للفهرس</button>
+            <button class="back-btn" onclick="openQuranWordsIndex()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title" id="quran-words-lesson-title">تفسير مفردات السورة</div></div>
             <div class="lesson-content-box" id="quran-words-lesson-content"></div>
         </div>
 
         <!-- فهرس السيرة النبوية -->
         <div id="seerah-index-screen" class="screen">
-            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title">فهرس السيرة النبوية <span>.</span></div></div>
             <div id="seerah-chapters-list"></div>
-            <button class="hero-btn" style="width:100%; margin-top:12px;" onclick="startQuiz('seerah')"><i class="fa-solid fa-bolt"></i> ابدأ تحدي السيرة كاملاً</button>
         </div>
 
         <!-- أسئلة وأجوبة فصل السيرة -->
         <div id="seerah-lesson-screen" class="screen">
-            <button class="back-btn" onclick="openSeerahIndex()"><i class="fa-solid fa-arrow-right"></i> العودة للفهرس</button>
+            <button class="back-btn" onclick="openSeerahIndex()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header" style="margin-bottom: 20px;"><div class="app-title" id="seerah-lesson-title">السيرة النبوية</div></div>
             <div class="lesson-content-box" id="seerah-lesson-content"></div>
-            <button class="hero-btn" style="width:100%; margin-top:16px;" onclick="startQuiz('seerah')"><i class="fa-solid fa-bolt"></i> اختبر معلوماتك في السيرة</button>
         </div>
 
         <!-- فهرس الفقه الحنفي -->
         <div id="fiqh-index-screen" class="screen">
-            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <button class="back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header" style="margin-bottom: 12px;"><div class="app-title">فهرس أبواب الفقه الحنفي <span>.</span></div></div>
             <p class="fiqh-index-summary" id="fiqh-index-summary">413 سؤالاً وجواباً موزعة على 16 باباً وفق ترتيب الكتاب.</p>
-            <button class="hero-btn" style="width:100%; margin:12px 0 18px;" onclick="startQuiz('fiqh')"><i class="fa-solid fa-bolt"></i> ابدأ تحدي الفقه كاملاً</button>
             <div id="fiqh-chapters-list"></div>
         </div>
 
         <!-- أسئلة وأجوبة باب الفقه -->
         <div id="fiqh-chapter-screen" class="screen">
-            <button class="back-btn" onclick="openFiqhIndex()"><i class="fa-solid fa-arrow-right"></i> العودة لفهرس الفقه</button>
+            <button class="back-btn" onclick="openFiqhIndex()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header" style="margin-bottom: 8px;"><div class="app-title" id="fiqh-chapter-title">باب الفقه</div></div>
             <p id="fiqh-chapter-subtitle" style="color:var(--text-gray); margin-bottom:14px; font-size:13px;"></p>
-            <button class="hero-btn" style="width:100%; margin-bottom:16px;" onclick="startQuiz('fiqh')"><i class="fa-solid fa-bolt"></i> اختبر معلوماتك في الفقه</button>
             <div id="fiqh-chapter-content"></div>
         </div>
 
         <!-- شاشة الدراسة العامة -->
         <div id="study-screen" class="screen">
-            <button class="back-btn" id="study-back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> العودة للأقسام</button>
+            <button class="back-btn" id="study-back-btn" onclick="switchTab('sections')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header" style="margin-bottom: 10px;"><div class="app-title" id="study-title">الأسئلة</div></div>
             <p style="color: var(--text-gray); margin-bottom: 20px; font-size: 14px;" id="study-subtitle">مراجعة الأسئلة والأجوبة بالترتيب.</p>
             <div id="study-content"></div>
@@ -890,12 +886,12 @@
         </div>
 
         <div id="rihla-screen" class="screen">
-            <button class="back-btn" onclick="switchTab('home')"><i class="fa-solid fa-arrow-right"></i> الرئيسية</button>
+            <button class="back-btn" onclick="switchTab('home')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header"><div class="app-title">التحديات <span>.</span></div></div>
             <div id="rihla-body"></div>
         </div>
         <div id="rihla-map-screen" class="screen">
-            <button class="back-btn" onclick="openRihla()"><i class="fa-solid fa-arrow-right"></i> كل الأقسام</button>
+            <button class="back-btn" onclick="openRihla()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <div class="header"><div class="app-title" id="rihla-map-title"></div></div>
             <div id="rihla-map-rank"></div>
             <div id="rihla-stages" class="r-grid"></div>
@@ -1362,7 +1358,7 @@
             const targetScreen = document.getElementById(tabName + '-screen');
             if (targetScreen) targetScreen.classList.add('active');
 
-            const targetNav = document.getElementById('nav-' + tabName);
+            const targetNav = document.getElementById('nav-' + (tabName.startsWith('rihla') ? 'rihla' : tabName));
             if (targetNav) targetNav.classList.add('active');
 
             if (targetScreen) targetScreen.scrollTop = 0;
@@ -1372,6 +1368,27 @@
         }
 
         /* ===================== دروس التجويد ===================== */
+        /* عرض موحد لكل الدروس بشكل الأحاديث: عنوان أحمر، مفردة سوداء، شرح أزرق */
+        function lessonBox(label, parts) {
+            const box = makeEl('div', 'hadith-words');
+            box.appendChild(makeEl('div', 'hadith-words-label', label));
+            parts.forEach(part => {
+                const row = makeEl('div', 'word-row');
+                if (Array.isArray(part)) {
+                    row.appendChild(makeEl('b', '', part[0]));
+                    row.appendChild(document.createTextNode(': ' + part[1]));
+                } else row.textContent = String(part).replace(/<br\s*\/?>/g, '\n');
+                box.appendChild(row);
+            });
+            return box;
+        }
+        function lessonCard(title, id) {
+            const card = makeEl('div', 'study-card');
+            if (id) card.id = id;
+            card.appendChild(makeEl('h4', '', title));
+            return card;
+        }
+
         function openTajweedIndex() {
             if (tajweedLessons.length === 0) {
                 alert("دروس التجويد قيد الإعداد.");
@@ -1405,9 +1422,15 @@
             content = content.replace(/﴿([^﴾]+)﴾/g, '<span class="quran-text">﴿$1﴾</span>');
             content = content.replace(/«([^»]+)»/g, '<span class="quran-text">«$1»</span>');
             // سلاسل الحروف (ء، ه، ع ...) بالأحمر
-            content = content.replace(/([ء-ي]ـ?(?:،\s*[ء-ي]ـ?)+)/g, '<span class="rule-text">$1</span>');
+            content = content.replace(/(?<![ء-ي])([ء-ي]ـ?(?:،\s*[ء-ي]ـ?(?![ء-ي]))+)/g, '<span class="rule-text">$1</span>');
 
-            document.getElementById('tajweed-lesson-content').innerHTML = content;
+            const holder = document.getElementById('tajweed-lesson-content');
+            holder.innerHTML = '';
+            const card = makeEl('div', 'study-card');
+            const box = lessonBox('الشرح', ['']);
+            box.lastChild.innerHTML = content;
+            card.appendChild(box);
+            holder.appendChild(card);
             switchTab('tajweed-lesson');
         }
 
@@ -1445,14 +1468,9 @@
             content.innerHTML = '';
 
             (surah.words || []).forEach(entry => {
-                const row = makeEl('div', 'quran-word-entry');
-                const label = makeEl('div', 'quran-word-label', 'معاني الكلمات');
-                const term = makeEl('span', 'quran-word-term', entry.number + '- ' + entry.word);
-                const meaning = makeEl('div', 'quran-word-meaning', entry.meaning);
-                row.appendChild(label);
-                row.appendChild(term);
-                row.appendChild(meaning);
-                content.appendChild(row);
+                const card = lessonCard(entry.number + '. ' + entry.word);
+                card.appendChild(lessonBox('معاني الكلمات', [entry.meaning]));
+                content.appendChild(card);
             });
 
             switchTab('quran-words-lesson');
@@ -1488,12 +1506,9 @@
             const content = document.getElementById('seerah-lesson-content');
             content.innerHTML = '';
             section.questions.forEach(entry => {
-                const row = makeEl('div', 'seerah-entry');
-                row.id = 'seerah-q-' + entry.number;
-                row.appendChild(makeEl('div', 'seerah-question', entry.number + '. ' + entry.q));
-                row.appendChild(makeEl('div', 'seerah-answer-label', 'الإجابة'));
-                row.appendChild(makeEl('div', 'quran-word-meaning', entry.answer));
-                content.appendChild(row);
+                const card = lessonCard(entry.number + '. ' + entry.q, 'seerah-q-' + entry.number);
+                card.appendChild(lessonBox('الإجابة', [entry.answer]));
+                content.appendChild(card);
             });
             switchTab('seerah-lesson');
             if (focusNumber !== undefined && focusNumber !== null) {
@@ -1510,7 +1525,7 @@
             if (category === 'sunan') { openSunanIndex(); return; }
             const backButton = document.getElementById('study-back-btn');
             if (backButton) {
-                backButton.innerHTML = '<i class="fa-solid fa-arrow-right"></i> العودة للأقسام';
+                backButton.innerHTML = '<i class="fa-solid fa-arrow-right"></i> رجوع';
                 backButton.onclick = () => switchTab('sections');
             }
             const contentDiv = document.getElementById('study-content');
@@ -1524,9 +1539,7 @@
                 items.forEach((q, index) => {
                     const card = makeEl('div', 'study-card');
                     card.appendChild(makeEl('h4', '', (index + 1) + '. ' + q.q));
-                    const p = makeEl('p');
-                    p.innerHTML = '<i class="fa-solid fa-check-circle"></i> ' + q.options[q.a];
-                    card.appendChild(p);
+                    card.appendChild(lessonBox('الجواب', [q.options[q.a]]));
                     contentDiv.appendChild(card);
                 });
                 subtitle.innerText = "مراجعة الأسئلة والأجوبة بالترتيب.";
@@ -1542,7 +1555,6 @@
                     }
                     const card = makeEl('div', 'study-card');
                     card.appendChild(makeEl('h4', '', (index + 1) + '. ' + h.q));
-                    card.appendChild(makeEl('div', 'hadith-source', 'المصدر: ' + h.source));
                     const box = makeEl('div', 'hadith-words');
                     box.appendChild(makeEl('div', 'hadith-words-label', 'شرح المفردات'));
                     (h.words || []).forEach(([w, m]) => {
@@ -1554,7 +1566,7 @@
                     card.appendChild(box);
                     contentDiv.appendChild(card);
                 });
-                subtitle.innerText = "الأحاديث كاملة مع مصدر كل حديث وشرح مفرداته.";
+                subtitle.innerText = "الأحاديث مع شرح مفرداتها.";
                 ok = true;
             }
 
@@ -1605,43 +1617,22 @@
             chapter.questions.forEach(entry => {
                 const sub = entry.subsectionTitle || '';
                 if (sub && sub !== lastSubsection) {
-                    content.appendChild(makeEl('div', 'fiqh-subsection', sub));
+                    content.appendChild(makeEl('div', 'study-section', sub));
                 }
                 lastSubsection = sub;
-                const row = makeEl('div', 'fiqh-entry');
-                row.id = 'fiqh-q-' + entry.number;
-                row.appendChild(makeEl('div', 'fiqh-question', entry.number + '. ' + entry.q));
-                row.appendChild(makeEl('div', 'fiqh-answer-label', 'الجواب'));
-                const answer = makeEl('div', 'fiqh-answer-text');
+                const card = lessonCard(entry.number + '. ' + entry.q, 'fiqh-q-' + entry.number);
                 const answerText = String(entry.answer || '');
                 const meaningsAt = answerText.indexOf('معاني الكلمات');
-                if (meaningsAt === -1) {
-                    answer.textContent = answerText;
-                } else {
-                    const mainAnswer = answerText.slice(0, meaningsAt).trim();
-                    if (mainAnswer) {
-                        const main = makeEl('div', 'fiqh-answer-main');
-                        main.textContent = mainAnswer;
-                        answer.appendChild(main);
-                    }
-                    const meaningsLabel = makeEl('div', 'fiqh-meaning-label', 'معاني الكلمات');
-                    answer.appendChild(meaningsLabel);
-                    const meaningsText = answerText.slice(meaningsAt + 'معاني الكلمات'.length).trim();
-                    meaningsText.split('●').map(part => part.trim()).filter(Boolean).forEach(part => {
+                const main = (meaningsAt === -1 ? answerText : answerText.slice(0, meaningsAt)).trim();
+                if (main) card.appendChild(lessonBox('الجواب', [main]));
+                if (meaningsAt !== -1) {
+                    const words = answerText.slice(meaningsAt + 'معاني الكلمات'.length).split(/●|\n/).map(part => part.trim()).filter(Boolean).map(part => {
                         const pair = part.match(/^([^:：]+?)\s*[:：]\s*(.+)$/s);
-                        const line = makeEl('div', 'fiqh-meaning-line');
-                        if (pair) {
-                            line.appendChild(makeEl('span', 'fiqh-meaning-term', pair[1].trim()));
-                            line.appendChild(document.createTextNode(': '));
-                            line.appendChild(makeEl('span', 'fiqh-meaning-text', pair[2].trim()));
-                        } else {
-                            line.appendChild(makeEl('span', 'fiqh-meaning-text', part));
-                        }
-                        answer.appendChild(line);
+                        return pair ? [pair[1].trim(), pair[2].trim()] : part;
                     });
+                    card.appendChild(lessonBox('معاني الكلمات', words));
                 }
-                row.appendChild(answer);
-                content.appendChild(row);
+                content.appendChild(card);
             });
             switchTab('fiqh-chapter');
             if (focusNumber !== undefined && focusNumber !== null) {
@@ -1656,7 +1647,7 @@
         function setSunanBackButton(label, handler) {
             const back = document.getElementById('study-back-btn');
             if (!back) return;
-            back.innerHTML = '<i class="fa-solid fa-arrow-right"></i> ' + label;
+            back.innerHTML = '<i class="fa-solid fa-arrow-right"></i> رجوع';
             back.onclick = handler;
         }
 
@@ -1731,7 +1722,7 @@
                 const card = makeEl('div', 'study-card sunan-item-card');
                 card.id = 'sunan-item-' + item.number;
                 card.appendChild(makeEl('h4', '', item.number + '. ' + item.title));
-                if (item.detail) card.appendChild(makeEl('p', 'sunan-detail', item.detail));
+                if (item.detail) card.appendChild(lessonBox('الشرح', [item.detail]));
                 content.appendChild(card);
             });
             if (focusNumber !== undefined && focusNumber !== null) {
@@ -1763,7 +1754,7 @@
             sahabaItems.forEach(it => { if (matches(qy, it.q, it.options[0])) push({ tag: 'الصحابة', title: it.q, body: it.options[0] }); });
             hadithItems.forEach(h => {
                 const wordsText = (h.words || []).map(w => w[0] + ' ' + w[1]).join(' ');
-                if (matches(qy, h.q, wordsText)) push({ tag: 'الأحاديث', title: h.q, body: 'المصدر: ' + h.source });
+                if (matches(qy, h.q, wordsText)) push({ tag: 'الأحاديث', title: h.q, body: wordsText });
             });
             tajweedLessons.forEach((l, i) => {
                 if (matches(qy, l.q, l.options[0])) push({ tag: 'التجويد', title: l.q, body: 'اضغط لفتح الدرس', lesson: i });

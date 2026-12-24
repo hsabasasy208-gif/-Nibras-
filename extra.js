@@ -14,25 +14,10 @@ function listItem(index, title, tag) {
     return item;
 }
 function shamailCard(l, i) {
-    const card = makeEl('div', 'study-card shamail-card');
-    card.id = 'shamail-' + i;
-    card.appendChild(makeEl('h4', 'sh-q', (i + 1) + '. ' + l.q));
-    card.appendChild(makeEl('div', 'sh-a', l.a));
-    if (l.words.length) {
-        const box = makeEl('div', 'sh-words');
-        box.appendChild(makeEl('div', 'sh-label', 'معاني المفردات'));
-        l.words.forEach(([w, m]) => {
-            const row = makeEl('div', 'sh-row');
-            row.appendChild(makeEl('b', '', w + ': '));
-            row.appendChild(makeEl('span', '', m));
-            box.appendChild(row);
-        });
-        card.appendChild(box);
-    }
-    const s = makeEl('div', 'sh-sharh');
-    s.appendChild(makeEl('b', '', 'الشرح: '));
-    s.appendChild(makeEl('span', '', l.sharh));
-    card.appendChild(s);
+    const card = lessonCard((i + 1) + '. ' + l.q, 'shamail-' + i);
+    card.appendChild(lessonBox('الجواب', [l.a]));
+    if (l.words.length) card.appendChild(lessonBox('معاني المفردات', l.words));
+    card.appendChild(lessonBox('الشرح', [l.sharh]));
     return card;
 }
 function openShamail() {
@@ -206,6 +191,15 @@ document.addEventListener('scroll', e => {
     if (!e.target.classList || !e.target.classList.contains('screen') || !e.target.classList.contains('active')) return;
     stack[pos].lastScroll = e.target.scrollTop;
     if (reading) { reading.scroll = e.target.scrollTop; writeStore('nabras_last', reading); }
+}, true);
+
+/* زر الرجوع داخل التطبيق يرجع إلى الشاشة السابقة نفسها وفي المكان نفسه */
+document.addEventListener('click', e => {
+    const back = e.target.closest && e.target.closest('.back-btn');
+    if (!back || pos === 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    history.back();
 }, true);
 
 history.replaceState({ pos: 0 }, '');

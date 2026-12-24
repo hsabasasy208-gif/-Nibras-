@@ -40,26 +40,6 @@ a.lesson-item { text-decoration:none; }
 .home-section-card:nth-child(7) .home-card-icon, .home-section-card:nth-child(10) .home-card-icon { background-size:82% !important; }
 #sections-screen .section-item { height:clamp(92px, calc((100dvh - 230px) / 5), 150px) !important; }
 
-/* ألوان قسم الشمائل: نهاري ثم ليلي */
-.shamail-card .sh-q { color:#0d5c63 !important; }
-.sh-a { color:#1f6b3a; background:#eaf7e8; border:1px solid #cfe6c9; border-radius:13px; padding:11px 12px; font-size:17px; font-weight:800; line-height:2; }
-.sh-words { margin-top:10px; background:#fff8e6; border:1px solid #eddcae; border-radius:13px; padding:10px 12px; }
-.sh-label { color:#8a5a00; font-weight:900; font-size:13px; margin-bottom:5px; }
-.sh-row { font-size:14px; line-height:2; }
-.sh-row b { color:#a3341f; }
-.sh-row span { color:#3f4f55; }
-.sh-sharh { margin-top:10px; background:#edf4fd; border:1px solid #cfdff3; border-radius:13px; padding:10px 12px; font-size:14px; line-height:2; color:#24435f; }
-.sh-sharh b { color:#1f5fa8; }
-.sh-note { font-size:11px; margin-bottom:12px; }
-[data-theme="dark"] .shamail-card .sh-q { color:#8ee3e0 !important; }
-[data-theme="dark"] .sh-a { color:#a9e8b4; background:#16352a; border-color:#2f5c46; }
-[data-theme="dark"] .sh-words { background:#332b17; border-color:#5d4f27; }
-[data-theme="dark"] .sh-label { color:#f4cc6a; }
-[data-theme="dark"] .sh-row b { color:#ffab91; }
-[data-theme="dark"] .sh-row span { color:#e7ecea; }
-[data-theme="dark"] .sh-sharh { background:#172c40; border-color:#33516e; color:#dbe9f7; }
-[data-theme="dark"] .sh-sharh b { color:#8cc4ff; }
-[data-theme="dark"] .sh-note { background:#1d3739 !important; color:#b9cbc8 !important; border-color:#5d4f27 !important; }
 
 /* رحلة النبراس */
 .r-top { text-align:center; background:var(--card-bg); border:1.5px solid #dfb15d; border-radius:20px; padding:14px; margin-bottom:12px; color:var(--text-dark); font-weight:700; white-space:pre-wrap; }
@@ -89,10 +69,18 @@ a.lesson-item { text-decoration:none; }
 .r-medal { position:relative; }
 .r-lock { position:absolute; bottom:6%; left:6%; font-size:13px; }
 .r-spin { display:block; position:relative; width:100%; height:100%; }
-.r-spin canvas { display:block; width:100%; height:100%; }
+.r-spin img { display:block; width:100%; height:100%; }
 .r-shine { position:absolute; inset:0; -webkit-mask-size:100% 100%; mask-size:100% 100%; background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.95) 50%, transparent 62%) no-repeat; background-size:300% 100%; animation:r-shine 2.8s linear infinite; }
 @keyframes r-shine { 0% { background-position:120% 0; } 60%,100% { background-position:-20% 0; } }
 .r-strip { display:flex; flex-wrap:wrap; justify-content:center; gap:2px; margin:0 0 12px; }
 .r-strip .r-medal { flex:0 0 19%; width:19%; height:auto; aspect-ratio:1; }
 .r-msg { text-align:center; color:var(--text-dark); }
 .r-msg p { font-size:14px; line-height:2; }
+
+/* عرض الدروس الموحد */
+.hadith-words + .hadith-words { margin-top:10px; }
+.word-row { white-space:pre-line; }
+#quran-words-lesson-content, #seerah-lesson-content, #tajweed-lesson-content { background:none !important; border:0 !important; padding:0 !important; box-shadow:none !important; }
+#seerah-lesson-content, #fiqh-chapter-content, #study-content { zoom:var(--text-zoom,1); }
+[data-theme="dark"] .hadith-words { background:#173330 !important; border-color:#2f5c50 !important; }
+a.lesson-item { text-decoration:none; color:var(--text-dark); }

@@ -443,16 +443,23 @@ function rBadge(g, x, y, r, lv) {
     g.restore();
 }
 /* وسام على الشاشة: البريق مقصوص على شكل الوسام نفسه */
+/* كل وسام يُرسم مرة واحدة فقط ثم يُعاد استعماله، حتى تفتح الصفحة فوراً */
+const rImages = [];
+function rUrl(lv) {
+    if (rImages[lv]) return rImages[lv];
+    const cv = document.createElement('canvas'); cv.width = 330; cv.height = 330;
+    const g = cv.getContext('2d'); g.scale(1.5, 1.5);
+    rBadge(g, 110, 112, 80, lv);
+    return rImages[lv] = cv.toDataURL();
+}
 function rMedal(lv, locked) {
     const wrap = makeEl('span', 'r-medal' + (locked ? ' locked' : ''));
     const spin = makeEl('span', 'r-spin');
-    const cv = document.createElement('canvas'); cv.width = 440; cv.height = 440;
-    const g = cv.getContext('2d'); g.scale(2, 2);
-    rBadge(g, 110, 112, 80, lv);
-    spin.appendChild(cv);
+    const img = document.createElement('img'); img.src = rUrl(lv); img.alt = 'وسام';
+    spin.appendChild(img);
     if (!locked) {
         const shine = makeEl('i', 'r-shine');
-        const url = 'url(' + cv.toDataURL() + ')';
+        const url = 'url(' + rUrl(lv) + ')';
         shine.style.webkitMaskImage = url; shine.style.maskImage = url;
         spin.appendChild(shine);
     }
@@ -460,6 +467,8 @@ function rMedal(lv, locked) {
     if (locked) wrap.appendChild(makeEl('span', 'r-lock', '🔒'));
     return wrap;
 }
+/* تجهيز الأوسمة واحداً واحداً بعد فتح التطبيق */
+setTimeout(function warm(i) { i = i || 0; if (i < 9) { rUrl(i); setTimeout(warm, 120, i + 1); } }, 1500);
 function rStrip(current) {
     const box = makeEl('div', 'r-strip');
     for (let i = 0; i < 9; i++) box.appendChild(rMedal(i, i > current));
@@ -521,4 +530,4 @@ setTimeout(rGreet, 3600);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && activeScreen().id !== 'quiz-screen') rGreet(); });
 
 function openRihla() { rAbsence(); renderHome(); switchTab('rihla'); }
-window.addEventListener('popstate', () => { renderHome(); renderMap(); });
+window.addEventListener('popstate', () => { const id = activeScreen().id; if (id === 'rihla-screen') renderHome(); if (id === 'rihla-map-screen') renderMap(); });

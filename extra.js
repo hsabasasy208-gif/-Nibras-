@@ -23,7 +23,6 @@ function shamailCard(l, i) {
 function openShamail() {
     const list = $('shamail-list');
     list.innerHTML = '';
-    if (typeof shamailNote !== 'undefined') list.appendChild(makeEl('p', 'muted-center sh-note', shamailNote));
     shamailItems.forEach((l, i) => list.appendChild(shamailCard(l, i)));
     switchTab('shamail-index');
 }
@@ -33,6 +32,10 @@ function openVideos() {
     if (!videoItems.length) list.appendChild(makeEl('p', 'muted-center', 'ستضاف الدروس قريباً بإذن الله.'));
     videoItems.forEach((v, i) => {
         const item = listItem(i, v.title, 'a');
+        const hint = makeEl('span', 'yt-hint');
+        hint.innerHTML = '<svg viewBox="0 0 24 17" aria-hidden="true"><rect width="24" height="17" rx="4" fill="#f00"/><path d="M9.5 4.5v8l7-4z" fill="#fff"/></svg>';
+        hint.append('شاهد مباشرة على يوتيوب');
+        item.querySelector('.lesson-title').appendChild(hint);
         if (/^https?:\/\//.test(v.url)) { item.href = v.url; item.target = '_blank'; item.rel = 'noopener'; }
         list.appendChild(item);
     });
@@ -206,3 +209,18 @@ history.replaceState({ pos: 0 }, '');
 changeZoom(0);
 updateMistakesCount();
 showContinue();
+
+/* رمز ﷺ لا يظهر على بعض الموبايلات، فنكتبه كاملاً أينما ظهر */
+const SALAWAT = /\s*(?:\(\s*)?\uFDFA(?:\s*\))?/g;
+function spellSalawat(node) {
+    if (node.nodeType === 3) {
+        if (node.nodeValue.includes('\uFDFA')) node.nodeValue = node.nodeValue.replace(SALAWAT, ' (صلى الله عليه وسلم)');
+        return;
+    }
+    if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+    node.childNodes.forEach(spellSalawat);
+}
+spellSalawat(document.body);
+new MutationObserver(list => list.forEach(m => {
+    if (m.type === 'characterData') spellSalawat(m.target); else m.addedNodes.forEach(spellSalawat);
+})).observe(document.body, { childList: true, subtree: true, characterData: true });

@@ -154,7 +154,6 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         if (readStore(C_ACC, null)) return;
         const [o, box] = overlay('c-gate');
         const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-        const logo = makeEl('img', 'g-logo'); logo.src = 'icon.png'; logo.alt = '';
         const title = makeEl('h2', 'g-title');
         const field = (id, icon, hint) => {
             const wrap = makeEl('label', 'g-field'), mark = makeEl('span', 'g-ico'), input = makeEl('input');
@@ -187,7 +186,7 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         const skip = rButton('المتابعة الآن والتسجيل لاحقاً', () => o.remove(), 'c-skip');
         skip.id = 'c-skip'; skip.style.display = navigator.onLine ? 'none' : '';
         show();
-        box.append(logo, title, nameBox, pinBox, note, msg, main, foot, skip);
+        box.append(title, nameBox, pinBox, note, msg, main, foot, skip);
     }
 
     if (welcome) {
@@ -195,24 +194,29 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         box.appendChild(cBadge(92));
         box.appendChild(makeEl('h2', '', welcome === 'new' ? 'تم إنشاء حسابك الجديد بنجاح' : 'تم تسجيل الدخول بنجاح'));
         box.appendChild(rButton('متابعة', () => o.remove()));
-    } else if (!readStore(C_ACC, null) && !readStore('nabras_intro2', false)) {
+    } else if (!readStore(C_ACC, null) && !readStore('nabras_intro3', false)) {
         const [o, box] = overlay('c-intro');
-        const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-        const hero = makeEl('div', 'c-hero'), logo = makeEl('img', 'c-logo');
-        logo.src = 'icon.png'; logo.alt = '';
-        hero.append(logo, makeEl('h2', '', 'نِبراسُ الفتى المُسلم'), makeEl('p', '', 'رفيقك لتعلّم دينك بطريقة ممتعة'));
-        const grid = makeEl('div', 'c-grid');
-        [['c-wide f1', '<path d="M12 6c-2-1.500-5-2-9-1.500v14c4-.500 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.500-7 0-9 1.500zM12 6v14"/>', 'كل العلوم الشرعية', 'العقيدة، السيرة، الصحابة، الفقه الحنفي، الحديث، السنن، التجويد، مفردات القرآن والشمائل'],
-         ['f2', '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a4 4 0 0 0 4 5M16 6h4a4 4 0 0 1-4 5M12 13v4M8 20h8M10 17h4"/>', 'تحديات وأوسمة', 'مراحل ونجوم ومهمة يومية'],
-         ['f3', '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>', 'دروس مرئية', 'على يوتيوب مباشرة'],
-         ['f4', '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', 'بحث سريع', 'وخط كبير ووضع ليلي'],
-         ['f5', '<path d="M7 18h10a4 4 0 0 0 .500-8 6 6 0 0 0-11.500 1.500A3.300 3.300 0 0 0 7 18zM9.500 14l2 2 3.500-3.500"/>', 'بدون إنترنت', 'وتقدمك محفوظ باسمك']].forEach(([cls, path, title, text]) => {
-            const tile = makeEl('div', 'c-tile ' + cls), icon = makeEl('span', 'c-ico'), info = makeEl('div');
-            icon.innerHTML = svg(path);
-            info.append(makeEl('h4', '', title), makeEl('p', '', text));
-            tile.append(icon, info);
-            grid.appendChild(tile);
-        });
-        box.append(hero, grid, rButton('ابدأ رحلتك ←', () => { writeStore('nabras_intro2', true); gate(); o.remove(); }, 'hero-btn quiz-btn c-go'));
+        const steps = [
+            ['مرحباً بك في نِبراس الفتى المسلم', 'رفيقك لتعلّم دينك بطريقة سهلة وممتعة'],
+            ['كل العلوم الشرعية في مكان واحد', 'العقيدة والسيرة والصحابة والفقه الحنفي والحديث والسنن والتجويد ومفردات القرآن والشمائل، مع دروس مرئية'],
+            ['تعلّم وتحدَّ', 'اجتز المراحل، واجمع النجوم والأوسمة، وأنجز مهمة كل يوم'],
+            ['تقدمك محفوظ باسمك', 'سجّل دخولك لتحفظ تقدمك، وتعلّم حتى بدون إنترنت']
+        ];
+        const text = makeEl('div', 's-text'), title = makeEl('h2'), body = makeEl('p'), dots = makeEl('div', 's-dots');
+        text.append(title, body);
+        steps.forEach(() => dots.appendChild(makeEl('i')));
+        let at = 0;
+        const show = () => {
+            title.textContent = steps[at][0]; body.textContent = steps[at][1];
+            [...dots.children].forEach((d, i) => d.classList.toggle('on', i === at));
+            next.textContent = at === steps.length - 1 ? 'هيا بنا' : 'التالي';
+            text.classList.remove('s-in'); void text.offsetWidth; text.classList.add('s-in');
+        };
+        const next = rButton('', () => {
+            if (at < steps.length - 1) { at++; show(); return; }
+            writeStore('nabras_intro3', true); gate(); o.remove();
+        }, 'g-btn s-next');
+        show();
+        box.append(text, dots, next);
     } else gate();
 })();

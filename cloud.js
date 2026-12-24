@@ -63,10 +63,10 @@ async function cSync(check) {
     } finally { cBusy = false; }
 }
 
-async function cEnter(action) {
-    const name = $('c-name').value.trim().replace(/\s+/g, ' ');
-    const pin = $('c-pin').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    const say = t => { $('c-msg').textContent = t; };
+async function cEnter(action, pre = 'c') {
+    const name = $(pre + '-name').value.trim().replace(/\s+/g, ' ');
+    const pin = $(pre + '-pin').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const say = t => { $(pre + '-msg').textContent = t; };
     if (name.length < 2 || !/^\d{4}$/.test(pin)) return say('اكتب اسمك الثلاثي ورمزاً من 4 أرقام');
     say('لحظة...');
     try {
@@ -153,14 +153,41 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
     function gate() {
         if (readStore(C_ACC, null)) return;
         const [o, box] = overlay('c-gate');
-        box.appendChild(makeEl('h2', '', 'أهلاً بك 👋'));
-        box.appendChild(makeEl('p', '', 'سجّل دخولك لتبدأ ويُحفظ تقدمك'));
-        const next = card.nextSibling;
-        box.appendChild(card);
-        const skip = rButton('المتابعة الآن والتسجيل لاحقاً', () => { settings.insertBefore(card, next); o.remove(); }, 'c-skip');
-        skip.id = 'c-skip'; skip.style.display = 'none';
-        box.appendChild(skip);
-        if (!navigator.onLine) skip.style.display = '';
+        const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+        const logo = makeEl('img', 'g-logo'); logo.src = 'icon.png'; logo.alt = '';
+        const title = makeEl('h2', 'g-title');
+        const field = (id, icon, hint) => {
+            const wrap = makeEl('label', 'g-field'), mark = makeEl('span', 'g-ico'), input = makeEl('input');
+            mark.innerHTML = svg(icon); input.id = id; input.placeholder = hint; input.autocomplete = 'off';
+            wrap.append(mark, input);
+            return [wrap, input];
+        };
+        const [nameBox, name] = field('g-name', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-6 8-6s8 1.600 8 6"/>', 'الاسم الثلاثي');
+        const [pinBox, pin] = field('g-pin', '<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', 'الرمز السري (4 أرقام)');
+        name.value = localStorage.getItem('nabras_username') || '';
+        pin.type = 'password'; pin.inputMode = 'numeric'; pin.maxLength = 4;
+        const eye = makeEl('button', 'g-eye'); eye.type = 'button'; eye.setAttribute('aria-label', 'إظهار الرمز');
+        eye.innerHTML = svg('<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+        eye.onclick = () => { pin.type = pin.type === 'password' ? 'text' : 'password'; };
+        pinBox.appendChild(eye);
+        const note = makeEl('p', 'g-note'), msg = makeEl('p', 'g-msg'); msg.id = 'g-msg';
+        let mode = 'login';
+        const main = rButton('', () => cEnter(mode, 'g'), 'g-btn');
+        const ask = makeEl('span'), swap = makeEl('button', 'g-link'); swap.type = 'button';
+        const foot = makeEl('p', 'g-swap'); foot.append(ask, swap);
+        const show = () => {
+            const isNew = mode === 'new';
+            title.textContent = main.textContent = isNew ? 'إنشاء حساب' : 'تسجيل الدخول';
+            ask.textContent = isNew ? 'لديك حساب مسبقاً؟ ' : 'لا تملك حساباً مسبقاً؟ ';
+            swap.textContent = isNew ? 'تسجيل الدخول' : 'إنشاء حساب';
+            note.textContent = isNew ? 'احفظ رمزك السري ولا تخبر به أحداً' : 'هل نسيت الرمز؟ راجع معلمك';
+            msg.textContent = '';
+        };
+        swap.onclick = () => { mode = mode === 'login' ? 'new' : 'login'; show(); };
+        const skip = rButton('المتابعة الآن والتسجيل لاحقاً', () => o.remove(), 'c-skip');
+        skip.id = 'c-skip'; skip.style.display = navigator.onLine ? 'none' : '';
+        show();
+        box.append(logo, title, nameBox, pinBox, note, msg, main, foot, skip);
     }
 
     if (welcome) {
@@ -168,19 +195,24 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         box.appendChild(cBadge(92));
         box.appendChild(makeEl('h2', '', welcome === 'new' ? 'تم إنشاء حسابك الجديد بنجاح' : 'تم تسجيل الدخول بنجاح'));
         box.appendChild(rButton('متابعة', () => o.remove()));
-    } else if (!readStore(C_ACC, null) && !readStore('nabras_intro', false)) {
+    } else if (!readStore(C_ACC, null) && !readStore('nabras_intro2', false)) {
         const [o, box] = overlay('c-intro');
-        box.appendChild(makeEl('h2', '', 'نِبراسُ الفتى المُسلم'));
-        [['📚', 'كل العلوم الشرعية في مكان واحد', 'العقيدة، السيرة، الصحابة، الفقه الحنفي، الحديث، السنن، التجويد، مفردات القرآن والشمائل'],
-         ['🏮', 'تعلّم وتحدَّ', 'مراحل وفوانيس ونجوم وأوسمة ومهمة يومية'],
-         ['🎬', 'دروس مرئية', 'شاهد الدروس مباشرة على يوتيوب'],
-         ['🔍', 'سهل وسريع', 'ابحث عن أي كلمة، وكبّر الخط، واقرأ بالوضع الليلي'],
-         ['📴', 'يعمل بدون إنترنت', 'ويُحفظ تقدمك باسمك عند الاتصال']].forEach(([icon, title, text]) => {
-            const row = makeEl('div', 'c-feat'), info = makeEl('div');
+        const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+        const hero = makeEl('div', 'c-hero'), logo = makeEl('img', 'c-logo');
+        logo.src = 'icon.png'; logo.alt = '';
+        hero.append(logo, makeEl('h2', '', 'نِبراسُ الفتى المُسلم'), makeEl('p', '', 'رفيقك لتعلّم دينك بطريقة ممتعة'));
+        const grid = makeEl('div', 'c-grid');
+        [['c-wide f1', '<path d="M12 6c-2-1.500-5-2-9-1.500v14c4-.500 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.500-7 0-9 1.500zM12 6v14"/>', 'كل العلوم الشرعية', 'العقيدة، السيرة، الصحابة، الفقه الحنفي، الحديث، السنن، التجويد، مفردات القرآن والشمائل'],
+         ['f2', '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a4 4 0 0 0 4 5M16 6h4a4 4 0 0 1-4 5M12 13v4M8 20h8M10 17h4"/>', 'تحديات وأوسمة', 'مراحل ونجوم ومهمة يومية'],
+         ['f3', '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>', 'دروس مرئية', 'على يوتيوب مباشرة'],
+         ['f4', '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', 'بحث سريع', 'وخط كبير ووضع ليلي'],
+         ['f5', '<path d="M7 18h10a4 4 0 0 0 .500-8 6 6 0 0 0-11.500 1.500A3.300 3.300 0 0 0 7 18zM9.500 14l2 2 3.500-3.500"/>', 'بدون إنترنت', 'وتقدمك محفوظ باسمك']].forEach(([cls, path, title, text]) => {
+            const tile = makeEl('div', 'c-tile ' + cls), icon = makeEl('span', 'c-ico'), info = makeEl('div');
+            icon.innerHTML = svg(path);
             info.append(makeEl('h4', '', title), makeEl('p', '', text));
-            row.append(makeEl('span', '', icon), info);
-            box.appendChild(row);
+            tile.append(icon, info);
+            grid.appendChild(tile);
         });
-        box.appendChild(rButton('ابدأ الآن', () => { writeStore('nabras_intro', true); gate(); o.remove(); }));
+        box.append(hero, grid, rButton('ابدأ رحلتك ←', () => { writeStore('nabras_intro2', true); gate(); o.remove(); }, 'hero-btn quiz-btn c-go'));
     } else gate();
 })();

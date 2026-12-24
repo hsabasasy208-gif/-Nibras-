@@ -88,3 +88,7 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .yt-hint{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;font-size:.68em;font-weight:600;color:#c4302b;white-space:nowrap;vertical-align:middle;}
 .yt-hint svg{width:18px;height:13px;flex:none;}
 [data-theme="dark"] .yt-hint{color:#ff8a85;}
+.c-card{flex-direction:column;align-items:stretch;gap:10px;}
+.c-card h4{color:var(--text-dark);}
+.c-card .name-input{width:100%;box-sizing:border-box;margin:0;}
+.c-card .c-msg{font-size:13px;color:var(--text-gray);text-align:center;}

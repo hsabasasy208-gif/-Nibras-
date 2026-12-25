@@ -187,7 +187,11 @@ function fStudy() {
                 row.append(makeEl('span', 'bd-rank', String(x.r)), fStar(x.c, 34), makeEl('b', '', x.n + (x.me ? ' (أنت)' : '')), makeEl('span', 'bd-pts', x.c + ' يوم'));
                 list.appendChild(row);
             });
-        } catch (e) { say('القائمة تحتاج إلى الإنترنت. تسجيلك محفوظ وسيُرفع تلقائياً'); }
+        } catch (e) {
+            const m = /^server (\d+)/.exec((e && e.message) || '');
+            if (m) say('القائمة لسا مو مفعّلة على الخادم (رمز ' + m[1] + '). تسجيلك محفوظ');
+            else say('تعذّر الوصول للخادم. جرّب بدون VPN. تسجيلك محفوظ وسيُرفع تلقائياً');
+        }
     }
 
     const oldHome = renderHome;

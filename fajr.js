@@ -28,6 +28,37 @@ function fStreak(days, today) {
     return prev === null || today - prev >= 3 ? 0 : n;
 }
 
+/* أيقونات مرسومة: قفل وتسجيل ونسخ بخط متوهج، ومسجد بإطار هندسي */
+let fIconN = 0;
+function fIcon(name, size) {
+    const id = 'fi' + (++fIconN), url = 'url(#' + id + ')';
+    const line = d => '<path d="' + d + '" fill="none" stroke="' + url + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    const dots = '<g fill="none" stroke="#35f0c0" stroke-width="1.8" stroke-linecap="round"><path d="M6 10h5M8.5 7.5v5"/><circle cx="42" cy="37" r="2"/><path d="M5 40h6"/></g>';
+    let art;
+    if (name === 'mosque') {
+        let ring = '';
+        for (let i = 0; i < 2; i++) ring += '<rect x="9" y="9" width="30" height="30" rx="2" transform="rotate(' + i * 45 + ' 24 24)"/>';
+        art = '<g fill="none" stroke="#e8c877" stroke-width=".9" opacity=".8">' + ring + '<circle cx="24" cy="24" r="21.5"/></g>' +
+            '<g fill="' + url + '"><path d="M24 13c7 4 10 8 9 14H15c-1-6 2-10 9-14z"/><path d="M14 28h20v11h-4v-4q0-4-3-5-3 1-3 5v4h0v-4q0-4-3-5-3 1-3 5v4h-4z"/>' +
+            '<path d="M8 18l2-4 2 4v21H8zM36 18l2-4 2 4v21h-4z"/></g>' +
+            '<path d="M25.5 5.5a3.6 3.6 0 1 0 2 6.2 3 3 0 1 1-2-6.2z" fill="#f3d488"/>';
+    } else if (name === 'lock') {
+        art = line('M15 21v-6a9 9 0 0 1 18 0v6M11 24q0-3 3-3h20q3 0 3 3v14q0 3-3 3H14q-3 0-3-3z') + line('M24 29a2.6 2.6 0 1 0 .01 0M24 34v3') + dots;
+    } else if (name === 'join') {
+        art = line('M20 9a7.5 7.5 0 1 0 .01 0M7 40q0-13 13-13t13 13') + line('M37 17v12M31 23h12');
+    } else if (name === 'copy') {
+        art = line('M18 17q0-3 3-3h15q3 0 3 3v21q0 3-3 3H21q-3 0-3-3z') + line('M31 8H13q-3 0-3 3v23') + line('M24 24h9M24 31h9');
+    } else {
+        art = line('M24 7a17 17 0 1 0 .01 0') + line('M16 24.5l6 6 11-12') + dots;
+    }
+    const stops = name === 'mosque' ? ['#6ff5c8', '#0fae86'] : ['#2bff9a', '#27b7ff'];
+    const span = makeEl('span', 'f-ic' + (name === 'mosque' ? ' mq' : ''));
+    span.style.width = span.style.height = size + 'px';
+    span.innerHTML = '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="8" y1="44" x2="42" y2="6">' +
+        '<stop offset="0" stop-color="' + stops[0] + '"/><stop offset="1" stop-color="' + stops[1] + '"/></linearGradient></defs>' + art + '</svg>';
+    return span;
+}
+
 /* النجمة تتطور بالشكل واللون حتى 40 يوماً */
 let fStarN = 0;
 /* [من يوم، رؤوس النجمة، لون فاتح، لون غامق، الإطار، عدد اللمعات] */
@@ -92,6 +123,16 @@ async function fTime() {
         fSynced = true;
     } catch (e) { fSynced = false; }
 }
+/* وقت التسجيل: ما يحدده صاحب الحملة، وإلا من الأذان إلى 20 دقيقة بعده */
+function fWindow(now, loc) {
+    const acc = readStore('nabras_account', null), w = readStore('nabras_win', null);
+    if (acc && w && w.n === acc.name) {
+        const at = min => new Date(now).setHours(0, min, 0, 0);
+        return { start: at(w.from), end: at(w.to) + 59999, custom: true };
+    }
+    const start = fajrTime(new Date(now), loc.lat, loc.lng);
+    return { start, end: start + F_MINUTES * 60000 };
+}
 function fUpload() {
     fqFlush().catch(() => {});
     if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.sync && r.sync.register('fajr')).catch(() => {});
@@ -119,8 +160,8 @@ function fStudy() {
         if (navigator.onLine) await fTime();
         const acc = readStore('nabras_account', null), loc = readStore('nabras_loc', null), now = fNow();
         if (now < (readStore('nabras_seen', 0) || 0) - 120000) { note = 'ساعة الموبايل غير صحيحة، اضبطها أو شغّل الإنترنت'; return draw(); }
-        const start = fajrTime(new Date(now), loc.lat, loc.lng);
-        if (now < start || now > start + F_MINUTES * 60000) return draw();
+        const { start, end } = fWindow(now, loc);
+        if (now < start || now > end) return draw();
         const day = fDay(now), days = readStore('nabras_fajr', []);
         writeStore('nabras_seen', now);
         if (!days.includes(day)) {
@@ -159,13 +200,15 @@ function fStudy() {
         if (!acc) { box.appendChild(makeEl('p', 'f-text', 'سجّل دخولك من الإعدادات لتشارك')); box.appendChild(rButton('الذهاب إلى الإعدادات', () => switchTab('settings'))); return; }
         if (!loc) return pickPlace(box);
         const now = fNow(), today = fDay(now), days = readStore('nabras_fajr', []), n = fStreak(days, today);
-        const start = fajrTime(new Date(now), loc.lat, loc.lng), end = start + F_MINUTES * 60000;
+        const { start, end, custom } = fWindow(now, loc);
         const clock = t => new Date(t).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
-        box.append(fStar(n, 130), makeEl('h3', '', n + ' يوم التزام'), fCheer(n), makeEl('p', 'f-text', 'أذان الفجر اليوم (' + loc.name + '): ' + clock(start)));
+        box.append(fStar(n, 130), makeEl('h3', '', n + ' يوم التزام'), fCheer(n), makeEl('p', 'f-text', 'أذان الفجر اليوم (' + loc.name + '): ' + clock(fajrTime(new Date(now), loc.lat, loc.lng))));
+        if (custom) box.appendChild(makeEl('p', 'f-text', 'وقت التسجيل في حملتك: من ' + clock(start) + ' إلى ' + clock(end)));
         if (days.includes(today)) { const done = makeEl('p', 'f-done', 'سُجّل حضورك اليوم، تقبّل الله'); done.prepend(cBadge(30)); box.appendChild(done); }
         else {
             const open = now >= start && now <= end;
-            const btn = rButton(open ? '🕌 سجّل حضوري' : now < start ? '🔒 يفتح التسجيل عند الأذان' : '🔒 أُغلق التسجيل لهذا اليوم', () => checkIn(btn), 'hero-btn quiz-btn f-btn');
+            const btn = rButton(open ? 'سجّل حضوري' : now < start ? (custom ? 'لم يبدأ وقت التسجيل بعد' : 'يفتح التسجيل عند الأذان') : 'أُغلق التسجيل لهذا اليوم', () => checkIn(btn), 'hero-btn quiz-btn f-btn');
+            btn.prepend(fIcon(open ? 'check' : 'lock', 34));
             btn.disabled = !open;
             box.appendChild(btn);
             if (open) box.appendChild(makeEl('p', 'f-text', 'يُغلق الساعة ' + clock(end)));
@@ -186,31 +229,78 @@ function fStudy() {
         say(m ? 'الحملات لسا مو مفعّلة على الخادم (رمز ' + m[1] + '). تسجيلك محفوظ' : 'تعذّر الوصول للخادم. جرّب بدون VPN. تسجيلك محفوظ وسيُرفع تلقائياً');
     }
 
-    function rows(data, unit, onKick) {
+    function rows(data, unit, owner) {
         list.innerHTML = '';
         data.forEach(x => {
             const row = makeEl('div', 'bd-row' + (x.me ? ' bd-me' : ''));
             const name = makeEl('b', '', x.n + (x.me && !x.city ? ' (أنت)' : ''));
             if (x.city) name.appendChild(makeEl('small', 'm-sub', x.city + ' · الأعضاء: ' + x.k));
-            row.append(makeEl('span', 'bd-rank', String(x.r)), x.city ? makeEl('span', 'm-ico', '🕌') : fStar(x.c, 34), name, makeEl('span', 'bd-pts', x.c + ' ' + unit));
-            if (onKick && !x.me) {
+            row.append(makeEl('span', 'bd-rank', String(x.r)), x.city ? fIcon('mosque', 40) : fStar(x.c, 34), name, makeEl('span', 'bd-pts', x.c + ' ' + unit));
+            if (owner && x.in !== undefined) {
+                // حضور يسجله المعلم؛ يمكنه التراجع عما سجله هو فقط
+                const here = makeEl('button', 'm-here' + (x.in ? ' on' : ''), x.in ? '✓ حاضر' : 'حضور');
+                here.disabled = x.in && !x.t;
+                here.onclick = () => { if (!x.in || confirm('إلغاء حضور «' + x.n + '» لهذا اليوم؟')) { here.disabled = true; act(x.in ? 'unmark' : 'mark', x.n, note2); } };
+                row.appendChild(here);
+            }
+            if (owner && !x.me) {
                 const out = makeEl('button', 'm-kick', '✕');
                 out.title = 'إزالة من الحملة';
-                out.onclick = () => { if (confirm('إزالة «' + x.n + '» من الحملة؟')) onKick(x.n); };
+                out.onclick = () => { if (confirm('إزالة «' + x.n + '» من الحملة؟')) act('kick', x.n, note2); };
                 row.appendChild(out);
             }
             list.appendChild(row);
         });
     }
 
-    const WHY = { nocode: 'الكود غير صحيح، تأكد منه', wait: 'محاولات خاطئة كثيرة، انتظر ربع ساعة', member: 'أنت منضم إلى حملة من قبل', invalid: 'اكتب اسم المسجد (3 أحرف على الأقل)' };
+    const note2 = makeEl('p', 'f-note');
+    async function keep(r) {
+        const queued = (await fqAll()).map(x => x.day), today = fDay(fNow());
+        my = r;
+        const q = r.mosque;
+        if (q && q.from != null) writeStore('nabras_win', { n: acc().name, from: q.from, to: q.to });
+        else localStorage.removeItem('nabras_win');
+        // إذا ألغى المعلم حضور اليوم يُحذف من الموبايل أيضاً
+        const gone = !(r.days || []).includes(today) && !queued.includes(today);
+        const all = [...new Set(readStore('nabras_fajr', []).filter(d => !(gone && d === today)).concat(r.days || []))].sort((a, b) => a - b).slice(-200);
+        writeStore('nabras_fajr', all); draw();
+    }
+
+    const WHY = { denied: 'هذه العملية لصاحب الحملة فقط', badtime: 'وقت «إلى» يجب أن يكون بعد وقت «من»', nocode: 'الكود غير صحيح، تأكد منه', wait: 'محاولات خاطئة كثيرة، انتظر ربع ساعة', member: 'أنت منضم إلى حملة من قبل', invalid: 'اكتب اسم المسجد (3 أحرف على الأقل)' };
     async function act(action, arg, msg) {
         msg.textContent = 'لحظة...';
+        note2.textContent = '';
         try {
             const r = await call(action, arg);
             if (r.status !== 'ok') { msg.textContent = WHY[r.status] || 'لم تنجح العملية، حاول مرة أخرى'; return; }
-            my = r; form = ''; tab = 'mine'; drawCamp(); drawList();
+            msg.textContent = ''; await keep(r); form = ''; tab = 'mine'; drawCamp(); drawList();
         } catch (e) { msg.textContent = 'تعذّر الوصول للخادم، تأكد من الإنترنت وحاول مرة أخرى'; }
+    }
+
+    function timeCard(q) {
+        const card = makeEl('div', 'f-card'), msg = makeEl('p', 'f-note'), line = makeEl('div', 'm-times');
+        const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+        const mins = v => v ? Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5)) : null;
+        const [a, b] = [['من', q.from], ['إلى', q.to]].map(([label, v]) => {
+            const wrap = makeEl('label', '', label), input = makeEl('input', 'name-input');
+            input.type = 'time';
+            if (v != null) input.value = hm(v);
+            wrap.appendChild(input); line.appendChild(wrap);
+            return input;
+        });
+        const save = rButton('حفظ الوقت', () => {
+            if (!a.value || !b.value) { msg.textContent = 'اختر وقت «من» و«إلى»'; return; }
+            act('time', mins(a.value) + '-' + mins(b.value), msg);
+        }, 'hero-btn quiz-btn');
+        card.append(makeEl('h3', '', '⏰ وقت تسجيل الحضور'),
+            makeEl('p', 'f-text', q.from == null ? 'الآن: تلقائي (من الأذان إلى 20 دقيقة بعده)' : 'يظهر زر التسجيل للأعضاء في هذا الوقت كل يوم'), line, save);
+        if (q.from != null) {
+            const auto = makeEl('button', 'c-skip', 'العودة إلى الوقت التلقائي (حسب الأذان)');
+            auto.onclick = () => act('time', '', msg);
+            card.appendChild(auto);
+        }
+        card.appendChild(msg);
+        return card;
     }
 
     function drawCamp() {
@@ -219,17 +309,19 @@ function fStudy() {
         const msg = makeEl('p', 'f-note');
         if (my.mosque) {
             const q = my.mosque, card = makeEl('div', 'f-card m-card');
-            const copy = rButton('📋 نسخ الكود', () => { navigator.clipboard && navigator.clipboard.writeText(q.code).then(() => { copy.textContent = 'تم النسخ ✓'; }); });
+            const copy = rButton('نسخ الكود', () => { navigator.clipboard && navigator.clipboard.writeText(q.code).then(() => { copy.textContent = 'تم النسخ ✓'; }); });
             const leave = makeEl('button', 'c-skip', 'مغادرة الحملة');
             leave.onclick = () => { if (confirm('هل تريد مغادرة حملة «' + q.name + '»؟')) act('leave', null, msg); };
-            card.append(makeEl('h3', '', '🕌 ' + q.name), makeEl('p', 'f-text', 'كود الانضمام، أعطه لمن تريد'), makeEl('div', 'm-code', q.code), copy, leave, msg);
+            copy.prepend(fIcon('copy', 34));
+            card.append(fIcon('mosque', 76), makeEl('h3', '', q.name), makeEl('p', 'f-text', 'كود الانضمام، أعطه لمن تريد'), makeEl('div', 'm-code', q.code), copy, leave, msg);
             camp.appendChild(card);
+            if (q.owner) camp.appendChild(timeCard(q));
             return;
         }
         const pair = makeEl('div', 'm-pair');
-        [['create', 'fa-mosque', 'إنشاء حملة لمسجدي'], ['join', 'fa-user-plus', 'الانضمام لحملة']].forEach(([id, icon, label]) => {
+        [['create', 'إنشاء حملة لمسجدي'], ['join', 'الانضمام لحملة']].forEach(([id, label]) => {
             const b = makeEl('button', 'm-btn' + (form === id ? ' on' : ''));
-            b.append(makeEl('i', 'fa-solid ' + icon), makeEl('span', '', label));
+            b.append(fIcon(id === 'create' ? 'mosque' : 'join', 54), makeEl('span', '', label));
             b.onclick = () => { form = form === id ? '' : id; drawCamp(); };
             pair.appendChild(b);
         });
@@ -251,7 +343,11 @@ function fStudy() {
     async function drawList() {
         tabs.innerHTML = '';
         if (!my) return;
-        [['mine', 'مسجدي'], ['region', 'منطقتي'], ['all', 'المساجد']].forEach(([id, label]) => {
+        const q = my.mosque;
+        const items = !q ? [['mine', 'مسجدي'], ['region', 'منطقتي'], ['all', 'المساجد']] :
+            q.owner ? [['mine', 'حملة مسجدي'], ['near', 'المساجد حولي']] : [['mine', 'مسجدي'], ['all', 'المساجد']];
+        if (!items.some(x => x[0] === tab)) tab = 'mine';
+        items.forEach(([id, label]) => {
             const b = makeEl('button', 'm-tab' + (tab === id ? ' on' : ''), label);
             b.onclick = () => { tab = id; drawList(); };
             tabs.appendChild(b);
@@ -259,7 +355,11 @@ function fStudy() {
         const turn = ++asked, want = tab;
         if (want === 'mine') {
             if (!my.mosque) return say('أنشئ حملة أو انضم إلى حملة لترى ترتيب مسجدك');
-            return rows(my.rows, 'يوم', my.mosque.owner ? n => act('kick', n, makeEl('p')) : null);
+            rows(my.rows, 'يوم', q.owner);
+            if (q.owner) {
+                list.prepend(makeEl('p', 'muted-center', 'الحاضرون اليوم: ' + my.rows.filter(x => x.in).length + ' من ' + my.rows.length + '، ومن لم يُسجَّل يُعدّ غائباً'), note2);
+            }
+            return;
         }
         if (want === 'region' && !readStore('nabras_loc', null)) return say('حدّد موقعك أو مدينتك أولاً لترى ترتيب منطقتك');
         say('لحظة...');
@@ -267,9 +367,10 @@ function fStudy() {
             const r = await call(want);
             if (turn !== asked) return;
             if (r.status !== 'ok') return say('القائمة غير متاحة حالياً');
-            if (!r.rows.length) return say(want === 'all' ? 'لا توجد حملات بعد، كن أول مسجد 🌟' : 'كن أول رجال الفجر 🌟');
-            rows(r.rows, want === 'all' ? 'نقطة' : 'يوم');
-            if (want === 'all') list.prepend(makeEl('p', 'muted-center', 'نقاط المسجد = مجموع أيام التزام أفضل 10 أعضاء'));
+            const mosques = want === 'all' || want === 'near';
+            if (!r.rows.length) return say(mosques ? 'لا توجد حملات بعد، كن أول مسجد 🌟' : 'كن أول رجال الفجر 🌟');
+            rows(r.rows, mosques ? 'نقطة' : 'يوم');
+            if (mosques) list.prepend(makeEl('p', 'muted-center', 'نقاط المسجد = مجموع أيام التزام أفضل 10 أعضاء'));
         } catch (e) { if (turn === asked) fail(e); }
     }
 
@@ -280,9 +381,8 @@ function fStudy() {
             await fqFlush();
             const r = await call('mine');
             if (r.status !== 'ok') return say('القائمة غير متاحة حالياً');
-            const all = [...new Set(readStore('nabras_fajr', []).concat(r.days || []))].sort((a, b) => a - b).slice(-200);
-            writeStore('nabras_fajr', all); draw();
-            my = r;
+            await keep(r);
+            note2.textContent = '';
             // لا نمسح خانة يكتب فيها الطالب
             if (!(document.activeElement && camp.contains(document.activeElement))) drawCamp();
             drawList();
@@ -292,7 +392,9 @@ function fStudy() {
     const oldHome = renderHome;
     renderHome = function () {
         oldHome();
-        $('rihla-body').prepend(rButton('🕌 رجال الفجر', () => { note = ''; switchTab('rihla-fajr'); my = null; form = ''; tab = 'mine'; drawCamp(); tabs.innerHTML = ''; draw(); ranking(); const ask = mine.querySelector('.f-ask'); if (ask) ask.click(); }, 'hero-btn quiz-btn f-open'));
+        const enter = rButton('رجال الفجر', () => { note = ''; switchTab('rihla-fajr'); my = null; form = ''; tab = 'mine'; drawCamp(); tabs.innerHTML = ''; draw(); ranking(); const ask = mine.querySelector('.f-ask'); if (ask) ask.click(); }, 'hero-btn quiz-btn f-open');
+        enter.prepend(fIcon('mosque', 36));
+        $('rihla-body').prepend(enter);
     };
     const active = () => screen.classList.contains('active');
     setInterval(() => { fStudy(); if (active() && !(document.activeElement && document.activeElement.tagName === 'SELECT')) draw(); }, 15000);

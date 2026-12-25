@@ -495,7 +495,7 @@
 <style id="nibras-startup-compat-fix">
 /* Startup safety: do not let a delayed or blocked script leave the splash over the app. */
 /* المقدمة تظهر ثم تختفي تلقائياً حتى لو تأخرت السكربتات */
-#splash-screen { animation:splashOut .6s ease 4.3s forwards; }
+#splash-screen { animation:splashOut .6s ease 5s forwards; }
 @keyframes splashOut { to { opacity:0; visibility:hidden; pointer-events:none; } }
 #main-app { visibility:visible !important; opacity:1 !important; }
 .fiqh-index-summary { color:var(--text-gray); font-size:13px; line-height:1.9; margin:0 3px 8px; }
@@ -518,7 +518,7 @@
 <body data-theme="light">
 
     <div id="splash-screen" class="cover" onclick="hideSplash()" role="img" aria-label="نِبراس الفتى المسلم، جمع وإعداد: يحيى النعسان">
-        <div class="cv"><div class="cv-bg"></div><div class="cv-shine"></div><div class="cv-t1"></div><div class="cv-t2"></div><div class="cv-sub"></div><div class="cv-orn"></div><div class="cv-logo"></div><div class="cv-credit"></div><div class="cv-star" style="left:88.0%;top:37.9%;animation-delay:1.2s"></div><div class="cv-star" style="left:67.0%;top:62.0%;animation-delay:1.8s"></div><div class="cv-star" style="left:91.0%;top:51.5%;animation-delay:2.3s"></div><div class="cv-bar"><i></i></div></div>
+        <div class="cv"><div class="cv-bg"></div><div class="cv-shine"></div><div class="cv-ring" style="left:37.34%;top:75.80%;width:25.33%;height:12.33%;"></div><div class="cv-t1"></div><div class="cv-t2"></div><div class="cv-s1"></div><div class="cv-s2"></div><div class="cv-logo"></div><div class="cv-credit"></div><div class="cv-star" style="left:88.8%;top:23.5%;animation-delay:1.4s"></div><div class="cv-star" style="left:69.1%;top:46.8%;animation-delay:2.0s"></div><div class="cv-star" style="left:82.0%;top:45.6%;animation-delay:2.6s"></div><div class="cv-dot" style="left:10.6%;top:14.7%;animation-delay:0.4s"></div><div class="cv-dot" style="left:86.5%;top:10.6%;animation-delay:1.3s"></div><div class="cv-dot" style="left:76.2%;top:28.9%;animation-delay:2.1s"></div><div class="cv-dot" style="left:7.7%;top:39.8%;animation-delay:0.9s"></div><div class="cv-dot" style="left:91.2%;top:76.8%;animation-delay:1.7s"></div><div class="cv-dot" style="left:15.2%;top:80.9%;animation-delay:2.6s"></div><div class="cv-dot" style="left:48.1%;top:8.8%;animation-delay:3s"></div><div class="cv-bar"><i></i></div></div>
     </div>
 
     <div class="app-container" id="main-app">
@@ -1335,7 +1335,7 @@
 
         window.addEventListener('load', () => {
             try { loadSettings(); } catch (e) {}
-            setTimeout(hideSplash, 4300);
+            setTimeout(hideSplash, 5000);
             setText('aqeedah-count', aqeedahData.length + ' سؤالاً');
             setText('sahaba-count', sahabaItems.length + ' سؤالاً');
             setText('fiqh-count', fiqhEntries.length + ' سؤالاً في ' + fiqhChapters.length + ' باباً');

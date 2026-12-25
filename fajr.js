@@ -126,14 +126,19 @@ function fStudy() {
     }
 
     function pickPlace(box) {
-        box.appendChild(makeEl('p', 'f-text', 'حدد مكانك لنعرف وقت أذان الفجر'));
+        box.appendChild(makeEl('p', 'f-text', 'يحتاج التطبيق إلى إذن الموقع ليعرف وقت أذان الفجر عندك. اضغط «سماح» عندما يُطلب منك'));
         const msg = makeEl('p', 'f-text');
-        box.appendChild(rButton('📍 تحديد موقعي تلقائياً', () => {
+        const ask = rButton('📍 السماح بتحديد موقعي', () => {
             msg.textContent = 'لحظة...';
-            const fail = () => { msg.textContent = 'تعذّر تحديد الموقع، اختر مدينتك'; };
+            const fail = err => {
+                msg.textContent = (!err ? 'موبايلك لا يدعم تحديد الموقع' : err.code === 1 ? 'إذن الموقع مرفوض، فعّله من إعدادات المتصفح لهذا التطبيق' :
+                    err.code === 2 ? 'شغّل «الموقع GPS» من أعلى الشاشة ثم حاول مرة أخرى' : 'تأخر تحديد الموقع، تأكد من تشغيل GPS وحاول مرة أخرى') + '، أو اختر مدينتك';
+            };
             if (!navigator.geolocation) return fail();
-            navigator.geolocation.getCurrentPosition(p => { writeStore('nabras_loc', { lat: p.coords.latitude, lng: p.coords.longitude, name: 'موقعك' }); draw(); }, fail, { timeout: 15000 });
-        }));
+            navigator.geolocation.getCurrentPosition(p => { writeStore('nabras_loc', { lat: p.coords.latitude, lng: p.coords.longitude, name: 'موقعك' }); draw(); }, fail, { timeout: 30000, maximumAge: 3600000 });
+        });
+        ask.classList.add('f-ask');
+        box.appendChild(ask);
         const select = makeEl('select', 'name-input f-city');
         select.appendChild(new Option('أو اختر مدينتك', ''));
         F_CITIES.forEach((c, i) => select.appendChild(new Option(c[0], i)));
@@ -188,7 +193,7 @@ function fStudy() {
     const oldHome = renderHome;
     renderHome = function () {
         oldHome();
-        $('rihla-body').prepend(rButton('🕌 رجال الفجر', () => { note = ''; switchTab('rihla-fajr'); draw(); ranking(); }, 'hero-btn quiz-btn f-open'));
+        $('rihla-body').prepend(rButton('🕌 رجال الفجر', () => { note = ''; switchTab('rihla-fajr'); draw(); ranking(); const ask = mine.querySelector('.f-ask'); if (ask) ask.click(); }, 'hero-btn quiz-btn f-open'));
     };
     const active = () => screen.classList.contains('active');
     setInterval(() => { fStudy(); if (active() && !(document.activeElement && document.activeElement.tagName === 'SELECT')) draw(); }, 15000);

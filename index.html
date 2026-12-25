@@ -579,7 +579,7 @@
                 </div>
                 <div class="home-section-card home-sage" onclick="openQuranWordsIndex()">
                     <div class="home-card-icon"><i class="fa-solid fa-book-quran"></i></div>
-                    <h4>تفسير مفردات القرآن الكريم</h4><p>1533 مفردة</p>
+                    <h4>تفسير مفردات القرآن الكريم</h4><p>5968 مفردة</p>
                 </div>
                 <div class="home-section-card home-gold" onclick="openShamail()">
                     <div class="home-card-icon custom-art"></div>
@@ -1090,7 +1090,7 @@
         function norm(s) {
             return String(s)
                 .replace(/<br\s*\/?>/g, ' ')
-                .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+                .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '')
                 .replace(/[أإآٱ]/g, 'ا')
                 .replace(/ى/g, 'ي');
         }

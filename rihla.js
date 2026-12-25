@@ -185,7 +185,7 @@ checkAnswer = function (isCorrect, btn) {
     else d.pen = Math.max(0, d.pen - 2);
     rSave(s);
     const diff = rPoints(s, rSec.id) - before;
-    if (diff) $('feedback').innerText += diff > 0 ? '  (+' + diff + ')' : '  (−' + (-diff) + ' نقاط)';
+    if (diff) $('feedback').append(diff > 0 ? '  (+' + diff + ')' : '  (−' + (-diff) + ' نقاط)');
 };
 const rBaseExit = exitQuiz;
 exitQuiz = function () {
@@ -519,7 +519,9 @@ function rGreet() {
 function rMission() {
     const s = rLoad(), n = s.today && s.today.d === rDay() ? s.today.n : 0;
     const box = makeEl('div', 'r-sec');
-    box.appendChild(makeEl('h4', '', n >= R_GOAL ? '✅ أتممت مهمة اليوم، بارك الله فيك' : '🎯 مهمة اليوم: ' + R_GOAL + ' إجابة صحيحة'));
+    const head = makeEl('h4', '', n >= R_GOAL ? 'أتممت مهمة اليوم، بارك الله فيك' : '🎯 مهمة اليوم: ' + R_GOAL + ' إجابة صحيحة');
+    if (n >= R_GOAL && typeof cBadge === 'function') head.prepend(cBadge(22), ' ');
+    box.appendChild(head);
     box.appendChild(makeEl('p', '', Math.min(n, R_GOAL) + ' من ' + R_GOAL + ' — الغياب ينقص من نقاطك'));
     const bar = makeEl('div', 'r-bar'), fill = makeEl('i');
     fill.style.width = Math.min(100, n / R_GOAL * 100) + '%';

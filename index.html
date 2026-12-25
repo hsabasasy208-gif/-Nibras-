@@ -1937,7 +1937,7 @@
 
             if (isCorrect) {
                 btnElement.classList.add('correct');
-                feedback.innerText = "✅ إجابة صحيحة!";
+                feedback.innerText = "إجابة صحيحة!"; if (typeof cBadge === "function") feedback.prepend(cBadge(26), " ");
                 feedback.className = "feedback success";
                 correctCount++;
                 updateScoreTracker();
@@ -2053,6 +2053,8 @@
     </script>
     <script src="extra.js"></script>
     <script src="rihla.js"></script>
+    <script src="fajr-queue.js"></script>
     <script src="cloud.js"></script>
+    <script src="fajr.js"></script>
 </body>
 </html>

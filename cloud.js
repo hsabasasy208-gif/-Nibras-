@@ -1,7 +1,7 @@
 /* حساب الطالب: الدخول بالاسم ورمز من 4 أرقام، وحفظ التقدم على الإنترنت. التطبيق يعمل كاملاً بدونه */
 const SB_URL = 'https://gukbuainylbbmmhfzopy.supabase.co';
 const SB_KEY = 'sb_publishable_SQae_ogNxpujI-XBknTb_g_25Jjdzuw';
-const C_KEYS = ['nabras_rihla', 'nabras_stars', 'nabras_mistakes', 'nabras_username'];
+const C_KEYS = ['nabras_rihla', 'nabras_stars', 'nabras_mistakes', 'nabras_username', 'nabras_fajr', 'nabras_days'];
 const C_ACC = 'nabras_account';
 
 const cSnap = () => { const o = {}; C_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) o[k] = v; }); return o; };
@@ -40,12 +40,13 @@ function cMsg(el) { el.textContent = cNote; if (cNote === C_SAVED) el.prepend(cB
 async function cSync(check) {
     const acc = readStore(C_ACC, null);
     if (!acc || cBusy) return false;
+    if (typeof fStudy === 'function') fStudy();
     const snap = cSnap(), changed = cText(snap) !== acc.sent;
     if (!changed && !check) return true;
     cBusy = true;
     try {
         if (changed) { acc.w = Date.now() + '-' + Math.random(); writeStore(C_ACC, Object.assign({}, acc)); }
-        const r = await cCall(changed ? 'save' : 'login', acc, changed ? Object.assign({ _w: acc.w, _t: rAllPoints(rLoad()) }, snap) : null);
+        const r = await cCall(changed ? 'save' : 'login', acc, changed ? Object.assign({ _w: acc.w, _t: rAllPoints(rLoad()), _s: readStore('nabras_days', []) }, snap) : null);
         if (r.status === 'ok' && changed) { acc.rev = r.rev; acc.sent = cText(snap); }
         else if (r.status === 'conflict' || (r.status === 'ok' && r.rev !== acc.rev)) {
             acc.rev = r.rev;
@@ -249,7 +250,7 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
             body.innerHTML = '';
             r.rows.forEach(x => {
                 const row = makeEl('div', 'bd-row' + (x.r <= 3 ? ' bd-' + x.r : '') + (x.me ? ' bd-me' : ''));
-                row.append(makeEl('span', 'bd-rank', ['🥇', '🥈', '🥉'][x.r - 1] || String(x.r)), makeEl('b', '', x.n + (x.me ? ' (أنت)' : '')), makeEl('span', 'bd-pts', x.p + ' نقطة'));
+                row.append(makeEl('span', 'bd-rank', ['🥇', '🥈', '🥉'][x.r - 1] || String(x.r)), fStar(x.s || 0, 30), makeEl('b', '', x.n + (x.me ? ' (أنت)' : '')), makeEl('span', 'bd-pts', x.p + ' نقطة'));
                 body.appendChild(row);
             });
         } catch (e) { say('المتصدرون يحتاجون إلى الإنترنت'); }

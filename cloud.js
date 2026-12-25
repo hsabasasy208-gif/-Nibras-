@@ -45,7 +45,7 @@ async function cSync(check) {
     cBusy = true;
     try {
         if (changed) { acc.w = Date.now() + '-' + Math.random(); writeStore(C_ACC, Object.assign({}, acc)); }
-        const r = await cCall(changed ? 'save' : 'login', acc, changed ? Object.assign({ _w: acc.w }, snap) : null);
+        const r = await cCall(changed ? 'save' : 'login', acc, changed ? Object.assign({ _w: acc.w, _t: rAllPoints(rLoad()) }, snap) : null);
         if (r.status === 'ok' && changed) { acc.rev = r.rev; acc.sent = cText(snap); }
         else if (r.status === 'conflict' || (r.status === 'ok' && r.rev !== acc.rev)) {
             acc.rev = r.rev;
@@ -72,6 +72,7 @@ async function cEnter(action, pre = 'c') {
     try {
         const local = cSnap();
         local.nabras_username = name;
+        local._t = rAllPoints(rLoad());
         const r = await cCall(action, { name, pin }, action === 'new' ? local : null);
         const msg = {
             taken: 'هذا الاسم مسجّل، اضغط «دخول» أو أضف اسم العائلة', none: 'لا يوجد حساب بهذا الاسم، اضغط «حساب جديد»',
@@ -219,4 +220,43 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         show();
         box.append(text, dots, next);
     } else gate();
+})();
+
+/* المتصدرون: ترتيب أسبوعي يتصفر كل جمعة */
+(function () {
+    const screen = makeEl('div', 'screen'); screen.id = 'rihla-board-screen';
+    const back = makeEl('button', 'back-btn'); back.append(makeEl('i', 'fa-solid fa-arrow-right'), ' رجوع');
+    back.onclick = () => openRihla();
+    const header = makeEl('div', 'header'); header.appendChild(makeEl('div', 'app-title', 'المتصدرون'));
+    const body = makeEl('div');
+    screen.append(back, header, makeEl('p', 'muted-center', 'نقاط هذا الأسبوع، ويبدأ سباق جديد كل جمعة'), body);
+    $('settings-screen').before(screen);
+    const say = text => { body.innerHTML = ''; body.appendChild(makeEl('p', 'muted-center', text)); };
+
+    async function load() {
+        const acc = readStore(C_ACC, null);
+        if (!acc) { say('سجّل دخولك من الإعدادات لتدخل المنافسة'); body.appendChild(rButton('الذهاب إلى الإعدادات', () => switchTab('settings'))); return; }
+        say('لحظة...');
+        try {
+            await cSync(false);
+            const res = await fetch(SB_URL + '/rest/v1/rpc/nib_board', {
+                method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ p_name: acc.name, p_pin: acc.pin })
+            });
+            const r = await res.json();
+            if (!res.ok || r.status !== 'ok') return say('القائمة غير متاحة حالياً، حاول لاحقاً');
+            if (!r.rows.length) return say('لا أحد بعد هذا الأسبوع، كن أنت الأول! 🌟');
+            body.innerHTML = '';
+            r.rows.forEach(x => {
+                const row = makeEl('div', 'bd-row' + (x.r <= 3 ? ' bd-' + x.r : '') + (x.me ? ' bd-me' : ''));
+                row.append(makeEl('span', 'bd-rank', ['🥇', '🥈', '🥉'][x.r - 1] || String(x.r)), makeEl('b', '', x.n + (x.me ? ' (أنت)' : '')), makeEl('span', 'bd-pts', x.p + ' نقطة'));
+                body.appendChild(row);
+            });
+        } catch (e) { say('المتصدرون يحتاجون إلى الإنترنت'); }
+    }
+    const oldHome = renderHome;
+    renderHome = function () {
+        oldHome();
+        $('rihla-body').prepend(rButton('🥇 المتصدرون هذا الأسبوع', () => { switchTab('rihla-board'); load(); }, 'hero-btn quiz-btn bd-open'));
+    };
 })();

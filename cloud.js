@@ -133,14 +133,20 @@ function cRender() {
 (function () {
     const card = makeEl('div', 'settings-card c-card');
     card.appendChild(makeEl('h4', '', '🔄 قم بتحديث التطبيق عبر:'));
-    [['واتساب', 'whatsapp', 'https://whatsapp.com/channel/0029VbEFfuyJENy4FSG84E1q'],
-     ['تليجرام', 'telegram', 'https://t.me/Nibras136']].forEach(([label, id, url]) => {
+    [['تليجرام', 'telegram', 'https://t.me/Nibras136']].forEach(([label, id, url]) => {
         const a = makeEl('a', 'up-link up-' + id);
         a.href = url; a.target = '_blank'; a.rel = 'noopener';
         a.append(makeEl('i', 'fa-brands fa-' + id), makeEl('span', '', label));
         card.appendChild(a);
     });
     $('account-card').after(card);
+
+    const order = makeEl('div', 'settings-card c-card o-card'), wa = makeEl('a', 'up-link up-whatsapp');
+    wa.href = 'https://wa.me/963946720160?text=' + encodeURIComponent('السلام عليكم، أريد نسخة من تطبيق نِبراس');
+    wa.target = '_blank'; wa.rel = 'noopener';
+    wa.append(makeEl('i', 'fa-brands fa-whatsapp'), makeEl('span', '', 'واتساب'));
+    order.append(wa, makeEl('h4', '', 'اطلب نسخة من نِبراس الآن'));
+    card.after(order);
 })();
 
 /* المقدمة ثم تسجيل الدخول قبل دخول التطبيق، ورسالة النجاح */

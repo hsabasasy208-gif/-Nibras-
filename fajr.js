@@ -133,6 +133,18 @@ function fWindow(now, loc) {
     const start = fajrTime(new Date(now), loc.lat, loc.lng);
     return { start, end: start + F_MINUTES * 60000 };
 }
+/* يجلب وقت الحملة الحالي حتى يفتح الزر ويغلق في موعده تلقائياً */
+async function fWinSync() {
+    const acc = readStore('nabras_account', null);
+    if (!acc || !navigator.onLine) return;
+    try {
+        const r = await fqRpc('nib_mosque', { p_name: acc.name, p_pin: acc.pin, p_action: 'mine', p_arg: null, p_city: fCity(readStore('nabras_loc', null)) });
+        if (r.status !== 'ok') return;
+        const q = r.mosque;
+        if (q && q.from != null) writeStore('nabras_win', { n: acc.name, from: q.from, to: q.to });
+        else localStorage.removeItem('nabras_win');
+    } catch (e) {}
+}
 function fUpload() {
     fqFlush().catch(() => {});
     if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.sync && r.sync.register('fajr')).catch(() => {});
@@ -310,8 +322,8 @@ function fStudy() {
         if (my.mosque) {
             const q = my.mosque, card = makeEl('div', 'f-card m-card');
             const copy = rButton('نسخ الكود', () => { navigator.clipboard && navigator.clipboard.writeText(q.code).then(() => { copy.textContent = 'تم النسخ ✓'; }); });
-            const leave = makeEl('button', 'c-skip', 'مغادرة الحملة');
-            leave.onclick = () => { if (confirm('هل تريد مغادرة حملة «' + q.name + '»؟')) act('leave', null, msg); };
+            const leave = makeEl('button', 'c-skip' + (q.owner ? ' m-del' : ''), q.owner ? 'حذف الحملة' : 'مغادرة الحملة');
+            leave.onclick = () => { if (confirm(q.owner ? 'حذف «' + q.name + '» نهائياً؟ سيختفي من كل القوائم ومن عند جميع الأعضاء' : 'هل تريد مغادرة حملة «' + q.name + '»؟')) act(q.owner ? 'delete' : 'leave', null, msg); };
             copy.prepend(fIcon('copy', 34));
             card.append(fIcon('mosque', 76), makeEl('h3', '', q.name), makeEl('p', 'f-text', 'كود الانضمام، أعطه لمن تريد'), makeEl('div', 'm-code', q.code), copy, leave, msg);
             camp.appendChild(card);
@@ -397,9 +409,20 @@ function fStudy() {
         $('rihla-body').prepend(enter);
     };
     const active = () => screen.classList.contains('active');
-    setInterval(() => { fStudy(); if (active() && !(document.activeElement && document.activeElement.tagName === 'SELECT')) draw(); }, 15000);
-    window.addEventListener('online', () => { fTime().then(fUpload); if (active()) ranking(); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { fTime(); fUpload(); if (active()) draw(); } });
+    const busy = () => document.activeElement && document.activeElement.tagName === 'SELECT';
+    // حالة الزر: قبل الوقت أو أثناءه أو بعده، مع رقم اليوم
+    function phase() {
+        const loc = readStore('nabras_loc', null);
+        if (!loc) return '';
+        const now = fNow(), w = fWindow(now, loc);
+        return fDay(now) + (now < w.start ? 'a' : now <= w.end ? 'b' : 'c');
+    }
+    let last = '';
+    setInterval(() => { const p = phase(); if (p !== last && active() && !busy()) { last = p; draw(); } }, 1000);
+    setInterval(() => { fStudy(); if (active() && !busy()) draw(); }, 15000);
+    setInterval(() => { if (active() && !document.hidden) fWinSync(); }, 30000);
+    window.addEventListener('online', () => { fTime().then(fUpload); fWinSync(); if (active()) ranking(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { fTime(); fUpload(); fWinSync(); if (active()) draw(); } });
     window.addEventListener('popstate', () => { if (active()) { draw(); ranking(); } });
-    fTime(); fUpload(); fStudy();
+    fTime(); fUpload(); fStudy(); fWinSync();
 })();

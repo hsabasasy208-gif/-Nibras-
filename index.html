@@ -9,8 +9,8 @@
     <meta name="theme-color" content="#087f7d">
     <link rel="icon" type="image/jpeg" href="1797007105138.jpg">
 
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link media="print" onload="this.media='all'" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         :root {
@@ -945,9 +945,6 @@
             <div class="nav-item active" onclick="switchTab('home')" id="nav-home">
                 <i class="fa-solid fa-house"></i><span>الرئيسية</span>
             </div>
-            <div class="nav-item" onclick="switchTab('sections')" id="nav-sections">
-                <i class="fa-solid fa-layer-group"></i><span>الأقسام</span>
-            </div>
             <div class="nav-item" onclick="openRihla()" id="nav-rihla">
                 <i class="fa-solid fa-trophy"></i><span>التحديات</span>
             </div>
@@ -1351,6 +1348,7 @@
         });
 
         function switchTab(tabName) {
+            if (tabName === 'sections') tabName = 'home'; // أقسام التطبيق كلها في الرئيسية
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
 
@@ -1665,7 +1663,7 @@
         function openSunanIndex() {
             const content = document.getElementById('study-content');
             showSunanStudy('السنن النبوية والآداب الإسلامية', sunanEntries.length + ' بنداً في خمسة أبواب رئيسية');
-            setSunanBackButton('العودة للأقسام', () => switchTab('sections'));
+            setSunanBackButton('العودة للرئيسية', () => switchTab('sections'));
             addSunanIntro(content);
 
             const quizButton = makeEl('button', 'hero-btn sunan-quiz-button', 'ابدأ تحدي السنن كاملاً');

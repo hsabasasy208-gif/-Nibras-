@@ -69,6 +69,8 @@ async function cEnter(action, pre = 'c') {
     const pin = $(pre + '-pin').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
     const say = t => { $(pre + '-msg').textContent = t; };
     if (name.length < 2 || !/^\d{4}$/.test(pin)) return say('اكتب اسمك الثلاثي ورمزاً من 4 أرقام');
+    const grid = pre === 'g' && document.querySelector('.c-gate .city-grid');
+    if (grid && !grid.dataset.city) return say('اختر مدينتك');
     say('لحظة...');
     try {
         const local = cSnap();
@@ -82,6 +84,7 @@ async function cEnter(action, pre = 'c') {
         if (r.status !== 'ok') return say(msg || 'تعذّر الدخول');
         const data = Object.keys(r.data).length ? r.data : local;
         cApply(data);
+        if (grid) saveCity(grid.dataset.city);
         writeStore(C_ACC, { name, pin, rev: r.rev, sent: cText(data) });
         try { sessionStorage.setItem('nabras_welcome', action); } catch (e) {}
         location.reload();
@@ -95,6 +98,11 @@ async function cLogout() {
     location.reload();
 }
 
+function cHead(icon, text) {
+    const h = makeEl('h4', 'c-head');
+    h.append(fIcon(icon, 38), makeEl('span', '', text));
+    return h;
+}
 function cRender() {
     const box = $('account-card');
     if (!box) return;
@@ -105,12 +113,14 @@ function cRender() {
     const msg = makeEl('p', 'c-msg'); msg.id = 'c-msg';
     if (acc) cMsg(msg);
     if (acc) {
-        box.appendChild(makeEl('h4', '', '👤 ' + acc.name));
+        box.appendChild(cHead('user', acc.name));
         box.appendChild(msg);
-        box.appendChild(rButton('تسجيل الخروج', cLogout));
+        const out = rButton('تسجيل الخروج', cLogout);
+        out.prepend(fIcon('leave', 34));
+        box.appendChild(out);
         return;
     }
-    box.appendChild(makeEl('h4', '', '👤 حسابي (لحفظ تقدمك)'));
+    box.appendChild(cHead('user', 'حسابي (لحفظ تقدمك)'));
     const name = makeEl('input', 'name-input'); name.id = 'c-name'; name.placeholder = 'الاسم الثلاثي';
     name.value = localStorage.getItem('nabras_username') || '';
     const pin = makeEl('input', 'name-input'); pin.id = 'c-pin'; pin.placeholder = 'رمز سري من 4 أرقام';
@@ -129,22 +139,52 @@ function cRender() {
     document.addEventListener('visibilitychange', () => cSync(document.visibilityState === 'visible'));
 })();
 
+/* مدينتي: تغييرها مع زر حفظ وتأكيد */
+(function () {
+    const card = makeEl('div', 'settings-card c-card');
+    function show(done) {
+        const loc = readStore('nabras_loc', null);
+        card.innerHTML = '';
+        const change = rButton('تغيير المدينة', () => {
+            change.remove();
+            const grid = cityGrid(loc && loc.name), msg = makeEl('p', 'c-msg');
+            const save = rButton('حفظ المدينة', () => {
+                const name = grid.dataset.city;
+                if (!name) { msg.textContent = 'اختر مدينتك أولاً'; return; }
+                if (!confirm('هل تريد حفظ «' + name + '» مدينةً لك؟')) return;
+                saveCity(name);
+                if (typeof fWinSync === 'function') fWinSync();
+                show(true);
+            });
+            save.prepend(fIcon('check', 34));
+            card.append(grid, save, msg);
+        });
+        change.prepend(fIcon('city', 34));
+        card.appendChild(cHead('city', loc ? 'مدينتي: ' + loc.name : 'لم تختر مدينتك بعد'));
+        if (done) { const ok = makeEl('p', 'c-msg', 'تم حفظ مدينتك'); ok.prepend(cBadge(22)); card.appendChild(ok); }
+        card.appendChild(change);
+    }
+    show();
+    $('account-card').after(card);
+    $('nav-settings').addEventListener('click', () => show());
+})();
+
 /* قنوات تحديثات التطبيق */
 (function () {
     const card = makeEl('div', 'settings-card c-card');
-    card.appendChild(makeEl('h4', '', '🔄 قم بتحديث التطبيق عبر:'));
+    card.appendChild(cHead('refresh', 'قم بتحديث التطبيق عبر:'));
     [['تليجرام', 'telegram', 'https://t.me/Nibras136']].forEach(([label, id, url]) => {
         const a = makeEl('a', 'up-link up-' + id);
         a.href = url; a.target = '_blank'; a.rel = 'noopener';
-        a.append(makeEl('i', 'fa-brands fa-' + id), makeEl('span', '', label));
+        a.append(fIcon(id, 38), makeEl('span', '', label));
         card.appendChild(a);
     });
-    $('account-card').after(card);
+    $('account-card').nextElementSibling.after(card);
 
     const order = makeEl('div', 'settings-card c-card o-card'), wa = makeEl('a', 'up-link up-whatsapp');
     wa.href = 'https://wa.me/963946720160?text=' + encodeURIComponent('السلام عليكم، أريد نسخة من تطبيق نِبراس');
     wa.target = '_blank'; wa.rel = 'noopener';
-    wa.append(makeEl('i', 'fa-brands fa-whatsapp'), makeEl('span', '', 'واتساب'));
+    wa.append(fIcon('whatsapp', 38), makeEl('span', '', 'واتساب'));
     order.append(wa, makeEl('h4', '', 'اطلب نسخة من نِبراس الآن'));
     card.after(order);
 })();
@@ -164,13 +204,13 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
         const title = makeEl('h2', 'g-title');
         const field = (id, icon, hint) => {
-            const wrap = makeEl('label', 'g-field'), mark = makeEl('span', 'g-ico'), input = makeEl('input');
-            mark.innerHTML = svg(icon); input.id = id; input.placeholder = hint; input.autocomplete = 'off';
+            const wrap = makeEl('label', 'g-field'), mark = fIcon(icon, 36), input = makeEl('input');
+            input.id = id; input.placeholder = hint; input.autocomplete = 'off';
             wrap.append(mark, input);
             return [wrap, input];
         };
-        const [nameBox, name] = field('g-name', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-6 8-6s8 1.600 8 6"/>', 'الاسم الثلاثي');
-        const [pinBox, pin] = field('g-pin', '<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', 'الرمز السري (4 أرقام)');
+        const [nameBox, name] = field('g-name', 'user', 'الاسم الثلاثي');
+        const [pinBox, pin] = field('g-pin', 'lock', 'الرمز السري (4 أرقام)');
         name.value = localStorage.getItem('nabras_username') || '';
         pin.type = 'password'; pin.inputMode = 'numeric'; pin.maxLength = 4;
         const eye = makeEl('button', 'g-eye'); eye.type = 'button'; eye.setAttribute('aria-label', 'إظهار الرمز');
@@ -194,7 +234,8 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         const skip = rButton('المتابعة الآن والتسجيل لاحقاً', () => o.remove(), 'c-skip');
         skip.id = 'c-skip'; skip.style.display = navigator.onLine ? 'none' : '';
         show();
-        box.append(title, nameBox, pinBox, note, msg, main, foot, skip);
+        const cityNow = readStore('nabras_loc', null);
+        box.append(title, nameBox, pinBox, makeEl('p', 'g-city', 'اختر مدينتك'), cityGrid(cityNow && cityNow.name), note, msg, main, foot, skip);
     }
 
     if (welcome) {
@@ -205,17 +246,19 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
     } else if (!readStore(C_ACC, null) && !readStore('nabras_intro3', false)) {
         const [o, box] = overlay('c-intro');
         const steps = [
-            ['مرحباً بك في نِبراس الفتى المسلم', 'رفيقك لتعلّم دينك بطريقة سهلة وممتعة'],
-            ['كل العلوم الشرعية في مكان واحد', 'العقيدة والسيرة والصحابة والفقه الحنفي والحديث والسنن والتجويد ومفردات القرآن والشمائل، مع دروس مرئية'],
-            ['تعلّم وتحدَّ', 'اجتز المراحل، واجمع النجوم والأوسمة، وأنجز مهمة كل يوم'],
-            ['تقدمك محفوظ باسمك', 'سجّل دخولك لتحفظ تقدمك، وتعلّم حتى بدون إنترنت']
+            ['مرحباً بك في نِبراس الفتى المسلم', 'رفيقك لتعلّم دينك بطريقة سهلة وممتعة', 'star'],
+            ['كل العلوم الشرعية في مكان واحد', 'العقيدة والسيرة والصحابة والفقه الحنفي والحديث والسنن والتجويد ومفردات القرآن والشمائل، مع دروس مرئية', 'book'],
+            ['تعلّم وتحدَّ', 'اجتز المراحل، واجمع النجوم والأوسمة، وأنجز مهمة كل يوم', 'trophy'],
+            ['تقدمك محفوظ باسمك', 'سجّل دخولك لتحفظ تقدمك، وتعلّم حتى بدون إنترنت', 'cloud']
         ];
         const text = makeEl('div', 's-text'), title = makeEl('h2'), body = makeEl('p'), dots = makeEl('div', 's-dots');
-        text.append(title, body);
+        const mark = makeEl('div', 's-mark');
+        text.append(mark, title, body);
         steps.forEach(() => dots.appendChild(makeEl('i')));
         let at = 0;
         const show = () => {
             title.textContent = steps[at][0]; body.textContent = steps[at][1];
+            mark.replaceChildren(fIcon(steps[at][2], 96));
             [...dots.children].forEach((d, i) => d.classList.toggle('on', i === at));
             next.textContent = at === steps.length - 1 ? 'هيا بنا' : 'التالي';
             text.classList.remove('s-in'); void text.offsetWidth; text.classList.add('s-in');

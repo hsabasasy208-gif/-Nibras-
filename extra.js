@@ -224,3 +224,91 @@ spellSalawat(document.body);
 new MutationObserver(list => list.forEach(m => {
     if (m.type === 'characterData') spellSalawat(m.target); else m.addedNodes.forEach(spellSalawat);
 })).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+/* مدينة الطالب: يختارها بالاسم عند الدخول ويغيرها من الإعدادات */
+const F_CITIES = [['حلب', 36.20, 37.16], ['دمشق', 33.51, 36.29], ['حمص', 34.73, 36.72], ['حماة', 35.13, 36.75], ['إدلب', 35.93, 36.63], ['إعزاز', 36.59, 37.05], ['الباب', 36.37, 37.51], ['اللاذقية', 35.52, 35.79], ['طرطوس', 34.89, 35.89], ['الرقة', 35.95, 39.01], ['دير الزور', 35.34, 40.14], ['الحسكة', 36.50, 40.75], ['درعا', 32.62, 36.10], ['السويداء', 32.71, 36.57], ['إسطنبول', 41.01, 28.98], ['غازي عنتاب', 37.06, 37.38]];
+function fCity(loc) {
+    if (!loc) return null;
+    let best = null, min = 1;
+    F_CITIES.forEach(([n, lat, lng]) => { const d = Math.hypot(loc.lat - lat, (loc.lng - lng) * Math.cos(lat * Math.PI / 180)); if (d < min) { min = d; best = n; } });
+    return best || 'منطقة أخرى';
+}
+
+(function () {
+    // من حدد موقعه سابقاً نحوله إلى أقرب مدينة
+    const loc = readStore('nabras_loc', null);
+    if (!loc || F_CITIES.some(c => c[0] === loc.name)) return;
+    const c = F_CITIES.find(x => x[0] === fCity(loc));
+    if (c) writeStore('nabras_loc', { name: c[0], lat: c[1], lng: c[2] }); else localStorage.removeItem('nabras_loc');
+})();
+const saveCity = name => { const c = F_CITIES.find(x => x[0] === name); if (c) writeStore('nabras_loc', { name: c[0], lat: c[1], lng: c[2] }); };
+/* مربعات المدن؛ ترجع العنصر، والمدينة المختارة في data-city */
+function cityGrid(selected) {
+    const grid = makeEl('div', 'city-grid');
+    grid.dataset.city = selected || '';
+    F_CITIES.forEach(([name]) => {
+        const b = makeEl('button', 'city-btn' + (name === selected ? ' on' : ''));
+        b.type = 'button';
+        b.append(fIcon('city', 34), makeEl('span', '', name));
+        b.onclick = () => { grid.dataset.city = name; grid.querySelectorAll('.city-btn').forEach(x => x.classList.toggle('on', x === b)); };
+        grid.appendChild(b);
+    });
+    return grid;
+}
+
+/* أيقونات مرسومة: قفل وتسجيل ونسخ بخط متوهج، ومسجد بإطار هندسي */
+let fIconN = 0;
+function fIcon(name, size) {
+    const id = 'fi' + (++fIconN), url = 'url(#' + id + ')';
+    const line = d => '<path d="' + d + '" fill="none" stroke="' + url + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    const dots = '<g fill="none" stroke="#35f0c0" stroke-width="1.8" stroke-linecap="round"><path d="M6 10h5M8.5 7.5v5"/><circle cx="42" cy="37" r="2"/><path d="M5 40h6"/></g>';
+    let art;
+    if (name === 'mosque') {
+        let ring = '';
+        for (let i = 0; i < 2; i++) ring += '<rect x="9" y="9" width="30" height="30" rx="2" transform="rotate(' + i * 45 + ' 24 24)"/>';
+        art = '<g fill="none" stroke="#e8c877" stroke-width=".9" opacity=".8">' + ring + '<circle cx="24" cy="24" r="21.5"/></g>' +
+            '<g fill="' + url + '"><path d="M24 13c7 4 10 8 9 14H15c-1-6 2-10 9-14z"/><path d="M14 28h20v11h-4v-4q0-4-3-5-3 1-3 5v4h0v-4q0-4-3-5-3 1-3 5v4h-4z"/>' +
+            '<path d="M8 18l2-4 2 4v21H8zM36 18l2-4 2 4v21h-4z"/></g>' +
+            '<path d="M25.5 5.5a3.6 3.6 0 1 0 2 6.2 3 3 0 1 1-2-6.2z" fill="#f3d488"/>';
+    } else if (name === 'lock') {
+        art = line('M15 21v-6a9 9 0 0 1 18 0v6M11 24q0-3 3-3h20q3 0 3 3v14q0 3-3 3H14q-3 0-3-3z') + line('M24 29a2.6 2.6 0 1 0 .01 0M24 34v3') + dots;
+    } else if (name === 'join') {
+        art = line('M20 9a7.5 7.5 0 1 0 .01 0M7 40q0-13 13-13t13 13') + line('M37 17v12M31 23h12');
+    } else if (name === 'city') {
+        art = line('M24 5c-8 0-13 6-13 13 0 9 13 19 13 19s13-10 13-19c0-7-5-13-13-13z') + line('M24 13a5 5 0 1 0 .01 0M12 43h24');
+    } else if (name === 'telegram') {
+        art = line('M42 8L6 22l12 5 3 13 7-9 10 8zM18 27l24-19L25 32');
+    } else if (name === 'whatsapp') {
+        art = line('M8 41l3-9a17 17 0 1 1 6 6z') + line('M18 17c-1 8 6 15 13 14l2-4-6-3-2 3q-5-2-7-7l3-2-2-5z');
+    } else if (name === 'leave') {
+        art = line('M20 8H11q-3 0-3 3v26q0 3 3 3h9') + line('M20 24h22M33 15l9 9-9 9');
+    } else if (name === 'trash') {
+        art = line('M9 13h30M19 13V8h10v5M13 13l2 26q0 3 3 3h12q3 0 3-3l2-26') + line('M20 21v13M28 21v13');
+    } else if (name === 'user') {
+        art = line('M24 8a8.5 8.5 0 1 0 .01 0M9 41q0-14 15-14t15 14');
+    } else if (name === 'refresh') {
+        art = line('M39 20a16 16 0 0 0-29-3M9 28a16 16 0 0 0 29 3') + line('M9 7v11h11M39 41V30H28');
+    } else if (name === 'star') {
+        art = line('M24 6l5.500 12 13 1.500-9.500 9 2.500 13L24 35l-11.500 6.500 2.500-13-9.500-9 13-1.500z');
+    } else if (name === 'book') {
+        art = line('M24 12q-8-6-18-3v28q10-3 18 3 8-6 18-3V9q-10-3-18 3v28');
+    } else if (name === 'trophy') {
+        art = line('M15 8h18v10a9 9 0 0 1-18 0zM15 12H8q0 10 9 11M33 12h7q0 10-9 11M24 27v8M16 41h16M19 35h10');
+    } else if (name === 'cloud') {
+        art = line('M14 37a9 9 0 0 1-1-18 12 12 0 0 1 23-2 10 10 0 0 1-1 20z') + line('M18 28l5 5 9-10');
+    } else if (name === 'clock') {
+        art = line('M24 7a17 17 0 1 0 .01 0M24 14v11l8 5');
+    } else if (name === 'copy') {
+        art = line('M18 17q0-3 3-3h15q3 0 3 3v21q0 3-3 3H21q-3 0-3-3z') + line('M31 8H13q-3 0-3 3v23') + line('M24 24h9M24 31h9');
+    } else {
+        art = line('M24 7a17 17 0 1 0 .01 0') + line('M16 24.5l6 6 11-12') + dots;
+    }
+    const red = name === 'leave' || name === 'trash';
+    const stops = name === 'mosque' ? ['#6ff5c8', '#0fae86'] : red ? ['#ff5a5a', '#ffa08a'] : ['#2bff9a', '#27b7ff'];
+    const span = makeEl('span', 'f-ic' + (name === 'mosque' ? ' mq' : red ? ' rd' : ''));
+    span.style.width = span.style.height = size + 'px';
+    span.innerHTML = '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="8" y1="44" x2="42" y2="6">' +
+        '<stop offset="0" stop-color="' + stops[0] + '"/><stop offset="1" stop-color="' + stops[1] + '"/></linearGradient></defs>' + art + '</svg>';
+    return span;
+}
+

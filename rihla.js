@@ -179,6 +179,14 @@ checkAnswer = function (isCorrect, btn) {
     const d = s.sc[rSec.id] = s.sc[rSec.id] || { m: {}, pen: 0 };
     rToday(s);
     if (isCorrect) { s.today.n++; d.abs = Math.max(0, (d.abs || 0) - R_BACK); }
+    // الشعلة تحسب الأيام التي أتم فيها الطالب مهمة اليوم
+    if (s.today.n >= R_GOAL && s.last !== rDay()) {
+        s.streak = rStreak(s) + 1; s.last = rDay();
+        const day = rDate(rDay()) / 86400000, n = s.streak;
+        s.fdays = (s.fdays || []).concat(day).slice(-60);
+        const days = s.fdays;
+        setTimeout(() => showFlame('quiz', n, days, day), 900);
+    }
     const key = q.q + '|' + (q.context || '') + '|' + q.options[q.a], before = rPoints(s, rSec.id);
     if (!isCorrect) d.pen = Math.min(d.pen + 5, Object.keys(d.m).length * 10);
     else if (!d.m[key]) d.m[key] = 1;
@@ -480,7 +488,6 @@ const R_LOSS = 5, R_BACK = 5, R_GOAL = 20;
 const rDate = key => { const p = key.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
 function rToday(s) {
     if (!s.today || s.today.d !== rDay()) s.today = { d: rDay(), n: 0 };
-    if (s.last !== rDay()) { s.streak = rStreak(s) + 1; s.last = rDay(); }
     s.from = rDay();
 }
 function rAbsence() {
@@ -512,7 +519,7 @@ function rGreet() {
     const lost = rAbsence(), s = rLoad();
     if (lost > 0) rMessage('اشتقنا إليك 🏮', 'بسبب الغياب نقصت ' + lost + ' نقطة. كل إجابة صحيحة تسترد لك 5 نقاط.');
     else if (s.streak && s.last === rDay(-1) && s.greet !== rDay()) {
-        rMessage('حافظ على شعلتك 🔥', 'لك ' + s.streak + ' يوم متتالٍ. أجب اليوم حتى لا تنطفئ.');
+        rMessage('حافظ على شعلتك 🔥', 'لك ' + s.streak + ' يوم متتالٍ. أتمم مهمة اليوم حتى لا تنطفئ.');
         s.greet = rDay(); rSave(s);
     }
 }

@@ -227,6 +227,8 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .o-card h4{margin:0 !important;flex:1;text-align:center;font-size:15px;}
 .o-card .up-link{flex:none;width:auto;margin:0;padding-inline:20px;}
 .m-del{color:#c0392b;}
+.fl-full{position:fixed;inset:0;z-index:100000;background:#030f0d;}
+.fl-full canvas,.fl-full svg{position:absolute;inset:0;width:100%;height:100%;font-family:'Cairo',sans-serif;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

@@ -167,6 +167,14 @@ function fStudy() {
     $('settings-screen').before(screen);
     let note = '';
 
+    // مرة واحدة في اليوم، سواء سجل الطالب بنفسه أو سجله المعلم
+    function flame(day) {
+        const name = readStore('nabras_account', {}).name, key = name + '|' + day, days = readStore('nabras_fajr', []);
+        if (readStore('nabras_flame', '') === key) return;
+        writeStore('nabras_flame', key);
+        showFlame('fajr', fStreak(days, day), days, day);
+    }
+
     async function checkIn(btn) {
         btn.disabled = true;
         if (navigator.onLine) await fTime();
@@ -180,6 +188,7 @@ function fStudy() {
             writeStore('nabras_fajr', days.concat(day).slice(-200));
             await fqAdd({ id: acc.name + '|' + day, name: acc.name, pin: acc.pin, day, at: Math.round(now), off: !(navigator.onLine && fSynced) });
             fUpload();
+            flame(day);
         }
         note = ''; draw();
     }
@@ -276,6 +285,7 @@ function fStudy() {
         const gone = !(r.days || []).includes(today) && !queued.includes(today);
         const all = [...new Set(readStore('nabras_fajr', []).filter(d => !(gone && d === today)).concat(r.days || []))].sort((a, b) => a - b).slice(-200);
         writeStore('nabras_fajr', all); draw();
+        if (all.includes(today) && !queued.includes(today) && active()) flame(today);
     }
 
     const WHY = { denied: 'هذه العملية لصاحب الحملة فقط', badtime: 'وقت «إلى» يجب أن يكون بعد وقت «من»', nocode: 'الكود غير صحيح، تأكد منه', wait: 'محاولات خاطئة كثيرة، انتظر ربع ساعة', member: 'أنت منضم إلى حملة من قبل', invalid: 'اكتب اسم المسجد (3 أحرف على الأقل)' };

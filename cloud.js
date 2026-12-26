@@ -39,7 +39,7 @@ function cMsg(el) { el.textContent = cNote; if (cNote === C_SAVED) el.prepend(cB
 /* يرفع التغييرات. يرجع true إذا صار كل شي محفوظاً */
 async function cSync(check) {
     const acc = readStore(C_ACC, null);
-    if (!acc || cBusy) return false;
+    if (!acc || cBusy || acc.stale) return false;
     if (typeof fStudy === 'function') fStudy();
     const snap = cSnap(), changed = cText(snap) !== acc.sent;
     if (!changed && !check) return true;
@@ -54,6 +54,9 @@ async function cSync(check) {
             else {                                                                 // تقدم أحدث من جهاز آخر
                 cApply(r.data); acc.sent = cText(r.data); writeStore(C_ACC, acc); location.reload(); return true;
             }
+        } else if (r.status === 'bad') {
+            // تغير الرمز من موبايل آخر: نطلب الرمز الجديد بدل تكرار المحاولة حتى لا يُقفل الحساب
+            acc.stale = true; writeStore(C_ACC, acc); cNote = ''; cRedraw(); return false;
         } else if (r.status !== 'ok') { cNote = 'تعذّر الحفظ، سجّل خروجك ثم ادخل من جديد'; cRender(); return false; }
         writeStore(C_ACC, acc);
         cNote = C_SAVED; cRender();
@@ -91,9 +94,68 @@ async function cEnter(action, pre = 'c') {
     } catch (e) { say('تعذّر الاتصال، تأكد من الإنترنت'); cShowSkip(); }
 }
 
+function cRedraw() { const box = $('account-card'); if (box) { box.dataset.user = '?'; cRender(); } }
+const cDigits = v => v.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const cPinInput = hint => {
+    const i = makeEl('input', 'name-input pin-input'); i.type = 'password'; i.inputMode = 'numeric'; i.maxLength = 4; i.placeholder = hint; i.autocomplete = 'off';
+    return i;
+};
+const C_PIN_WHY = { bad: 'الرمز القديم غير صحيح', locked: 'محاولات كثيرة، انتظر ربع ساعة', invalid: 'الرمز 4 أرقام', none: 'الحساب غير موجود' };
+/* يغيّر الرمز على الخادم أولاً ثم على الموبايل */
+async function cChangePin(oldPin, newPin) {
+    while (cBusy) await new Promise(ok => setTimeout(ok, 200));
+    cBusy = true;
+    try {
+        const acc = readStore(C_ACC, null);
+        const r = await fqRpc('nib_pin', { p_name: acc.name, p_old: oldPin, p_new: newPin });
+        if (r.status !== 'ok') return C_PIN_WHY[r.status] || 'لم يتغير الرمز، حاول مرة أخرى';
+        const now = readStore(C_ACC, acc); now.pin = newPin; delete now.stale; writeStore(C_ACC, now);
+        await fqNewPin(now.name, newPin).catch(() => {});
+        return '';
+    } catch (e) {
+        return /^server/.test((e && e.message) || '') ? 'تغيير الرمز لسا غير مفعّل على الخادم' : 'تأكد من الإنترنت وحاول مرة أخرى';
+    } finally { cBusy = false; }
+}
+function cPinForm(box) {
+    const open = rButton('تغيير الرمز السري', () => {
+        open.remove();
+        const old = cPinInput('الرمز القديم'), neu = cPinInput('الرمز الجديد (4 أرقام)'), again = cPinInput('أعد كتابة الرمز الجديد'), msg = makeEl('p', 'c-msg');
+        const save = rButton('حفظ الرمز الجديد', async () => {
+            const a = cDigits(old.value), b = cDigits(neu.value);
+            if (!/^\d{4}$/.test(a)) { msg.textContent = 'اكتب الرمز القديم'; return; }
+            if (!/^\d{4}$/.test(b)) { msg.textContent = 'الرمز الجديد يجب أن يكون 4 أرقام'; return; }
+            if (b !== cDigits(again.value)) { msg.textContent = 'الرمزان الجديدان غير متطابقين'; return; }
+            save.disabled = true; msg.textContent = 'لحظة...';
+            const why = await cChangePin(a, b);
+            save.disabled = false;
+            if (why) { msg.textContent = why; return; }
+            old.value = neu.value = again.value = '';
+            msg.textContent = 'تم تغيير الرمز السري'; msg.prepend(cBadge(22));
+        });
+        save.prepend(fIcon('check', 34));
+        box.append(old, neu, again, save, msg);
+    });
+    open.prepend(fIcon('lock', 34));
+    box.appendChild(open);
+}
+/* بعد تغيير الرمز من موبايل آخر */
+function cStaleForm(box) {
+    const pin = cPinInput('الرمز الجديد'), msg = makeEl('p', 'c-msg', 'تغيّر رمزك من موبايل آخر، اكتب الرمز الجديد');
+    box.append(msg, pin, rButton('تأكيد', async () => {
+        const acc = readStore(C_ACC, null), v = cDigits(pin.value);
+        try {
+            const r = await cCall('login', { name: acc.name, pin: v });
+            if (r.status !== 'ok') { msg.textContent = r.status === 'bad' ? 'الرمز غير صحيح' : C_PIN_WHY[r.status] || 'تعذّر الدخول'; return; }
+            acc.pin = v; delete acc.stale; writeStore(C_ACC, acc);
+            await fqNewPin(acc.name, v).catch(() => {});
+            cRedraw(); cSync(true);
+        } catch (e) { msg.textContent = 'تأكد من الإنترنت وحاول مرة أخرى'; }
+    }));
+}
+
 async function cLogout() {
     if (!confirm('تسجيل الخروج من الحساب؟')) return;
-    if (!await cSync(false)) return alert('شغّل الإنترنت أولاً حتى يُحفظ تقدمك قبل الخروج');
+    if (!readStore(C_ACC, {}).stale && !await cSync(false)) return alert('شغّل الإنترنت أولاً حتى يُحفظ تقدمك قبل الخروج');
     C_KEYS.concat(C_ACC).forEach(k => localStorage.removeItem(k));
     location.reload();
 }
@@ -114,7 +176,7 @@ function cRender() {
     if (acc) cMsg(msg);
     if (acc) {
         box.appendChild(cHead('user', acc.name));
-        box.appendChild(msg);
+        if (acc.stale) cStaleForm(box); else { box.appendChild(msg); cPinForm(box); }
         const out = rButton('تسجيل الخروج', cLogout);
         out.prepend(fIcon('leave', 34));
         box.appendChild(out);
@@ -285,7 +347,7 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
 
     async function load() {
         const acc = readStore(C_ACC, null);
-        if (!acc) { say('سجّل دخولك من الإعدادات لتدخل المنافسة'); body.appendChild(rButton('الذهاب إلى الإعدادات', () => switchTab('settings'))); return; }
+        if (!acc || acc.stale) { say('سجّل دخولك من الإعدادات لتدخل المنافسة'); body.appendChild(rButton('الذهاب إلى الإعدادات', () => switchTab('settings'))); return; }
         say('لحظة...');
         try {
             await cSync(false);

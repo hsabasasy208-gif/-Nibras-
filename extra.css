@@ -242,6 +242,7 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .c-card button .f-ic,.up-link .f-ic{margin-inline-end:10px;vertical-align:middle;}
 .s-mark{display:flex;justify-content:center;margin-bottom:18px;}
 .s-mark .f-ic{border-radius:28px;padding:10px;}
+.c-card .pin-input{text-align:center;direction:rtl;background:var(--card-bg);color:var(--text-dark);}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

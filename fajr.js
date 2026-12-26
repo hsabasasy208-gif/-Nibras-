@@ -98,7 +98,7 @@ function fWindow(now, loc) {
 /* يجلب وقت الحملة الحالي حتى يفتح الزر ويغلق في موعده تلقائياً */
 async function fWinSync() {
     const acc = readStore('nabras_account', null);
-    if (!acc || !navigator.onLine) return;
+    if (!acc || acc.stale || !navigator.onLine) return;
     try {
         const r = await fqRpc('nib_mosque', { p_name: acc.name, p_pin: acc.pin, p_action: 'mine', p_arg: null, p_city: fCity(readStore('nabras_loc', null)) });
         if (r.status !== 'ok') return;
@@ -341,7 +341,7 @@ function fStudy() {
     }
 
     async function ranking() {
-        if (!acc()) { my = null; drawCamp(); tabs.innerHTML = ''; return say(''); }
+        if (!acc() || acc().stale) { my = null; drawCamp(); tabs.innerHTML = ''; return say(''); }
         if (!my) say('لحظة...');
         try {
             await fqFlush();

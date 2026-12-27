@@ -207,17 +207,39 @@ function fStudy() {
                 here.onclick = () => { if (!x.in || confirm('إلغاء حضور «' + x.n + '» لهذا اليوم؟')) { here.disabled = true; act(x.in ? 'unmark' : 'mark', x.n, note2); } };
                 row.appendChild(here);
             }
-            if (owner && !x.me) {
-                const out = makeEl('button', 'm-kick', '✕');
-                out.title = 'إزالة من الحملة';
-                out.onclick = () => { if (confirm('إزالة «' + x.n + '» من الحملة؟')) act('kick', x.n, note2); };
-                row.appendChild(out);
-            }
+            if (owner && !x.me) holdToKick(row, x.n);
             list.appendChild(row);
         });
     }
 
     const note2 = makeEl('p', 'f-note');
+
+    // إزالة مشارك: ضغطة مطوّلة على اسمه ثم تأكيد
+    function holdToKick(row, name) {
+        let timer = 0, x0 = 0, y0 = 0;
+        const stop = () => clearTimeout(timer);
+        row.classList.add('m-hold');
+        row.addEventListener('pointerdown', e => {
+            stop();
+            if (e.target.closest('button')) return;
+            x0 = e.clientX; y0 = e.clientY;
+            timer = setTimeout(() => askKick(name), 600);
+        });
+        row.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) stop(); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => row.addEventListener(t, stop));
+        row.addEventListener('contextmenu', e => e.preventDefault());
+    }
+    function askKick(name) {
+        if (document.querySelector('.m-ask')) return;
+        const back = makeEl('div', 'm-ask'), box = makeEl('div', 'm-ask-box'), btns = makeEl('div', 'm-ask-btns');
+        const yes = makeEl('button', 'm-yes', 'نعم'), no = makeEl('button', 'm-no', 'لا');
+        yes.onclick = () => { back.remove(); act('kick', name, note2); };
+        no.onclick = () => back.remove();
+        btns.append(yes, no);
+        box.append(makeEl('h3', '', 'هل تريد إزالة هذا المشارك؟'), makeEl('p', '', name), btns);
+        back.appendChild(box);
+        document.body.appendChild(back);
+    }
     async function keep(r) {
         const queued = (await fqAll()).map(x => x.day), today = fDay(fNow());
         my = r;

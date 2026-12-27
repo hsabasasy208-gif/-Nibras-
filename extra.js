@@ -312,3 +312,31 @@ function fIcon(name, size) {
     return span;
 }
 
+
+/* زر تثبيت التطبيق: يظهر لمن فتح الرابط من المتصفح */
+(function () {
+    const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone || window.Capacitor;
+    if (installed) return;
+    const bar = document.createElement('div'); bar.className = 'pwa-bar';
+    bar.innerHTML = '<button type="button" class="pwa-btn"><img src="icon.png" alt=""><span>قم بتثبيت التطبيق</span></button>' +
+        '<button type="button" class="pwa-x" aria-label="إغلاق">×</button><p class="pwa-help" hidden></p>';
+    const help = bar.querySelector('.pwa-help');
+    bar.querySelector('.pwa-x').onclick = () => bar.remove();
+    bar.querySelector('.pwa-btn').onclick = async () => {
+        const ask = window.nibInstall;
+        if (ask) {
+            window.nibInstall = null;
+            ask.prompt();
+            const choice = await ask.userChoice;
+            if (choice.outcome === 'accepted') bar.remove();
+            return;
+        }
+        // المتصفحات التي لا تعرض نافذة التثبيت: نشرح الطريقة
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        help.textContent = ios ? 'في متصفح Safari: اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية».'
+            : 'افتح الرابط في متصفح Chrome، ثم اضغط القائمة ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+        help.hidden = false;
+    };
+    window.addEventListener('appinstalled', () => bar.remove());
+    document.body.appendChild(bar);
+})();

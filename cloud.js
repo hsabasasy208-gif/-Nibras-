@@ -231,24 +231,14 @@ function cRender() {
     $('nav-settings').addEventListener('click', () => show());
 })();
 
-/* قنوات تحديثات التطبيق */
+/* طلب نسخة من التطبيق */
 (function () {
-    const card = makeEl('div', 'settings-card c-card');
-    card.appendChild(cHead('refresh', 'قم بتحديث التطبيق عبر:'));
-    [['تليجرام', 'telegram', 'https://t.me/Nibras136']].forEach(([label, id, url]) => {
-        const a = makeEl('a', 'up-link up-' + id);
-        a.href = url; a.target = '_blank'; a.rel = 'noopener';
-        a.append(fIcon(id, 38), makeEl('span', '', label));
-        card.appendChild(a);
-    });
-    $('account-card').nextElementSibling.after(card);
-
     const order = makeEl('div', 'settings-card c-card o-card'), wa = makeEl('a', 'up-link up-whatsapp');
     wa.href = 'https://wa.me/963946720160?text=' + encodeURIComponent('السلام عليكم، أريد نسخة من تطبيق نِبراس');
     wa.target = '_blank'; wa.rel = 'noopener';
     wa.append(fIcon('whatsapp', 38), makeEl('span', '', 'واتساب'));
     order.append(wa, makeEl('h4', '', 'اطلب نسخة من نِبراس الآن'));
-    card.after(order);
+    $('account-card').nextElementSibling.after(order);
 })();
 
 /* المقدمة ثم تسجيل الدخول قبل دخول التطبيق، ورسالة النجاح */

@@ -243,6 +243,15 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .s-mark{display:flex;justify-content:center;margin-bottom:18px;}
 .s-mark .f-ic{border-radius:28px;padding:10px;}
 .c-card .pin-input{text-align:center;direction:rtl;background:var(--card-bg);color:var(--text-dark);}
+/* زر تثبيت التطبيق */
+.pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:9500;max-width:430px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-radius:22px;background:#fff;border:1px solid #d5ece8;box-shadow:0 10px 28px rgba(8,80,78,.28);font-family:'Cairo',sans-serif;}
+.pwa-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;padding:8px;background:linear-gradient(135deg,#0c9c98,#076b69);color:#fff;font:800 16px 'Cairo',sans-serif;cursor:pointer;}
+.pwa-btn img{width:36px;height:36px;border-radius:10px;}
+.pwa-x{border:0;background:none;color:#667;font-size:26px;line-height:1;padding:4px 8px;cursor:pointer;}
+.pwa-help{width:100%;margin:0;padding:4px 6px;font-size:14px;line-height:1.8;color:#163b39;text-align:center;}
+.pwa-help[hidden]{display:none;}
+[data-theme="dark"] .pwa-bar{background:#14211f;border-color:#24403c;}
+[data-theme="dark"] .pwa-help,[data-theme="dark"] .pwa-x{color:#dff3ef;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

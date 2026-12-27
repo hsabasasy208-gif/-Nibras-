@@ -262,6 +262,29 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .m-yes{border:0;background:#c0392b;color:#fff;}
 .m-no{border:1px solid #cfe3e0;background:#f1f8f7;color:#163b39;}
 [data-theme="dark"] .m-ask-box{background:#14211f;color:#dff3ef;}
+/* خانات مستطيلة في التحديات ورجال الفجر حتى يتسع المحتوى */
+#rihla-screen .hero-btn{padding:10px 14px;margin-bottom:8px;min-height:0;}
+#rihla-screen .r-rank{padding:6px 12px;margin-bottom:8px;}
+#rihla-screen .r-rank .r-medal{flex:0 0 60px;width:60px;height:60px;}
+#rihla-screen .r-top{padding:8px;margin-bottom:8px;}
+#rihla-fajr-screen .f-card{padding:12px;gap:6px;margin-bottom:10px;border-radius:18px;}
+#rihla-fajr-screen .hero-btn{padding:10px 14px;margin:0;min-height:0;}
+#rihla-fajr-screen .m-pair{grid-template-columns:1fr;gap:8px;margin-bottom:10px;}
+#rihla-fajr-screen .m-btn{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 14px;border-radius:18px;}
+.m-strip{display:flex;align-items:center;gap:8px;}
+.m-strip h3{flex:1;text-align:start;font-size:16px!important;}
+#rihla-fajr-screen .m-strip .m-out{margin:0;padding:5px 10px;font-size:12px;gap:6px;}
+#rihla-fajr-screen .m-strip .m-out .f-ic,#rihla-fajr-screen .m-strip button .f-ic{margin-inline-end:0;}
+.m-strip>span{font-size:13px;}
+#rihla-fajr-screen .m-strip .m-code{flex:1;font-size:22px;letter-spacing:4px;padding:2px 6px;border-radius:12px;}
+.m-copy{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1.5px solid #d9b866;background:var(--card-bg);color:var(--text-dark);font-family:inherit;font-weight:800;font-size:12px;}
+.m-rank{margin:0;font-weight:800;color:#b8861f;}
+.settings-card.t-card{display:block;}
+.t-head{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:inherit;cursor:pointer;}
+.t-body{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.t-body[hidden]{display:none;}
+/* خمس خانات في الشريط السفلي */
+#main-nav .nav-item{min-width:0;flex:1;padding-inline:2px;font-size:10.5px;white-space:nowrap;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

@@ -950,6 +950,9 @@
             <div class="nav-item" onclick="openRihla()" id="nav-rihla">
                 <i class="fa-solid fa-trophy"></i><span>التحديات</span>
             </div>
+            <div class="nav-item" onclick="openFajr()" id="nav-fajr">
+                <i class="fa-solid fa-mosque"></i><span>رجال الفجر</span>
+            </div>
             <div class="nav-item" onclick="switchTab('search')" id="nav-search">
                 <i class="fa-solid fa-magnifying-glass"></i><span>البحث</span>
             </div>
@@ -1357,7 +1360,7 @@
             const targetScreen = document.getElementById(tabName + '-screen');
             if (targetScreen) targetScreen.classList.add('active');
 
-            const targetNav = document.getElementById('nav-' + (tabName.startsWith('rihla') ? 'rihla' : tabName));
+            const targetNav = document.getElementById('nav-' + (tabName === 'rihla-fajr' ? 'fajr' : tabName.startsWith('rihla') ? 'rihla' : tabName));
             if (targetNav) targetNav.classList.add('active');
 
             if (targetScreen) targetScreen.scrollTop = 0;

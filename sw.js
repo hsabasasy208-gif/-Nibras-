@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v51';
+const CACHE_NAME = 'nibras-v52';
 importScripts('./fajr-queue.js');
 // يرفع تسجيلات الفجر عند عودة الإنترنت ولو كان التطبيق مغلقاً
 self.addEventListener('sync', (e) => { if (e.tag === 'fajr') e.waitUntil(fqFlush()); });
@@ -25,8 +25,10 @@ const ASSETS = [
   './extra.js',
   './rihla.js',
   './cloud.js',
+  './podium.js',
   './fajr-queue.js',
   './fajr.js',
+  './podium.js',
   './flame.js',
   './flame.mp3',
   './shamail.js',

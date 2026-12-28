@@ -285,6 +285,24 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .t-body[hidden]{display:none;}
 /* خمس خانات في الشريط السفلي */
 #main-nav .nav-item{min-width:0;flex:1;padding-inline:2px;font-size:10.5px;white-space:nowrap;}
+/* بانر المراكز الثلاثة */
+.pd-banner{margin:0 0 12px;padding:10px 8px 12px;border-radius:22px;background:linear-gradient(160deg,#1291b8,#0b4f8a 55%,#08335f);border:1.5px solid #dfb15d;box-shadow:0 10px 24px rgba(8,51,95,.3);color:#fff;text-align:center;}
+.pd-banner h3{margin:0 0 4px;font-size:16px;color:#ffe9a8;}
+.pd-line{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:end;gap:4px;direction:ltr;}
+.pd-cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;direction:rtl;}
+.pd-badge{width:100%;max-width:90px;}
+.pd-first .pd-badge{max-width:122px;}
+.pd-badge svg{display:block;width:100%;height:auto;overflow:visible;}
+.pd-cell b{font-size:12.5px;line-height:1.5;overflow-wrap:anywhere;}
+.pd-first b{font-size:14.5px;color:#ffe27a;}
+.pd-cell span{font-size:11px;opacity:.85;}
+.pd-1{animation:pd-glow 1.8s ease-in-out infinite alternate;}
+.pd-shine{transform:skewX(-18deg);animation:pd-shine 2.6s linear infinite;}
+.pd-spark{transform-box:fill-box;transform-origin:center;animation:pd-spark 1.6s ease-in-out infinite;}
+.pd-spark.two{animation-delay:.8s;}
+@keyframes pd-glow{from{filter:drop-shadow(0 0 4px #ffc933);}to{filter:drop-shadow(0 0 16px #ffd84d);}}
+@keyframes pd-shine{0%{translate:0 0;}55%,100%{translate:190px 0;}}
+@keyframes pd-spark{0%,100%{opacity:0;transform:scale(.3);}50%{opacity:1;transform:scale(1);}}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

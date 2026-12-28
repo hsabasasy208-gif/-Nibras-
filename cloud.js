@@ -349,6 +349,8 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
             if (!res.ok || r.status !== 'ok') return say('القائمة غير متاحة حالياً، حاول لاحقاً');
             if (!r.rows.length) return say('لا أحد بعد هذا الأسبوع، كن أنت الأول! 🌟');
             body.innerHTML = '';
+            const banner = podium(r.rows, 'نقطة', 'أبطال هذا الأسبوع');
+            if (banner) body.appendChild(banner);
             r.rows.forEach(x => {
                 const row = makeEl('div', 'bd-row' + (x.r <= 3 ? ' bd-' + x.r : '') + (x.me ? ' bd-me' : ''));
                 row.append(makeEl('span', 'bd-rank', ['🥇', '🥈', '🥉'][x.r - 1] || String(x.r)), fStar(x.s || 0, 30), makeEl('b', '', x.n + (x.me ? ' (أنت)' : '')), makeEl('span', 'bd-pts', x.p + ' نقطة'));

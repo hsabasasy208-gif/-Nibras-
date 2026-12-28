@@ -233,11 +233,11 @@ function cRender() {
 
 /* طلب نسخة من التطبيق */
 (function () {
-    const order = makeEl('div', 'settings-card c-card o-card'), wa = makeEl('a', 'up-link up-whatsapp');
+    const order = makeEl('div', 'settings-card c-card'), wa = makeEl('a', 'up-link up-whatsapp');
     wa.href = 'https://wa.me/963946720160?text=' + encodeURIComponent('السلام عليكم، أريد نسخة من تطبيق نِبراس');
     wa.target = '_blank'; wa.rel = 'noopener';
     wa.append(fIcon('whatsapp', 38), makeEl('span', '', 'واتساب'));
-    order.append(wa, makeEl('h4', '', 'اطلب نسخة من نِبراس الآن'));
+    order.append(cHead('whatsapp', 'اطلب نسخة من نِبراس الآن'), wa);
     $('account-card').nextElementSibling.after(order);
 })();
 

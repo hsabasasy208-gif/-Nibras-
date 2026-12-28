@@ -340,3 +340,16 @@ function fIcon(name, size) {
     window.addEventListener('appinstalled', () => bar.remove());
     document.body.appendChild(bar);
 })();
+
+/* خانات الإعدادات مطوية: يظهر محتواها عند الضغط على عنوانها */
+(function () {
+    const settings = document.getElementById('settings-screen');
+    settings.addEventListener('click', e => {
+        const head = e.target.closest('.c-card > .c-head');
+        if (!head) return;
+        const card = head.parentNode, open = !card.classList.contains('open');
+        settings.querySelectorAll('.c-card.open').forEach(x => x.classList.remove('open'));
+        card.classList.toggle('open', open);
+    });
+    document.getElementById('nav-settings').addEventListener('click', () => settings.querySelectorAll('.c-card.open').forEach(x => x.classList.remove('open')));
+})();

@@ -57,14 +57,31 @@ function rRankBox(points, max, heading) {
     box.appendChild(rMedal(lv)); box.appendChild(info);
     return box;
 }
+const rOpen = new Set(); // الخانات المفتوحة تبقى مفتوحة عند الرجوع
+function rFold(box, id, head) {
+    box.classList.add('acc');
+    box.classList.toggle('open', rOpen.has(id));
+    head.classList.add('acc-head');
+    head.addEventListener('click', () => {
+        const open = !box.classList.contains('open');
+        box.parentNode.querySelectorAll(':scope > .acc.open').forEach(x => x.classList.remove('open'));
+        rOpen.clear();
+        if (open) { box.classList.add('open'); rOpen.add(id); }
+    });
+}
 function renderHome() {
     const s = rLoad(), box = $('rihla-body');
     box.innerHTML = '';
-    box.appendChild(rRankBox(rAllPoints(s), rMaxAll(), 'وسامك العام'));
+    const mine = makeEl('div', 'acc-box'), rank = rRankBox(rAllPoints(s), rMaxAll(), 'وسامك العام');
+    mine.append(rank, rStrip(rLevel(rAllPoints(s), rMaxAll())));
+    rFold(mine, 'mine', rank);
+    box.appendChild(mine);
     box.appendChild(makeEl('div', 'r-top', '🏮 ' + rTotal(s) + ' فانوس   ⭐ ' + rStarTotal(s) + '   🔥 ' + rStreak(s) + ' يوم'));
     box.appendChild(rMission());
-    box.appendChild(rStrip(rLevel(rAllPoints(s), rMaxAll())));
-    box.appendChild(rButton('🏆 التحدي الشامل', () => startQuiz('all')));
+    const all = makeEl('div', 'acc-box'), title = makeEl('div', 'acc-title', '🏆 التحدي الشامل');
+    all.append(title, rButton('ابدأ التحدي الشامل', () => startQuiz('all')));
+    rFold(all, 'all', title);
+    box.appendChild(all);
     rSections.forEach(sec => {
         const count = rStages(sec).length;
         if (!count) return;
@@ -72,7 +89,7 @@ function renderHome() {
         const card = rRankBox(rPoints(s, sec.id), rMax(sec), sec.name);
         card.querySelector('.r-info').appendChild(makeEl('p', '', done + ' من ' + count + ' فانوس'));
         card.onclick = () => { rSec = sec; renderMap(); switchTab('rihla-map'); };
-        box.appendChild(card);
+        all.appendChild(card);
     });
 }
 function renderMap() {

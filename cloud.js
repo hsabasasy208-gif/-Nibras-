@@ -4,6 +4,28 @@ const SB_KEY = 'sb_publishable_SQae_ogNxpujI-XBknTb_g_25Jjdzuw';
 const C_KEYS = ['nabras_rihla', 'nabras_stars', 'nabras_mistakes', 'nabras_username', 'nabras_fajr', 'nabras_days'];
 const C_ACC = 'nabras_account';
 
+/* حساب مشرف الإعلانات: الخادم وحده يتحقق من كلمته، ولا تُكتب في التطبيق أبداً */
+const C_ADMIN = 'يحيى النعسان';
+const cNorm = n => String(n || '').trim().replace(/[\u064B-\u0652\u0640]/g, '').replace(/\s+/g, ' ').replace(/[أإآ]/g, 'ا');
+const cIsAdminName = n => cNorm(n) === cNorm(C_ADMIN);
+/* كلمة غير الأربعة أرقام لا يقبلها الخادم إلا لحساب المشرف */
+function cAdminAcc() {
+    const a = readStore(C_ACC, null);
+    return a && !a.stale && cIsAdminName(a.name) && !/^\d{4}$/.test(a.pin) ? a : null;
+}
+/* خانة الرمز تقبل كلمة طويلة عند كتابة اسم المشرف فقط */
+function cPinMode(name, pin) {
+    const hint = pin.placeholder;
+    const set = () => {
+        const admin = cIsAdminName(name.value);
+        if (admin) { pin.removeAttribute('maxlength'); pin.inputMode = 'text'; pin.placeholder = 'كلمة المرور'; }
+        else { pin.maxLength = 4; pin.inputMode = 'numeric'; pin.placeholder = hint; }
+    };
+    pin.autocapitalize = 'off'; pin.spellcheck = false;
+    name.addEventListener('input', set);
+    set();
+}
+
 const cSnap = () => { const o = {}; C_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) o[k] = v; }); return o; };
 const cText = o => JSON.stringify(C_KEYS.map(k => o[k] ?? null));
 function cApply(data) {
@@ -69,9 +91,10 @@ async function cSync(check) {
 
 async function cEnter(action, pre = 'c') {
     const name = $(pre + '-name').value.trim().replace(/\s+/g, ' ');
-    const pin = $(pre + '-pin').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const admin = cIsAdminName(name), raw = $(pre + '-pin').value.trim();
+    const pin = admin ? raw : cDigits(raw);
     const say = t => { $(pre + '-msg').textContent = t; };
-    if (name.length < 2 || !/^\d{4}$/.test(pin)) return say('اكتب اسمك الثلاثي ورمزاً من 4 أرقام');
+    if (name.length < 2 || !(admin ? pin.length >= 4 : /^\d{4}$/.test(pin))) return say(admin ? 'اكتب كلمة المرور' : 'اكتب اسمك الثلاثي ورمزاً من 4 أرقام');
     const grid = pre === 'g' && document.querySelector('.c-gate .city-grid');
     if (grid && !grid.dataset.city) return say('اختر مدينتك');
     say('لحظة...');
@@ -141,8 +164,10 @@ function cPinForm(box) {
 /* بعد تغيير الرمز من موبايل آخر */
 function cStaleForm(box) {
     const pin = cPinInput('الرمز الجديد'), msg = makeEl('p', 'c-msg', 'تغيّر رمزك من موبايل آخر، اكتب الرمز الجديد');
+    const admin = cIsAdminName(readStore(C_ACC, {}).name);
+    if (admin) { pin.removeAttribute('maxlength'); pin.inputMode = 'text'; pin.placeholder = 'كلمة المرور الجديدة'; pin.autocapitalize = 'off'; }
     box.append(msg, pin, rButton('تأكيد', async () => {
-        const acc = readStore(C_ACC, null), v = cDigits(pin.value);
+        const acc = readStore(C_ACC, null), v = admin ? pin.value.trim() : cDigits(pin.value);
         try {
             const r = await cCall('login', { name: acc.name, pin: v });
             if (r.status !== 'ok') { msg.textContent = r.status === 'bad' ? 'الرمز غير صحيح' : C_PIN_WHY[r.status] || 'تعذّر الدخول'; return; }
@@ -178,7 +203,7 @@ function cRender() {
         box.appendChild(cHead('lock', 'الحساب وكلمة المرور'));
         const who = makeEl('p', 'c-who'); who.append(fIcon('user', 30), makeEl('b', '', acc.name));
         box.appendChild(who);
-        if (acc.stale) cStaleForm(box); else { box.appendChild(msg); cPinForm(box); }
+        if (acc.stale) cStaleForm(box); else { box.appendChild(msg); if (!cAdminAcc()) cPinForm(box); }
         const out = rButton('تسجيل الخروج', cLogout);
         out.prepend(fIcon('leave', 34));
         box.appendChild(out);
@@ -188,7 +213,7 @@ function cRender() {
     const name = makeEl('input', 'name-input'); name.id = 'c-name'; name.placeholder = 'الاسم الثلاثي';
     name.value = localStorage.getItem('nabras_username') || '';
     const pin = makeEl('input', 'name-input'); pin.id = 'c-pin'; pin.placeholder = 'رمز سري من 4 أرقام';
-    pin.inputMode = 'numeric'; pin.maxLength = 4;
+    cPinMode(name, pin);
     box.append(name, pin, rButton('دخول', () => cEnter('login')), rButton('حساب جديد', () => cEnter('new')), msg);
 }
 
@@ -297,7 +322,22 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         skip.id = 'c-skip'; skip.style.display = navigator.onLine ? 'none' : '';
         show();
         const cityNow = readStore('nabras_loc', null);
-        box.append(title, nameBox, pinBox, makeEl('p', 'g-city', 'اختر مدينتك'), cityGrid(cityNow && cityNow.name), note, msg, main, foot, skip);
+        cPinMode(name, pin);
+        // أولاً: أيقونتان، حساب قديم أو حساب جديد
+        const choose = makeEl('div', 'g-choose'), form = makeEl('div', 'g-form');
+        const logo = makeEl('img', 'g-logo'); logo.src = 'icon-192.png'; logo.alt = '';
+        const pick = (id, icon, label) => {
+            const b = makeEl('button', 'g-pick'); b.type = 'button';
+            b.append(fIcon(icon, 66), makeEl('span', '', label));
+            b.onclick = () => { mode = id; show(); choose.hidden = true; form.hidden = false; };
+            return b;
+        };
+        choose.append(logo, makeEl('h2', '', 'أهلاً بك في نِبراس'), pick('login', 'user', 'سجّل بحسابك القديم'), pick('new', 'join', 'التسجيل بحساب جديد'));
+        const back = makeEl('button', 'g-link g-back', '→ رجوع'); back.type = 'button';
+        back.onclick = () => { form.hidden = true; choose.hidden = false; };
+        form.hidden = true;
+        form.append(back, title, nameBox, pinBox, makeEl('p', 'g-city', 'اختر مدينتك'), cityGrid(cityNow && cityNow.name), note, msg, main, foot);
+        box.append(choose, form, skip);
     }
 
     if (welcome) {
@@ -400,14 +440,9 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
             drawChamps();
         } catch (e) { /* بدون إنترنت: يبقى آخر ترتيب محفوظ */ }
     }
-    setInterval(() => { if ($('rihla-screen').classList.contains('active')) refresh(); }, 30000);
-    const oldHome = renderHome;
-    renderHome = function () {
-        oldHome();
-        drawChamps();
-        $('rihla-body').prepend(champs);
-        refresh();
-    };
+    setInterval(() => { if ($('home-screen').classList.contains('active')) refresh(); }, 30000);
+    // البانر صار في الواجهة الرئيسية
+    window.nibChamps = { el: champs, update: () => { drawChamps(); refresh(); } };
 })();
 
 /* بانر الإنجاز أعلى الإعدادات: النقاط والنجوم والفوانيس */

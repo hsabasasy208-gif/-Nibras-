@@ -1336,7 +1336,7 @@
         });
 
         function switchTab(tabName) {
-            if (tabName === 'sections') tabName = 'home'; // أقسام التطبيق كلها في الرئيسية
+            if (tabName === 'sections') tabName = 'lessons'; // أقسام التطبيق داخل «الدروس الشرعية»
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
 
@@ -2039,5 +2039,6 @@
     <script src="podium.js"></script>
     <script src="cloud.js"></script>
     <script src="fajr.js"></script>
+    <script src="home.js"></script>
 </body>
 </html>

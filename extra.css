@@ -329,6 +329,63 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .champs{cursor:pointer;}
 .champs .pd-banner small{display:block;margin-top:4px;font-size:10.5px;opacity:.7;}
 .champs .pd-banner p{margin:0;font-size:13px;}
+/* الواجهة الرئيسية الجديدة */
+#main-nav{display:none!important;}
+.pwa-bar{bottom:calc(14px + env(safe-area-inset-bottom));}
+#home-screen>.header,#home-screen>.hero-card,#home-screen>.home-search,#home-screen>.home-section-heading,#home-screen>.home-challenge-banner{display:none!important;}
+.hb-top{display:flex;align-items:center;justify-content:space-between;gap:8px;direction:rtl;margin-bottom:12px;}
+.hb-hello{min-width:0;text-align:right;}
+.hb-hello h2{margin:0;font-size:17px;font-weight:900;line-height:1.5;color:var(--text-dark);overflow-wrap:anywhere;}
+.hb-hello p{margin:0;font-size:11.5px;color:var(--text-gray);}
+.hb-btns{display:flex;gap:8px;flex:none;}
+.hb-glass{background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(226,246,241,.6));border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(8,80,78,.14),inset 0 1px 2px #fff;backdrop-filter:blur(8px);}
+.hb-btn{width:45px;height:45px;border-radius:15px;display:flex;align-items:center;justify-content:center;border-color:#e6d19a;padding:0;cursor:pointer;}
+.hb-btn[hidden],.hb-ads[hidden]{display:none!important;}
+.hb-ads{margin-bottom:8px;}
+.hb-ad{position:relative;height:170px;border-radius:22px;overflow:hidden;border:1.5px solid #dfb15d;box-shadow:0 10px 22px rgba(8,80,78,.2);background:#0b5f5d;}
+.hb-ad img{width:100%;height:100%;object-fit:cover;display:block;}
+.hb-ad p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:24px 12px 10px;color:#fff;font-weight:800;font-size:14px;text-align:center;direction:rtl;background:linear-gradient(transparent,rgba(0,0,0,.68));}
+.hb-dots{display:flex;justify-content:center;gap:5px;margin:6px 0 2px;min-height:7px;}
+.hb-dots i{width:7px;height:7px;border-radius:9px;background:#b9d3cf;transition:.3s;}
+.hb-dots i.on{width:22px;background:#0b7f7a;}
+.hb-pod{margin-bottom:10px;touch-action:pan-y;}
+.hb-slide{animation:hbIn .45s ease;cursor:pointer;}
+.hb-slide[hidden]{display:none;}
+@keyframes hbIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.hb-pod .pd-banner{margin:0;padding:6px 8px;border-radius:19px;min-height:128px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(150deg,#0e8f8a,#07595f);box-shadow:0 8px 18px rgba(7,89,95,.28);}
+.hb-pod .pd-banner h3{font-size:13px;margin:0;}
+.hb-pod .pd-badge{max-width:50px;}
+.hb-pod .pd-first .pd-badge{max-width:64px;}
+.hb-pod .pd-cell{gap:0;}
+.hb-pod .pd-cell b{font-size:11.5px;}
+.hb-pod .pd-cell span{font-size:10px;}
+.hb-pod .pd-banner small{display:none;}
+.hb-pod .pd-banner p{margin:8px 0 0;font-size:13px;color:#fff;}
+.hb-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:rtl;}
+.hb-tile{height:122px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:900 15px 'Cairo',sans-serif;color:var(--text-dark);cursor:pointer;padding:6px;}
+.hb-tile:active,.hb-btn:active{transform:scale(.96);}
+.hb-ic{width:66px;height:66px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#e9fbf7,#c9efe8);border:1px solid #fff;box-shadow:0 5px 12px rgba(11,127,122,.25);}
+[data-theme="dark"] .hb-glass{background:linear-gradient(150deg,rgba(40,62,62,.95),rgba(22,38,40,.85));border-color:rgba(140,230,215,.2);box-shadow:0 8px 20px rgba(0,0,0,.35);}
+/* لوحة نشر الإعلانات */
+.ad-card{direction:rtl;text-align:right;background:var(--card-bg);color:var(--text-dark);border:1.5px solid #d9b866;border-radius:22px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px;}
+.ad-card h3{margin:0;font-size:16px;}
+.ad-card .name-input{width:100%;box-sizing:border-box;margin:0;background:var(--card-bg);color:var(--text-dark);}
+.ad-card .hero-btn{margin:0;}
+.ad-card .m-out{margin:0;align-self:flex-start;}
+/* شاشة الدخول: حساب قديم أو جديد */
+.g-choose,.g-form{display:flex;flex-direction:column;gap:14px;width:100%;}
+.g-choose[hidden],.g-form[hidden]{display:none;}
+.g-choose{align-items:stretch;text-align:center;}
+.g-choose h2{margin:0 0 8px;font-size:22px;font-weight:900;color:var(--text-dark);}
+.g-logo{width:104px;height:104px;border-radius:26px;align-self:center;box-shadow:0 8px 22px rgba(8,80,78,.18);}
+.g-pick{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px;border-radius:24px;border:1.5px solid #d9b866;background:linear-gradient(150deg,#fff,#e6f6f2);box-shadow:0 8px 20px rgba(8,80,78,.14);font:900 17px 'Cairo',sans-serif;color:#10343a;cursor:pointer;}
+.g-pick .f-ic{border-radius:22px;padding:8px;}
+.g-pick:active{transform:scale(.97);}
+.g-back{align-self:flex-start;}
+[data-theme="dark"] .g-choose h2{color:#f4fffb;}
+[data-theme="dark"] .g-pick{background:linear-gradient(150deg,#1f333a,#152429);color:#f4fffb;}
+#home-screen{padding-bottom:30px!important;}
+#lessons-screen{padding-left:8px!important;padding-right:8px!important;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

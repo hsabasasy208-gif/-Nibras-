@@ -316,8 +316,6 @@ function fStudy() {
         camp.innerHTML = '';
         // المنضم يرى نجمته وزر الحضور أولاً، وغير المنضم يرى الإنشاء والانضمام أولاً
         if (my && my.mosque) screen.insertBefore(mine, camp); else screen.insertBefore(camp, mine);
-        screen.insertBefore(champs, my && my.mosque ? mine : camp);
-        drawChamps();
         if (!my) return;
         const msg = makeEl('p', 'f-note');
         if (my.mosque) {
@@ -355,16 +353,8 @@ function fStudy() {
         camp.appendChild(card);
     }
 
-    const champs = makeEl('div');
-    function drawChamps() {
-        champs.innerHTML = '';
-        if (!my || !my.mosque) return;
-        const banner = podium(my.rows.map(x => ({ n: x.n, r: x.r, p: x.c, me: x.me })), 'يوم', 'أبطال رجال الفجر');
-        if (banner) champs.appendChild(banner);
-    }
     async function drawList() {
         tabs.innerHTML = '';
-        drawChamps();
         if (!my) return;
         const q = my.mosque;
         const items = !q ? [['mine', 'مسجدي'], ['region', 'منطقتي'], ['all', 'المساجد']] :

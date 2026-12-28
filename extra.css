@@ -386,6 +386,26 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 [data-theme="dark"] .g-pick{background:linear-gradient(150deg,#1f333a,#152429);color:#f4fffb;}
 #home-screen{padding-bottom:30px!important;}
 #lessons-screen{padding-left:8px!important;padding-right:8px!important;}
+/* نافذة التأكيد */
+.q-back{position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;padding:26px;background:rgba(4,30,29,.55);backdrop-filter:blur(5px);animation:qIn .2s ease;}
+.q-box{width:100%;max-width:320px;box-sizing:border-box;direction:rtl;text-align:center;padding:22px 18px 18px;border-radius:28px;border:1.5px solid #dfb15d;background:linear-gradient(160deg,#fff,#eaf8f5);color:#10343a;box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 2px #fff;font-family:'Cairo',sans-serif;animation:qUp .25s ease;}
+.q-box>.f-ic{border-radius:24px;padding:9px;}
+.q-box h3{margin:12px 0 4px;font-size:19px;font-weight:900;}
+.q-box p{margin:0 0 18px;font-size:14px;line-height:1.8;color:#557371;}
+.q-btns{display:flex;gap:10px;}
+.q-btns button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px;border-radius:18px;font:900 15px 'Cairo',sans-serif;cursor:pointer;}
+.q-btns button:active{transform:scale(.96);}
+.q-btns i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;}
+.q-btns svg{width:15px;height:15px;}
+.q-yes{border:2px solid #e8c877;background:linear-gradient(135deg,#0c9c98,#076b69);color:#fff;box-shadow:0 8px 16px rgba(7,107,105,.3);}
+.q-yes i{background:rgba(255,255,255,.22);}
+.q-no{border:1.5px solid #cfe3e0;background:#fff;color:#35585a;box-shadow:0 6px 14px rgba(8,80,78,.1);}
+.q-no i{background:#fdecea;color:#d0453b;}
+[data-theme="dark"] .q-box{background:linear-gradient(160deg,#1f3438,#12232a);color:#f4fffb;box-shadow:0 20px 50px rgba(0,0,0,.6);}
+[data-theme="dark"] .q-box p{color:#a9c6c2;}
+[data-theme="dark"] .q-no{background:#182a2f;border-color:#2f4b4f;color:#dff3ef;}
+@keyframes qIn{from{opacity:0}}
+@keyframes qUp{from{transform:translateY(18px) scale(.95);opacity:0}}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

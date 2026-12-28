@@ -178,9 +178,30 @@ function cStaleForm(box) {
     }));
 }
 
+/* نافذة تأكيد بنمط التطبيق بدل رسالة المتصفح؛ بدون no تظهر بزر واحد */
+function cAsk(icon, title, text, yes, no) {
+    return new Promise(done => {
+        if (document.querySelector('.q-back')) return done(false);
+        const back = makeEl('div', 'q-back'), box = makeEl('div', 'q-box'), btns = makeEl('div', 'q-btns');
+        const button = (cls, path, label, value) => {
+            const b = makeEl('button', cls), mark = makeEl('i'); b.type = 'button';
+            mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
+            b.append(mark, makeEl('span', '', label));
+            b.onclick = () => { back.remove(); done(value); };
+            return b;
+        };
+        btns.appendChild(button('q-yes', 'M5 13l4 4L19 7', yes, true));
+        if (no) btns.appendChild(button('q-no', 'M7 7l10 10M17 7L7 17', no, false));
+        box.append(fIcon(icon, 72), makeEl('h3', '', title), makeEl('p', '', text), btns);
+        back.appendChild(box);
+        back.onclick = e => { if (e.target === back) { back.remove(); done(false); } };
+        document.body.appendChild(back);
+    });
+}
+
 async function cLogout() {
-    if (!confirm('تسجيل الخروج من الحساب؟')) return;
-    if (!readStore(C_ACC, {}).stale && !await cSync(false)) return alert('شغّل الإنترنت أولاً حتى يُحفظ تقدمك قبل الخروج');
+    if (!await cAsk('leave', 'تسجيل الخروج', 'هل تريد تسجيل الخروج من الحساب؟', 'خروج', 'إلغاء')) return;
+    if (!readStore(C_ACC, {}).stale && !await cSync(false)) return cAsk('cloud', 'لا يوجد اتصال', 'شغّل الإنترنت أولاً حتى يُحفظ تقدمك قبل الخروج', 'حسناً');
     C_KEYS.concat(C_ACC).forEach(k => localStorage.removeItem(k));
     location.reload();
 }

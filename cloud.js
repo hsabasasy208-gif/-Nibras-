@@ -175,14 +175,16 @@ function cRender() {
     const msg = makeEl('p', 'c-msg'); msg.id = 'c-msg';
     if (acc) cMsg(msg);
     if (acc) {
-        box.appendChild(cHead('user', acc.name));
+        box.appendChild(cHead('lock', 'الحساب وكلمة المرور'));
+        const who = makeEl('p', 'c-who'); who.append(fIcon('user', 30), makeEl('b', '', acc.name));
+        box.appendChild(who);
         if (acc.stale) cStaleForm(box); else { box.appendChild(msg); cPinForm(box); }
         const out = rButton('تسجيل الخروج', cLogout);
         out.prepend(fIcon('leave', 34));
         box.appendChild(out);
         return;
     }
-    box.appendChild(cHead('user', 'حسابي (لحفظ تقدمك)'));
+    box.appendChild(cHead('lock', 'الحساب وكلمة المرور'));
     const name = makeEl('input', 'name-input'); name.id = 'c-name'; name.placeholder = 'الاسم الثلاثي';
     name.value = localStorage.getItem('nabras_username') || '';
     const pin = makeEl('input', 'name-input'); pin.id = 'c-pin'; pin.placeholder = 'رمز سري من 4 أرقام';
@@ -201,9 +203,17 @@ function cRender() {
     document.addEventListener('visibilitychange', () => cSync(document.visibilityState === 'visible'));
 })();
 
+/* الإعدادات العامة: خانة واحدة تجمع الوقت وحجم الخط والمدينة */
+(function () {
+    const group = makeEl('div', 'settings-card c-card'); group.id = 'general-card';
+    const zoom = $('zoom-card'); zoom.className = 'sub-card zoom-row';
+    group.append(cHead('gear', 'الإعدادات العامة'), zoom);
+    $('account-card').before(group);
+})();
+
 /* مدينتي: تغييرها مع زر حفظ وتأكيد */
 (function () {
-    const card = makeEl('div', 'settings-card c-card');
+    const card = makeEl('div', 'sub-card');
     function show(done) {
         const loc = readStore('nabras_loc', null);
         card.innerHTML = '';
@@ -227,7 +237,7 @@ function cRender() {
         card.appendChild(change);
     }
     show();
-    $('account-card').after(card);
+    $('general-card').appendChild(card);
     $('nav-settings').addEventListener('click', () => show());
 })();
 
@@ -238,7 +248,7 @@ function cRender() {
     wa.target = '_blank'; wa.rel = 'noopener';
     wa.append(fIcon('whatsapp', 38), makeEl('span', '', 'واتساب'));
     order.append(cHead('whatsapp', 'اطلب نسخة من نِبراس الآن'), wa);
-    $('account-card').nextElementSibling.after(order);
+    $('account-card').after(order);
 })();
 
 /* المقدمة ثم تسجيل الدخول قبل دخول التطبيق، ورسالة النجاح */
@@ -358,9 +368,81 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
             });
         } catch (e) { say('المتصدرون يحتاجون إلى الإنترنت'); }
     }
+    // بانر المراكز الثلاثة يظهر دائماً ويتحدث تلقائياً
+    const champs = makeEl('div', 'champs');
+    champs.onclick = () => { switchTab('rihla-board'); load(); };
+    let asked = 0;
+    function drawChamps() {
+        const acc = readStore(C_ACC, null), saved = readStore('nabras_board', null);
+        const rows = acc && saved && saved.n === acc.name && saved.week === week() ? saved.rows : [];
+        champs.innerHTML = '';
+        const banner = podium(rows, 'نقطة', 'المتصدرون هذا الأسبوع');
+        if (banner) { banner.appendChild(makeEl('small', '', 'اضغط لعرض الترتيب كاملاً')); champs.appendChild(banner); return; }
+        const empty = makeEl('div', 'pd-banner');
+        empty.append(makeEl('h3', '', 'المتصدرون هذا الأسبوع'), makeEl('p', '', 'كن أنت أول المتصدرين 🌟'));
+        champs.appendChild(empty);
+    }
+    // الأسبوع يبدأ يوم الجمعة
+    function week() { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 2) % 7); return d.toDateString(); }
+    async function refresh(force) {
+        const acc = readStore(C_ACC, null);
+        if (!acc || acc.stale || (!force && Date.now() - asked < 20000)) return;
+        asked = Date.now();
+        try {
+            await cSync(false);
+            const res = await fetch(SB_URL + '/rest/v1/rpc/nib_board', {
+                method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ p_name: acc.name, p_pin: acc.pin })
+            });
+            const r = await res.json();
+            if (!res.ok || r.status !== 'ok') return;
+            writeStore('nabras_board', { n: acc.name, week: week(), rows: r.rows.filter(x => x.r <= 3 || x.me) });
+            drawChamps();
+        } catch (e) { /* بدون إنترنت: يبقى آخر ترتيب محفوظ */ }
+    }
+    setInterval(() => { if ($('rihla-screen').classList.contains('active')) refresh(); }, 30000);
     const oldHome = renderHome;
     renderHome = function () {
         oldHome();
-        $('rihla-body').prepend(rButton('🥇 المتصدرون هذا الأسبوع', () => { switchTab('rihla-board'); load(); }, 'hero-btn quiz-btn bd-open'));
+        drawChamps();
+        $('rihla-body').prepend(champs);
+        refresh();
     };
+})();
+
+/* بانر الإنجاز أعلى الإعدادات: النقاط والنجوم والفوانيس */
+(function () {
+    const star = () => {
+        let tri = '';
+        const at = (i, r) => { const a = i * Math.PI / 5 - Math.PI / 2; return (30 + r * Math.cos(a)).toFixed(1) + ',' + (32 + r * Math.sin(a)).toFixed(1); };
+        const tones = ['#fff07a', '#f0a000', '#ffd21f', '#d98c00', '#ffe04a', '#e89a00', '#ffc814', '#f7b500', '#ffea5c', '#ffb300'];
+        for (let i = 0; i < 10; i++) tri += '<polygon points="30,32 ' + at(i, i % 2 ? 12.5 : 29) + ' ' + at(i + 1, i % 2 ? 29 : 12.5) + '" fill="' + tones[i] + '"/>';
+        const edge = []; for (let i = 0; i < 10; i++) edge.push(at(i, i % 2 ? 12.5 : 29));
+        return '<svg viewBox="0 0 60 62" aria-hidden="true">' + tri + '<polygon points="' + edge.join(' ') + '" fill="none" stroke="#ffcf33" stroke-width="2" stroke-linejoin="round"/></svg>';
+    };
+    const lantern = () => '<svg viewBox="0 0 60 62" aria-hidden="true">' +
+        '<path d="M17 17C17 0 43 0 43 17" fill="none" stroke="#3a2a1c" stroke-width="2"/>' +
+        '<path d="M20 18h-5l-5 30h7M40 18h5l5 30h-7" fill="none" stroke="#c96a1c" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M24 9h12l2 8H22z M19 17h22v5H19z" fill="#d9822b" stroke="#3a2a1c" stroke-width="1.2"/>' +
+        '<path d="M22 22h16q7 12 0 24H22q-7-12 0-24z" fill="#cfeff0" stroke="#3a2a1c" stroke-width="1.5"/>' +
+        '<path class="lt-flame" d="M30 27c7 8 6 15 0 16-6-1-7-8 0-16z" fill="#ff8a00"/><path class="lt-flame" d="M30 34c3 4 3 8 0 8s-3-4 0-8z" fill="#fff27a"/>' +
+        '<path d="M19 46h22l2 5H17z M14 51h32l3 8H11z" fill="#c96a1c" stroke="#3a2a1c" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    const banner = makeEl('div', 'st-banner');
+    const settings = $('settings-screen');
+    settings.querySelector('.header').after(banner);
+    function draw() {
+        const s = rLoad();
+        banner.innerHTML = '';
+        const main = makeEl('div', 'st-points');
+        main.append(makeEl('b', '', String(rAllPoints(s))), makeEl('span', '', 'نقطة من التحديات'), makeEl('small', '', '🔥 ' + rStreak(s) + ' يوم متتالي'));
+        banner.appendChild(main);
+        [[star, rStarTotal(s), 'نجمة'], [lantern, rTotal(s), 'فانوس']].forEach(([art, n, label]) => {
+            const cell = makeEl('div', 'st-cell');
+            cell.innerHTML = art();
+            cell.append(makeEl('b', '', String(n)), makeEl('span', '', label));
+            banner.appendChild(cell);
+        });
+    }
+    draw();
+    $('nav-settings').addEventListener('click', draw);
 })();

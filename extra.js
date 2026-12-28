@@ -135,28 +135,60 @@ const isQuiz = r => r.fn === 'switchTab' && (r.args[0] === 'quiz' || r.args[0] =
 const activeScreen = () => document.querySelector('.screen.active');
 
 function isReading(r) {
-    return /Lesson$|Chapter$|SunanTopic$|^openShamail$/.test(r.fn) || (r.fn === 'startStudy' && !['fiqh', 'sunan'].includes(r.args[0]));
+    return /Lesson$|Chapter$|SunanTopic$|^openShamail$|^openVideos$/.test(r.fn) || (r.fn === 'startStudy' && !['fiqh', 'sunan'].includes(r.args[0]));
 }
-function showContinue() {
-    const last = readStore('nabras_last', null);
-    const btn = $('continue-btn');
-    btn.style.display = last ? '' : 'none';
-    if (last) btn.textContent = 'تابع القراءة: ' + last.label;
+/* آخر مكان وصل إليه الطالب في كل قسم */
+const P_KEY = 'nabras_places';
+const P_PARENT = { openTajweedLesson: 'openTajweedIndex', openQuranWordsLesson: 'openQuranWordsIndex', openSeerahLesson: 'openSeerahIndex',
+    openFiqhChapter: 'openFiqhIndex', openSunanSection: 'openSunanIndex', openSunanTopic: 'openSunanIndex' };
+const placeKey = r => P_PARENT[r.fn] || (r.fn === 'startStudy' ? 'study:' + r.args[0] : r.fn);
+function savePlace(place) {
+    const all = readStore(P_KEY, {});
+    all[placeKey(place)] = place;
+    writeStore(P_KEY, all);
 }
-function continueReading() {
-    const last = readStore('nabras_last', null);
-    if (!last || !routeFns.includes(last.fn)) return;
-    window[last.fn](...last.args);
-    setTimeout(() => { activeScreen().scrollTop = last.scroll || 0; }, 80);
+function dropPlace(key) {
+    const all = readStore(P_KEY, {});
+    delete all[key];
+    writeStore(P_KEY, all);
 }
 function track(route) {
     reading = null;
-    if (route.fn === 'switchTab' && route.args[0] === 'home') showContinue();
     if (!isReading(route)) return;
     const title = activeScreen().querySelector('.app-title');
     reading = { fn: route.fn, args: route.args, label: title ? title.innerText : '', scroll: 0 };
-    writeStore('nabras_last', reading);
+    // الدرس الفرعي يُحفظ فور فتحه، والصفحة الواحدة تُحفظ عند النزول فيها
+    if (P_PARENT[route.fn]) savePlace(reading);
 }
+function askResume(key, place) {
+    if (document.querySelector('.m-ask')) return;
+    const back = makeEl('div', 'm-ask'), box = makeEl('div', 'm-ask-box'), btns = makeEl('div', 'm-ask-btns col');
+    const go = makeEl('button', 'm-go', 'متابعة من حيث وصلت'), again = makeEl('button', 'm-no', 'البدء من جديد');
+    go.onclick = () => {
+        back.remove();
+        if (P_PARENT[place.fn] && routeFns.includes(place.fn)) window[place.fn](...place.args);
+        setTimeout(() => { activeScreen().scrollTop = place.scroll || 0; }, 120);
+    };
+    again.onclick = () => { back.remove(); dropPlace(key); activeScreen().scrollTop = 0; };
+    btns.append(go, again);
+    box.append(makeEl('h3', '', 'هل تود المتابعة إلى حيث وصلت؟'));
+    if (place.label) box.appendChild(makeEl('p', '', place.label));
+    box.appendChild(btns);
+    back.appendChild(box);
+    document.body.appendChild(back);
+}
+// نقرأ المكان المحفوظ قبل أن يفتح القسم، ثم نسأل بعد فتحه
+document.addEventListener('click', e => {
+    const card = e.target.closest && e.target.closest('.home-section-card, .section-item');
+    if (!card) return;
+    const call = /^(\w+)\((?:'([^']*)')?/.exec(card.getAttribute('onclick') || '');
+    if (!call) return;
+    const [, fn, arg] = call;
+    const key = fn !== 'startStudy' ? fn : arg === 'fiqh' ? 'openFiqhIndex' : arg === 'sunan' ? 'openSunanIndex' : 'study:' + arg;
+    const place = readStore(P_KEY, {})[key];
+    if (!place || (!P_PARENT[place.fn] && !(place.scroll > 200))) return;
+    setTimeout(() => { if (!document.querySelector('#home-screen.active')) askResume(key, place); }, 60);
+}, true);
 function record(route) {
     if (sameRoute(route, stack[pos])) return;
     stack[pos].scroll = stack[pos].lastScroll || 0;
@@ -193,7 +225,7 @@ window.addEventListener('popstate', e => {
 document.addEventListener('scroll', e => {
     if (!e.target.classList || !e.target.classList.contains('screen') || !e.target.classList.contains('active')) return;
     stack[pos].lastScroll = e.target.scrollTop;
-    if (reading) { reading.scroll = e.target.scrollTop; writeStore('nabras_last', reading); }
+    if (reading) { reading.scroll = e.target.scrollTop; savePlace(reading); }
 }, true);
 
 /* زر الرجوع داخل التطبيق يرجع إلى الشاشة السابقة نفسها وفي المكان نفسه */
@@ -206,9 +238,11 @@ document.addEventListener('click', e => {
 }, true);
 
 history.replaceState({ pos: 0 }, '');
+// مكان القراءة المحفوظ من النسخة السابقة
+const oldLast = readStore('nabras_last', null);
+if (oldLast) { savePlace(oldLast); localStorage.removeItem('nabras_last'); }
 changeZoom(0);
 updateMistakesCount();
-showContinue();
 
 /* رمز ﷺ لا يظهر على بعض الموبايلات، فنكتبه كاملاً أينما ظهر */
 const SALAWAT = /\s*(?:\(\s*)?\uFDFA(?:\s*\))?/g;
@@ -270,6 +304,8 @@ function fIcon(name, size) {
             '<g fill="' + url + '"><path d="M24 13c7 4 10 8 9 14H15c-1-6 2-10 9-14z"/><path d="M14 28h20v11h-4v-4q0-4-3-5-3 1-3 5v4h0v-4q0-4-3-5-3 1-3 5v4h-4z"/>' +
             '<path d="M8 18l2-4 2 4v21H8zM36 18l2-4 2 4v21h-4z"/></g>' +
             '<path d="M25.5 5.5a3.6 3.6 0 1 0 2 6.2 3 3 0 1 1-2-6.2z" fill="#f3d488"/>';
+    } else if (name === 'gear') {
+        art = line('M24 17a7 7 0 1 0 .01 0') + line('M21 6h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2z');
     } else if (name === 'lock') {
         art = line('M15 21v-6a9 9 0 0 1 18 0v6M11 24q0-3 3-3h20q3 0 3 3v14q0 3-3 3H14q-3 0-3-3z') + line('M24 29a2.6 2.6 0 1 0 .01 0M24 34v3') + dots;
     } else if (name === 'join') {

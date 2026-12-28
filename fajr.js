@@ -275,9 +275,9 @@ function fStudy() {
     }
 
     // خانة الوقت في الإعدادات: تظهر لمنشئ الحملة فقط
-    const setting = makeEl('div', 'settings-card c-card t-card'), body = makeEl('div', 't-body'), now = makeEl('p', 'f-text'), tmsg = makeEl('p', 'f-note');
+    const setting = makeEl('div', 'sub-card t-card'), body = makeEl('div', 't-body'), now = makeEl('p', 'f-text'), tmsg = makeEl('p', 'f-note');
     setting.append(cHead('clock', 'وقت تسجيل الحضور'), now, body);
-    $('account-card').before(setting);
+    $('zoom-card').before(setting);
     const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const mins = v => v ? Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5)) : null;
     let drawn = '';

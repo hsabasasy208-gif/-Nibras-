@@ -76,7 +76,6 @@ function renderHome() {
     mine.append(rank, rStrip(rLevel(rAllPoints(s), rMaxAll())));
     rFold(mine, 'mine', rank);
     box.appendChild(mine);
-    box.appendChild(makeEl('div', 'r-top', '🏮 ' + rTotal(s) + ' فانوس   ⭐ ' + rStarTotal(s) + '   🔥 ' + rStreak(s) + ' يوم'));
     box.appendChild(rMission());
     const all = makeEl('div', 'acc-box'), title = makeEl('div', 'acc-title', '🏆 التحدي الشامل');
     all.append(title, rButton('ابدأ التحدي الشامل', () => startQuiz('all')));

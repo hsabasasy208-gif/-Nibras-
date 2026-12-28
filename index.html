@@ -911,15 +911,7 @@
                 </label>
             </div>
 
-            <div class="settings-card">
-                <div class="settings-info">
-                    <div class="settings-icon" style="background-color:#FFF8E1; color:#FFD700;"><i class="fa-solid fa-star"></i></div>
-                    <div><h4>عدد نجومي</h4><p>مجموع النقاط</p></div>
-                </div>
-                <div class="stars-count" id="total-stars">0</div>
-            </div>
-
-            <div class="settings-card">
+            <div class="settings-card" id="zoom-card">
                 <div class="settings-info"><div><h4>حجم خط القراءة</h4><p id="zoom-value">100%</p></div></div>
                 <div style="display:flex; gap:8px;">
                     <button class="zoom-btn" onclick="changeZoom(-0.1)">أ−</button>
@@ -927,20 +919,11 @@
                 </div>
             </div>
 
-            <button class="hero-btn continue-btn" id="continue-btn" style="display:none" onclick="continueReading()"></button>
-
             <div class="settings-card" onclick="openMistakes()" style="cursor:pointer">
                 <div class="settings-info"><div><h4>مراجعة أخطائي</h4><p id="mistakes-count"></p></div></div>
                 <i class="fa-solid fa-chevron-left"></i>
             </div>
 
-            <div class="settings-card">
-                <div class="settings-info">
-                    <div class="settings-icon"><i class="fa-solid fa-user-pen"></i></div>
-                    <div><h4>اسمي</h4><p>تغيير الاسم</p></div>
-                </div>
-                <input type="text" id="user-name-input" class="name-input" placeholder="اكتب اسمك" oninput="saveName(this.value)">
-            </div>
         </div>
 
         <div class="bottom-nav" id="main-nav">
@@ -2031,7 +2014,6 @@
             let stars = parseInt(localStorage.getItem('nabras_stars') || "0");
             stars++;
             localStorage.setItem('nabras_stars', stars);
-            document.getElementById('total-stars').innerText = stars;
         }
 
         function loadSettings() {
@@ -2041,11 +2023,7 @@
                 document.getElementById('theme-toggle').checked = true;
             }
             const savedName = localStorage.getItem('nabras_username') || "";
-            document.getElementById('user-name-input').value = savedName;
             updateWelcomeMessage(savedName);
-
-            const savedStars = localStorage.getItem('nabras_stars') || "0";
-            document.getElementById('total-stars').innerText = savedStars;
         }
 
         if ('serviceWorker' in navigator) {

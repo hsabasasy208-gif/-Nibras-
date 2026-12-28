@@ -310,6 +310,25 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .acc-box.open>.acc-head{margin-bottom:8px;}
 .acc-title{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:20px;background:var(--card-bg);border:1.5px solid #dfb15d;color:var(--text-dark);font-weight:800;font-size:15px;}
 .acc-box>.r-strip.r-strip{margin:0;}
+/* خانات الإعدادات المدمجة */
+.sub-card{padding-top:12px;border-top:1px solid rgba(201,164,80,.35);display:flex;flex-direction:column;align-items:stretch;gap:10px;}
+.sub-card.zoom-row{flex-direction:row;align-items:center;justify-content:space-between;}
+.c-who{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:var(--text-dark);}
+.m-ask-btns.col{flex-direction:column;}
+.m-go{border:0;background:linear-gradient(160deg,#22c58b,#0a7a52);color:#fff;}
+/* بانر الإنجاز في الإعدادات */
+.st-banner{display:grid;grid-template-columns:1.4fr 1fr 1fr;align-items:center;gap:6px;margin:0 0 14px;padding:12px 10px;border-radius:22px;background:linear-gradient(150deg,#0e8f8a,#07595f);border:1.5px solid #dfb15d;box-shadow:0 8px 20px rgba(7,89,95,.28);color:#fff;text-align:center;}
+.st-points,.st-cell{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.st-points b{font-size:30px;line-height:1.2;color:#ffe27a;}
+.st-points span,.st-cell span{font-size:12px;opacity:.9;}
+.st-points small{font-size:11px;opacity:.85;}
+.st-cell svg{width:46px;height:48px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3));}
+.st-cell b{font-size:17px;line-height:1.3;}
+.lt-flame{transform-box:fill-box;transform-origin:50% 100%;animation:lt-flame .9s ease-in-out infinite alternate;}
+@keyframes lt-flame{from{transform:scale(.9,.92);}to{transform:scale(1.08,1.06);}}
+.champs{cursor:pointer;}
+.champs .pd-banner small{display:block;margin-top:4px;font-size:10.5px;opacity:.7;}
+.champs .pd-banner p{margin:0;font-size:13px;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

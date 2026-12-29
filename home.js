@@ -70,9 +70,12 @@
     adsWrap.append(adsBox);
     /* فيديو الإعلان: يبدأ مكتوماً، وزر الصوت بجانب البانر */
     const VIDEO_URL = SB_URL + '/storage/v1/object/public/nib-ads/';
-    const sound = button('hb-sound hb-glass', '', 'تشغيل الصوت', () => { muted = !muted; playAds(); });
+    const sound = button('hb-sound', '', 'تشغيل الصوت', () => { muted = !muted; playAds(); });
     let muted = true, inView = true;
-    const speaker = off => svg('<path d="M8 19v10h8l11 9V10l-11 9z" fill="#f8dd8e"/>' + (off ? '<path d="M33 19l10 10M43 19L33 29" stroke="#d0453b"/>' : '<path d="M33 18q5 6 0 12M38 13q10 11 0 22"/>'), 24);
+    // سماعة بيضاء بثلاث موجات، وعند الكتم تظهر علامة ×
+    const speaker = off => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+        '<path d="M2 9h4l6-5v16l-6-5H2z" fill="#fff" stroke-width="1.4" stroke-linejoin="round"/>' +
+        (off ? '<path d="M15.500 9l6 6M21.500 9l-6 6"/>' : '<path d="M14.800 9.500q1.500 2.500 0 5M17.600 7q3 5 0 10M20.400 4.500q4.400 7.500 0 15"/>') + '</svg>';
     function playAds() {
         const current = ads.current(), here = home.classList.contains('active') && !document.hidden;
         if (!here) muted = true;
@@ -83,7 +86,10 @@
             if (mine && here && inView) { const p = v.play(); if (p) p.catch(() => {}); }
             else v.pause();
         });
-        sound.hidden = !(current && current.querySelector('video'));
+        // الزر في زاوية الفيديو الظاهر نفسه
+        const card = current && current.querySelector('video') && current.querySelector('.hb-ad');
+        sound.hidden = !card;
+        if (card && sound.parentNode !== card) card.appendChild(sound);
         sound.innerHTML = speaker(muted);
         sound.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
     }
@@ -91,7 +97,7 @@
     const playing = slide => { const v = slide.querySelector('video'); return !!v && !v.paused && !v.ended && !v.error; };
     const ads = slider(adsBox, adsDots, 5, playing, () => playAds());
     const adsFoot = makeEl('div', 'hb-foot');
-    adsFoot.append(adsDots, sound);
+    adsFoot.append(adsDots);
     adsWrap.append(adsFoot);
     sound.hidden = true;
     if ('IntersectionObserver' in window) new IntersectionObserver(list => { inView = list[0].intersectionRatio > .35; playAds(); }, { threshold: [0, .35, .7] }).observe(adsWrap);

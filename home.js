@@ -10,11 +10,7 @@
     const ART = {
         gear: '<polygon points="' + teeth.join(' ') + '" fill="#f8dd8e"/><circle cx="24" cy="24" r="6.5" fill="#fff"/>',
         search: '<circle cx="21" cy="21" r="12" fill="#f8dd8e"/><path d="M30 30l10 10"/>',
-        horn: '<path d="M9 20v9h8l18 10V9L17 20z" fill="#f8dd8e"/><path d="M40 19q4 5 0 11"/>',
-        book: '<path d="M24 13q-8-7-18-3v27q10-3 18 3 8-6 18-3V10q-10-4-18 3z" fill="#f8dd8e"/><path d="M24 13v27"/>',
-        cup: '<path d="M15 8h18v11a9 9 0 0 1-18 0z" fill="#f8dd8e"/><path d="M15 12H8q0 10 9 11M33 12h7q0 10-9 11M24 28v7M16 41h16"/>',
-        mosque: '<path d="M24 9c9 5 12 10 11 17H13c-1-7 2-12 11-17z" fill="#f8dd8e"/><path d="M11 26h26v15H11zM6 41h36M21 41v-6a3 3 0 0 1 6 0v6"/>',
-        video: '<rect x="7" y="10" width="34" height="25" rx="6" fill="#f8dd8e"/><path d="M20 17l11 5.5L20 28z" fill="#fff"/><path d="M15 41h18M24 35v6"/>'
+        horn: '<path d="M9 20v9h8l18 10V9L17 20z" fill="#f8dd8e"/><path d="M40 19q4 5 0 11"/>'
     };
     const button = (cls, html, label, go) => {
         const b = makeEl('button', cls); b.type = 'button';
@@ -139,10 +135,11 @@
 
     /* الأيقونات الأربع */
     const tiles = makeEl('div', 'hb-grid');
-    [['book', 'الدروس الشرعية', () => switchTab('lessons')], ['cup', 'التحديات', () => openRihla()],
-        ['mosque', 'رجال الفجر', () => openFajr()], ['video', 'الدروس المرئية', () => openVideos()]].forEach(([art, label, go]) => {
+    [['ic-lessons.webp', 'الدروس الشرعية', () => switchTab('lessons')], ['ic-challenge.webp', 'التحديات', () => openRihla()],
+        ['ic-fajr.svg', 'رجال الفجر', () => openFajr()], ['ic-video.webp', 'الدروس المرئية', () => openVideos()]].forEach(([art, label, go]) => {
         const tile = button('hb-tile hb-glass', '', '', go), ic = makeEl('span', 'hb-ic');
-        ic.innerHTML = svg(ART[art], 46);
+        const img = makeEl('img'); img.src = art; img.alt = '';
+        ic.appendChild(img);
         tile.append(ic, makeEl('span', '', label));
         tiles.appendChild(tile);
     });

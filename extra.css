@@ -418,6 +418,10 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 [data-theme="dark"] .muted-center{color:#b7d3ce!important;background:#1d3739;border-color:#6b6440;}
 [data-theme="dark"] .header:after{background:#122b2d!important;color:#e0b45c!important;}
 [data-theme="dark"] .back-btn{background:#1d3739!important;color:#eff7f3!important;border-color:#8a7a45!important;}
+/* صور الأيقونات الأربع */
+.hb-tile{height:142px;}
+.hb-ic{width:92px;height:92px;border-radius:22px;background:#fff;overflow:hidden;padding:6px;box-sizing:border-box;}
+.hb-ic img{width:100%;height:100%;object-fit:contain;display:block;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

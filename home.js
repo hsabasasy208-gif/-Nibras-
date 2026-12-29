@@ -45,7 +45,7 @@
     top.append(hello, btns);
 
     /* عارض يتبدل تلقائياً، ويمكن سحبه بالإصبع */
-    function slider(box, dots, seconds) {
+    function slider(box, dots, seconds, hold, changed) {
         let at = 0, x0 = null, moved = false, since = Date.now();
         const show = i => {
             const items = [...box.children], n = items.length;
@@ -54,24 +54,67 @@
             dots.innerHTML = '';
             if (n > 1) items.forEach((s, k) => dots.appendChild(makeEl('i', k === at ? 'on' : '')));
             since = Date.now();
+            if (changed) changed(items[at]);
         };
         box.addEventListener('pointerdown', e => { x0 = e.clientX; moved = false; });
         box.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { moved = true; show(at + (e.clientX > x0 ? 1 : -1)); } x0 = null; });
         box.addEventListener('click', e => { if (moved) { e.stopPropagation(); moved = false; } }, true);
-        setInterval(() => { if (!document.hidden && home.classList.contains('active') && Date.now() - since >= seconds * 1000) show(at + 1); }, 1000);
-        return { show: () => show(at), first: () => show(0) };
+        setInterval(() => { const now = box.children[at];
+            if (!document.hidden && home.classList.contains('active') && Date.now() - since >= seconds * 1000 && !(hold && now && hold(now))) show(at + 1); }, 1000);
+        return { show: () => show(at), first: () => show(0), next: () => show(at + 1), current: () => box.children[at] };
     }
 
     /* الإعلانات: تظهر فوق المتصدرين وتختفي إذا حُذفت كلها */
     const adsWrap = makeEl('div', 'hb-ads'), adsBox = makeEl('div', 'hb-pod'), adsDots = makeEl('div', 'hb-dots');
     adsBox.style.marginBottom = '0';
-    adsWrap.append(adsBox, adsDots);
-    const ads = slider(adsBox, adsDots, 5);
+    adsWrap.append(adsBox);
+    /* فيديو الإعلان: يبدأ مكتوماً، وزر الصوت بجانب البانر */
+    const VIDEO_URL = SB_URL + '/storage/v1/object/public/nib-ads/';
+    const sound = button('hb-sound hb-glass', '', 'تشغيل الصوت', () => { muted = !muted; playAds(); });
+    let muted = true, inView = true;
+    const speaker = off => svg('<path d="M8 19v10h8l11 9V10l-11 9z" fill="#f8dd8e"/>' + (off ? '<path d="M33 19l10 10M43 19L33 29" stroke="#d0453b"/>' : '<path d="M33 18q5 6 0 12M38 13q10 11 0 22"/>'), 24);
+    function playAds() {
+        const current = ads.current(), here = home.classList.contains('active') && !document.hidden;
+        if (!here) muted = true;
+        adsBox.querySelectorAll('video').forEach(v => {
+            const mine = current && current.contains(v);
+            v.muted = muted;
+            v.loop = adsBox.children.length === 1;
+            if (mine && here && inView) { const p = v.play(); if (p) p.catch(() => {}); }
+            else v.pause();
+        });
+        sound.hidden = !(current && current.querySelector('video'));
+        sound.innerHTML = speaker(muted);
+        sound.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
+    }
+    // ينتظر العارض حتى ينتهي الفيديو الشغال، ولا يعلق إن تعذر تشغيله
+    const playing = slide => { const v = slide.querySelector('video'); return !!v && !v.paused && !v.ended && !v.error; };
+    const ads = slider(adsBox, adsDots, 5, playing, () => playAds());
+    const adsFoot = makeEl('div', 'hb-foot');
+    adsFoot.append(adsDots, sound);
+    adsWrap.append(adsFoot);
+    sound.hidden = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(list => { inView = list[0].intersectionRatio > .35; playAds(); }, { threshold: [0, .35, .7] }).observe(adsWrap);
     const savedAds = () => readStore('nabras_ads', []);
-    const picture = a => {
-        const card = makeEl('div', 'hb-ad'), img = makeEl('img');
-        img.src = a.img; img.alt = a.cap || 'إعلان';
-        card.appendChild(img);
+    const picture = (a, inList) => {
+        const card = makeEl('div', 'hb-ad');
+        if (a.v) {
+            const video = makeEl('video');
+            video.src = VIDEO_URL + a.v; video.poster = a.img; video.playsInline = true; video.preload = 'metadata';
+            video.muted = true;
+            if (inList) video.controls = true;
+            else video.addEventListener('ended', () => ads.next());
+            card.appendChild(video);
+            // القالب يأخذ أبعاد الفيديو نفسه
+            const ratio = Math.min(2.4, Math.max(.5, a.r || 16 / 9));
+            card.classList.add('hb-ad-video');
+            card.style.aspectRatio = String(ratio);
+            card.style.maxWidth = Math.round(430 * ratio) + 'px';
+        } else {
+            const img = makeEl('img');
+            img.src = a.img; img.alt = a.cap || 'إعلان';
+            card.appendChild(img);
+        }
         if (a.cap) card.appendChild(makeEl('p', '', a.cap));
         return card;
     };
@@ -79,7 +122,7 @@
     function drawAds() {
         const list = savedAds(), key = list.map(a => a.id).join(',');
         adsWrap.hidden = !list.length;
-        if (key === adsDrawn) return;
+        if (key === adsDrawn) return playAds();
         adsDrawn = key;
         adsBox.innerHTML = '';
         list.forEach(a => { const s = makeEl('div', 'hb-slide'); s.appendChild(picture(a)); adsBox.appendChild(s); });
@@ -95,7 +138,7 @@
             const r = await fqRpc('nib_ads', { p_have: old.map(a => a.id) });
             if (turn !== adsTurn || r.status !== 'ok') return;
             // الصور المحفوظة على الموبايل لا تُحمَّل مرة ثانية
-            const list = r.rows.map(a => ({ id: a.id, cap: a.cap, img: a.img || (old.find(o => o.id === a.id) || {}).img })).filter(a => a.img);
+            const list = r.rows.map(a => ({ id: a.id, cap: a.cap, v: a.v || '', r: a.r || 0, img: a.img || (old.find(o => o.id === a.id) || {}).img })).filter(a => a.img);
             writeStore('nabras_ads', list);
             drawAds(); drawList();
         } catch (e) { /* بدون إنترنت: تبقى الإعلانات المحفوظة */ }
@@ -174,38 +217,96 @@
             img.src = url;
         });
     }
+    const MAX_VIDEO = 15 * 1024 * 1024;
+    // صورة الغلاف وأبعاد الفيديو تؤخذ من الموبايل قبل الرفع
+    function probe(file) {
+        return new Promise((ok, no) => {
+            const url = URL.createObjectURL(file), v = document.createElement('video');
+            let done = false;
+            const fail = () => { if (done) return; done = true; URL.revokeObjectURL(url); no(new Error('video')); };
+            const grab = () => {
+                if (done || !v.videoWidth) return fail();
+                done = true;
+                const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)), canvas = document.createElement('canvas');
+                canvas.width = Math.round(v.videoWidth * k); canvas.height = Math.round(v.videoHeight * k);
+                canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
+                const poster = canvas.toDataURL('image/jpeg', .7), ratio = v.videoWidth / v.videoHeight;
+                URL.revokeObjectURL(url);
+                ok({ poster, ratio });
+            };
+            v.muted = true; v.playsInline = true; v.preload = 'auto';
+            v.onloadeddata = () => { v.currentTime = Math.min(.5, (v.duration || 1) / 2); };
+            v.onseeked = grab;
+            v.onerror = fail;
+            setTimeout(fail, 20000);
+            v.src = url;
+        });
+    }
+    const storage = (method, path, body, type) => fetch(SB_URL + '/storage/v1/object/nib-ads/' + path, {
+        method, body, headers: Object.assign({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, type ? { 'Content-Type': type, 'cache-control': 'max-age=31536000' } : {})
+    });
+    const whyVideo = e => /^server 404/.test((e && e.message) || '') ? 'نشر الفيديو غير مفعّل بعد (الصق كود الفيديو في Supabase)' : /^upload/.test((e && e.message) || '') ? 'لم يُرفع الفيديو (' + e.message.slice(7) + ')' : why(e);
     function drawPanel() {
         form.innerHTML = '';
         if (!cAdminAcc()) return;
-        let data = '';
+        let data = '', clip = null;
         const file = makeEl('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
+        const movie = makeEl('input'); movie.type = 'file'; movie.accept = 'video/mp4,video/webm'; movie.hidden = true;
+        const pickMovie = rButton('🎬 اختيار فيديو', () => movie.click(), 'm-copy');
         const pick = rButton('📷 اختيار صورة', () => file.click(), 'm-copy'), preview = makeEl('div');
         const caption = makeEl('input', 'name-input'), msg = makeEl('p', 'f-note');
         caption.placeholder = 'النص أسفل الصورة (اختياري)'; caption.maxLength = 120;
         file.onchange = async () => {
             if (!file.files[0]) return;
             msg.textContent = '';
+            clip = null; pickMovie.textContent = '🎬 اختيار فيديو';
             try {
                 data = await shrink(file.files[0]);
                 preview.replaceChildren(picture({ img: data }));
                 pick.textContent = '📷 تغيير الصورة';
             } catch (e) { msg.textContent = WHY.image; }
         };
+        movie.onchange = async () => {
+            const chosen = movie.files[0];
+            if (!chosen) return;
+            movie.value = '';
+            if (!/^video\/(mp4|webm)$/.test(chosen.type)) { msg.textContent = 'اختر فيديو بصيغة MP4'; return; }
+            if (chosen.size > MAX_VIDEO) { msg.textContent = 'الفيديو كبير (' + Math.round(chosen.size / 1048576) + ' ميغا)، الحد 15 ميغا'; return; }
+            msg.textContent = 'لحظة...';
+            try {
+                const info = await probe(chosen);
+                clip = { file: chosen, ratio: info.ratio };
+                data = info.poster;
+                const video = picture({ img: data, v: 'x', r: info.ratio }, true);
+                video.querySelector('video').src = URL.createObjectURL(chosen);
+                preview.replaceChildren(video);
+                pickMovie.textContent = '🎬 تغيير الفيديو'; pick.textContent = '📷 اختيار صورة';
+                msg.textContent = '';
+            } catch (e) { msg.textContent = 'هذا الفيديو لا يعمل على الموبايل، جرّب فيديو MP4 آخر'; }
+        };
+        async function sendVideo(acc) {
+            const t = await fqRpc('nib_ad_ticket', { p_name: acc.name, p_pin: acc.pin, p_ext: clip.file.type === 'video/webm' ? 'webm' : 'mp4' });
+            if (t.status !== 'ok') return t;
+            msg.textContent = 'جاري رفع الفيديو... لا تغلق الصفحة';
+            const up = await storage('POST', t.path, clip.file, clip.file.type);
+            if (!up.ok) throw new Error('upload ' + up.status);
+            return fqRpc('nib_ad_video', { p_name: acc.name, p_pin: acc.pin, p_path: t.path, p_img: data, p_cap: caption.value.trim(), p_ratio: clip.ratio });
+        }
         const send = rButton('+ نشر الإعلان', async () => {
             const acc = cAdminAcc();
             if (!acc) return;
-            if (!data) { msg.textContent = 'اختر صورة أولاً'; return; }
+            if (!data) { msg.textContent = 'اختر صورة أو فيديو أولاً'; return; }
             send.disabled = true; msg.textContent = 'لحظة...';
             try {
-                const r = await fqRpc('nib_ad_add', { p_name: acc.name, p_pin: acc.pin, p_img: data, p_cap: caption.value.trim() });
+                const r = clip ? await sendVideo(acc) : await fqRpc('nib_ad_add', { p_name: acc.name, p_pin: acc.pin, p_img: data, p_cap: caption.value.trim() });
                 if (r.status !== 'ok') { msg.textContent = WHY[r.status] || 'لم يُنشر الإعلان'; return; }
                 await loadAds(true);
                 drawPanel();
                 form.appendChild(makeEl('p', 'f-done', 'تم نشر الإعلان ✓'));
-            } catch (e) { msg.textContent = why(e); }
+            } catch (e) { msg.textContent = whyVideo(e); }
             finally { send.disabled = false; }
         }, 'hero-btn quiz-btn');
-        form.append(makeEl('h3', '', 'إعلان جديد'), file, pick, preview, caption, send, msg);
+        form.append(makeEl('h3', '', 'إعلان جديد'), file, pick, movie, pickMovie, preview, caption, send, msg);
         drawList();
     }
     function drawList() {
@@ -217,32 +318,33 @@
         if (!list.length) card.appendChild(makeEl('p', 'f-text', 'لا توجد إعلانات حالياً'));
         list.forEach(a => {
             const msg = makeEl('p', 'f-note');
-            const del = button('m-out', '', '', async () => {
+            const del = button('ad-del', '', 'حذف الإعلان', async () => {
                 const acc = cAdminAcc();
-                if (!acc || !confirm('حذف هذا الإعلان؟')) return;
+                if (!acc || !await cAsk('trash', 'حذف الإعلان', 'هل تريد حذف هذا الإعلان؟', 'حذف', 'إلغاء')) return;
                 del.disabled = true;
                 try {
                     const r = await fqRpc('nib_ad_del', { p_name: acc.name, p_pin: acc.pin, p_id: a.id });
                     if (r.status !== 'ok') { msg.textContent = WHY[r.status] || 'لم يُحذف'; del.disabled = false; return; }
+                    if (r.video) storage('DELETE', r.video).catch(() => {});
                     writeStore('nabras_ads', savedAds().filter(x => x.id !== a.id));
                     drawAds(); drawList(); loadAds(true);
                 } catch (e) { msg.textContent = why(e); del.disabled = false; }
             });
-            del.textContent = '🗑 حذف';
-            card.append(picture(a), del, msg);
+            del.append(fIcon('trash', 34), makeEl('span', '', 'حذف'));
+            card.append(picture(a, true), del, msg);
         });
         published.appendChild(card);
     }
 
     function refresh() {
         horn.hidden = !cAdminAcc();
-        if (!home.classList.contains('active')) return;
+        if (!home.classList.contains('active')) return playAds();
         window.nibChamps.update();
         drawFajr(); pods.show(); drawAds();
         loadAds(); loadFajr();
     }
     new MutationObserver(refresh).observe(home, { attributes: true, attributeFilter: ['class'] });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); else playAds(); });
     window.addEventListener('online', () => { adsAsked = fajrAsked = 0; refresh(); });
     setInterval(refresh, 30000);
     refresh();

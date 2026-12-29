@@ -406,6 +406,18 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 [data-theme="dark"] .q-no{background:#182a2f;border-color:#2f4b4f;color:#dff3ef;}
 @keyframes qIn{from{opacity:0}}
 @keyframes qUp{from{transform:translateY(18px) scale(.95);opacity:0}}
+/* البحث: الكتابة واضحة في الوضعين، وألوان الوضع الليلي متناسقة */
+#search-input{color:#20464b!important;-webkit-text-fill-color:#20464b;caret-color:#087f73;}
+#search-input::placeholder{color:#6b8185;-webkit-text-fill-color:#6b8185;opacity:1;}
+[data-theme="dark"] #search-input{color:#f4fffb!important;-webkit-text-fill-color:#f4fffb;caret-color:#5eead4;}
+[data-theme="dark"] #search-input::placeholder{color:#9fbab7;-webkit-text-fill-color:#9fbab7;}
+[data-theme="dark"] .search-bar i{color:#5eead4!important;}
+[data-theme="dark"] .search-bar:focus-within{border-color:#2dd4bf!important;}
+[data-theme="dark"] .search-result-item p{color:#5eead4!important;}
+[data-theme="dark"] .result-tag{background:#123f3d!important;color:#7ff0dc!important;}
+[data-theme="dark"] .muted-center{color:#b7d3ce!important;background:#1d3739;border-color:#6b6440;}
+[data-theme="dark"] .header:after{background:#122b2d!important;color:#e0b45c!important;}
+[data-theme="dark"] .back-btn{background:#1d3739!important;color:#eff7f3!important;border-color:#8a7a45!important;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

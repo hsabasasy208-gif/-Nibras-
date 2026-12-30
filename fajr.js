@@ -170,7 +170,7 @@ function fStudy() {
         const now = fNow(), today = fDay(now), days = readStore('nabras_fajr', []), n = fStreak(days, today);
         const { start, end, custom } = fWindow(now, loc);
         const clock = t => new Date(t).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
-        box.append(fStar(n, 120), makeEl('h3', '', n + ' يوم التزام'), fCheer(n), makeEl('p', 'f-text', 'أذان الفجر اليوم: ' + clock(fajrTime(new Date(now), loc.lat, loc.lng))));
+        box.append(fStar(n, 120), makeEl('h3', '', n + ' يوم التزام'), fCheer(n));
         if (custom) box.appendChild(makeEl('p', 'f-text', 'وقت التسجيل في حملتك: من ' + clock(start) + ' إلى ' + clock(end)));
         if (days.includes(today)) { const done = makeEl('p', 'f-done', 'سُجّل حضورك اليوم، تقبّل الله'); done.prepend(cBadge(30)); box.appendChild(done); }
         else {

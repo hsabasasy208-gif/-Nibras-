@@ -342,6 +342,45 @@
         published.appendChild(card);
     }
 
+    /* خانة المستخدمين في الإعدادات: للمالك وحده، والخادم لا يعطي الأسماء لغيره */
+    let users = null, usersAsked = 0;
+    function drawUsers(note) {
+        let card = $('users-card');
+        if (!cAdminAcc()) { if (card) card.remove(); users = null; return; }
+        if (!card) {
+            card = makeEl('div', 'settings-card c-card'); card.id = 'users-card';
+            $('general-card').before(card);
+        }
+        const open = card.classList.contains('open');
+        card.innerHTML = '';
+        card.classList.toggle('open', open);
+        card.appendChild(cHead('user', users ? 'المستخدمون: ' + users.length : 'المستخدمون'));
+        if (note) card.appendChild(makeEl('p', 'c-msg', note));
+        if (!users) { if (!note) card.appendChild(makeEl('p', 'c-msg', 'لحظة...')); return; }
+        const list = makeEl('ol', 'u-list');
+        users.forEach((n, i) => { const li = makeEl('li'); li.append(makeEl('b', '', String(i + 1)), makeEl('span', '', n)); list.appendChild(li); });
+        card.appendChild(list);
+    }
+    async function loadUsers() {
+        drawUsers();
+        const acc = cAdminAcc();
+        if (!acc) return;
+        const turn = ++usersAsked;
+        try {
+            const r = await fqRpc('nib_users', { p_name: acc.name, p_pin: acc.pin });
+            if (turn !== usersAsked) return;
+            if (r.status !== 'ok') return drawUsers(WHY[r.status] || 'تعذر جلب الأسماء');
+            users = r.rows;
+            drawUsers();
+        } catch (e) {
+            if (turn !== usersAsked) return;
+            drawUsers(/^server 404/.test(e.message || '') ? 'الخانة غير مفعّلة بعد (الصق كود المستخدمين في Supabase)' : 'تأكد من الإنترنت وحاول مرة أخرى');
+        }
+    }
+    $('nav-settings').addEventListener('click', loadUsers);
+    // تختفي فور تسجيل الخروج
+    new MutationObserver(() => { if (!cAdminAcc()) drawUsers(); }).observe($('account-card'), { childList: true });
+
     function refresh() {
         horn.hidden = !cAdminAcc();
         if (!home.classList.contains('active')) return playAds();

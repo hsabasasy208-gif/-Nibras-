@@ -454,6 +454,10 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .msg-body{margin:0;line-height:1.9;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere;}
 .msg-card .msg-media{height:auto;width:100%;flex:none;}
 .msg-card .msg-media img{height:auto;}
+/* كالتطبيقات العادية: الضغط المطوّل لا يحدد ولا ينسخ شيئاً */
+*,*::before,*::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
+input,textarea{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default;}
+img{-webkit-user-drag:none;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

@@ -370,3 +370,6 @@ function fIcon(name, size) {
     });
     document.getElementById('nav-settings').addEventListener('click', () => settings.querySelectorAll('.c-card.open').forEach(x => x.classList.remove('open')));
 })();
+
+// لا تظهر قائمة «نسخ / تنزيل» عند الضغط المطوّل، إلا في خانات الكتابة
+document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });

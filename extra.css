@@ -441,6 +441,19 @@ a.lesson-item { text-decoration:none; color:var(--text-dark); }
 .u-list b{flex:none;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0b7f7a;color:#fff;font-size:12px;}
 .u-list span{min-width:0;overflow-wrap:anywhere;}
 [data-theme="dark"] .u-list li{background:linear-gradient(150deg,#1f3438,#172a2f);color:#f4fffb;border-color:#5f5a3c;}
+/* الإشعارات */
+.hb-bell{position:relative;}
+.hb-bell em{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:10px;background:#e0483e;color:#fff;font:900 11px/19px 'Cairo',sans-serif;font-style:normal;text-align:center;padding:0 3px;box-shadow:0 2px 6px rgba(0,0,0,.3);}
+.hb-bell em[hidden],#inbox-screen .ad-card[hidden]{display:none;}
+.msg-text{resize:vertical;min-height:96px;line-height:1.8;font-family:inherit;text-align:right;}
+.msg-row{display:flex;flex-wrap:wrap;gap:8px;}
+.msg-row [hidden]{display:none;}
+.msg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.msg-head small{opacity:.7;font-size:11.5px;}
+.msg-head b{background:#0b7f7a;color:#fff;border-radius:999px;padding:1px 10px;font-size:11px;}
+.msg-body{margin:0;line-height:1.9;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere;}
+.msg-card .msg-media{height:auto;width:100%;flex:none;}
+.msg-card .msg-media img{height:auto;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

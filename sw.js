@@ -1,8 +1,34 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v61';
+const CACHE_NAME = 'nibras-v62';
 importScripts('./fajr-queue.js');
 // يرفع تسجيلات الفجر عند عودة الإنترنت ولو كان التطبيق مغلقاً
 self.addEventListener('sync', (e) => { if (e.tag === 'fajr') e.waitUntil(fqFlush()); });
+// إشعارات المالك: يصل تنبيه فارغ، فنقرأ الرسالة الأحدث ونعرضها
+async function showNews() {
+  const store = await caches.open('nibras-news'), saved = await store.match('last');
+  const last = saved ? Number(await saved.text()) : 0;
+  let rows = [];
+  try { rows = (await fqRpc('nib_msgs', { p_have: [] })).rows || []; } catch (e) {}
+  const show = (title, options) => self.registration.showNotification(title,
+    Object.assign({ icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar' }, options));
+  if (!rows.length) return show('نِبراسُ الفتى المُسلم', { body: 'لديك إشعار جديد', tag: 'msg' });
+  const fresh = rows.filter(m => m.id > last).slice(0, last ? 3 : 1);
+  for (const m of (fresh.length ? fresh : rows.slice(0, 1)).reverse()) {
+    const options = { body: m.body || (m.v ? '🎬 فيديو جديد' : '📷 صورة جديدة'), tag: 'msg-' + m.id, timestamp: m.at };
+    if (m.img) options.image = m.img;
+    await show('نِبراسُ الفتى المُسلم', options);
+  }
+  await store.put('last', new Response(String(rows[0].id)));
+}
+self.addEventListener('push', (e) => e.waitUntil(showNews()));
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    if (!list.length) return self.clients.openWindow('./#inbox');
+    list[0].postMessage('nib-inbox');
+    return list[0].focus();
+  }));
+});
 // مواقع الخطوط والأيقونات نحفظها أيضاً لتعمل بلا إنترنت
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 const ASSETS = [
@@ -29,6 +55,7 @@ const ASSETS = [
   './fajr-queue.js',
   './fajr.js',
   './home.js',
+  './messages.js',
   './ic-lessons.webp',
   './ic-challenge.webp',
   './ic-fajr.svg',
@@ -65,7 +92,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null)))
+      Promise.all(keys.map((key) => (key !== CACHE_NAME && key !== 'nibras-news' ? caches.delete(key) : null)))
     )
   );
   self.clients.claim();

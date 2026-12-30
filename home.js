@@ -393,4 +393,6 @@
     window.addEventListener('online', () => { adsAsked = fajrAsked = 0; refresh(); });
     setInterval(refresh, 30000);
     refresh();
+    // أدوات تستعملها خانة الإشعارات (messages.js)
+    window.nibKit = { svg, button, newScreen, picture, shrink, probe, storage, MAX_VIDEO, WHY, btns, horn };
 })();

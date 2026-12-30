@@ -121,7 +121,7 @@
     }
     // سؤال واحد فقط على الرئيسية، بعد أن تختفي النوافذ الأخرى
     function offer() {
-        if (!canPush || Notification.permission !== 'default' || readStore('nabras_push_asked', false)) return;
+        if (!canPush || !navigator.onLine || Notification.permission !== 'default' || readStore('nabras_push_asked', false)) return;
         if (document.hidden || !home.classList.contains('active') || !readStore('nabras_account', null) || document.querySelector('.q-back,.fl-full')) return;
         writeStore('nabras_push_asked', true);
         cAsk('cloud', 'تفعيل الإشعارات', 'لتصلك الرسائل الجديدة ولو كان التطبيق مغلقاً', 'سماح', 'لاحقاً').then(yes => { if (yes) allow(); });
@@ -232,4 +232,52 @@
     if (canPush) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'nib-inbox') { openInbox(); } });
     subscribe().catch(() => {});
     refresh();
+})();
+
+/* التحديث التلقائي، ورسالة «شغّل الإنترنت» */
+(function () {
+    const home = $('home-screen');
+
+    // رسالة عند دخول التطبيق بلا إنترنت
+    let told = false;
+    async function connected() {
+        if (!navigator.onLine) return false;
+        try {
+            await Promise.race([fqRpc('nib_now', {}), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]);
+            return true;
+        } catch (e) { return /^server/.test(e.message || ''); }
+    }
+    connected().then(ok => {
+        if (ok) return;
+        const timer = setInterval(() => {
+            const splash = $('splash-screen');
+            if (splash && getComputedStyle(splash).visibility !== 'hidden' && getComputedStyle(splash).display !== 'none') return;
+            if (told || document.querySelector('.q-back,.fl-full')) return;
+            told = true; clearInterval(timer);
+            cAsk('cloud', 'شغّل الإنترنت', 'لترى المتصدرين وأعضاء رجال الفجر والإعلانات والإشعارات الجديدة، ولتسجيل الصلاة، شغّل الإنترنت. الدروس تعمل بدونه', 'حسناً');
+        }, 500);
+        window.addEventListener('online', () => { told = true; clearInterval(timer); }, { once: true });
+    });
+
+    // آخر إصدار: نفحصه عند الفتح وعند عودة الإنترنت، ونطبقه من الرئيسية
+    if (!('serviceWorker' in navigator)) return;
+    const sw = navigator.serviceWorker, had = !!sw.controller;
+    let ready = false, reloading = false;
+    function apply() {
+        if (!ready || reloading || !home.classList.contains('active') || document.querySelector('.q-back,.fl-full')) return;
+        reloading = true;
+        location.reload();
+    }
+    sw.addEventListener('controllerchange', () => { if (had) { ready = true; apply(); } });
+    new MutationObserver(apply).observe(home, { attributes: true, attributeFilter: ['class'] });
+    setInterval(apply, 5000);
+    const check = () => sw.ready.then(reg => reg.update()).catch(() => {});
+    // والتطبيق مغلق: المتصفح يشغّل هذا حين يعود الإنترنت (إن كان يدعمه)
+    const later = () => sw.ready.then(reg => reg.sync && reg.sync.register('update')).catch(() => {});
+    window.addEventListener('offline', later);
+    window.addEventListener('online', () => { check(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    if (!navigator.onLine) later(); else check();
+    setInterval(check, 30 * 60 * 1000);
+    sw.ready.then(reg => reg.periodicSync && reg.periodicSync.register('update', { minInterval: 6 * 3600 * 1000 })).catch(() => {});
 })();

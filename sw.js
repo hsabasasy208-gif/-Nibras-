@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v62';
+const CACHE_NAME = 'nibras-v63';
 importScripts('./fajr-queue.js');
 // يرفع تسجيلات الفجر عند عودة الإنترنت ولو كان التطبيق مغلقاً
 self.addEventListener('sync', (e) => { if (e.tag === 'fajr') e.waitUntil(fqFlush()); });
@@ -20,7 +20,11 @@ async function showNews() {
   }
   await store.put('last', new Response(String(rows[0].id)));
 }
-self.addEventListener('push', (e) => e.waitUntil(showNews()));
+// ينزّل آخر إصدار للتطبيق ولو كان مغلقاً
+const checkUpdate = () => self.registration.update().catch(() => {});
+self.addEventListener('sync', (e) => { if (e.tag === 'update') e.waitUntil(checkUpdate()); });
+self.addEventListener('periodicsync', (e) => { if (e.tag === 'update') e.waitUntil(checkUpdate()); });
+self.addEventListener('push', (e) => e.waitUntil(Promise.all([showNews(), checkUpdate()])));
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {

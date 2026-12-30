@@ -167,16 +167,10 @@ function fStudy() {
         const box = makeEl('div', 'f-card'), acc = readStore('nabras_account', null), loc = readStore('nabras_loc', null);
         mine.appendChild(box);
         if (!acc) { box.appendChild(makeEl('p', 'f-text', 'سجّل دخولك من الإعدادات لتشارك')); box.appendChild(rButton('الذهاب إلى الإعدادات', () => switchTab('settings'))); return; }
-        if (!loc) {
-            const go = rButton('اختيار المدينة من الإعدادات', () => switchTab('settings'));
-            go.prepend(fIcon('city', 34));
-            box.append(makeEl('p', 'f-text', 'اختر مدينتك ليعرف التطبيق وقت أذان الفجر عندك'), go);
-            return;
-        }
         const now = fNow(), today = fDay(now), days = readStore('nabras_fajr', []), n = fStreak(days, today);
         const { start, end, custom } = fWindow(now, loc);
         const clock = t => new Date(t).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
-        box.append(fStar(n, 120), makeEl('h3', '', n + ' يوم التزام'), fCheer(n), makeEl('p', 'f-text', 'أذان الفجر اليوم (' + loc.name + '): ' + clock(fajrTime(new Date(now), loc.lat, loc.lng))));
+        box.append(fStar(n, 120), makeEl('h3', '', n + ' يوم التزام'), fCheer(n), makeEl('p', 'f-text', 'أذان الفجر اليوم: ' + clock(fajrTime(new Date(now), loc.lat, loc.lng))));
         if (custom) box.appendChild(makeEl('p', 'f-text', 'وقت التسجيل في حملتك: من ' + clock(start) + ' إلى ' + clock(end)));
         if (days.includes(today)) { const done = makeEl('p', 'f-done', 'سُجّل حضورك اليوم، تقبّل الله'); done.prepend(cBadge(30)); box.appendChild(done); }
         else {
@@ -207,7 +201,7 @@ function fStudy() {
         data.forEach(x => {
             const row = makeEl('div', 'bd-row' + (x.me ? ' bd-me' : ''));
             const name = makeEl('b', '', x.n + (x.me && !x.city ? ' (أنت)' : ''));
-            if (x.city) name.appendChild(makeEl('small', 'm-sub', x.city + ' · الأعضاء: ' + x.k));
+            if (x.city) name.appendChild(makeEl('small', 'm-sub', 'الأعضاء: ' + x.k));
             row.append(makeEl('span', 'bd-rank', String(x.r)), x.city ? fIcon('mosque', 40) : fStar(x.c, 34), name, makeEl('span', 'bd-pts', x.c + ' ' + unit));
             if (owner && x.in !== undefined) {
                 // حضور يسجله المعلم؛ يمكنه التراجع عما سجله هو فقط
@@ -346,7 +340,6 @@ function fStudy() {
         if (join) input.inputMode = 'numeric';
         const go = rButton(join ? 'انضمام' : 'إنشاء الحملة', () => {
             const v = join ? input.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim() : input.value.trim();
-            if (!join && !readStore('nabras_loc', null)) { msg.textContent = 'اختر مدينتك من الإعدادات أولاً'; return; }
             act(form, v, msg);
         }, 'hero-btn quiz-btn');
         card.append(input, go, msg);
@@ -357,8 +350,7 @@ function fStudy() {
         tabs.innerHTML = '';
         if (!my) return;
         const q = my.mosque;
-        const items = !q ? [['mine', 'مسجدي'], ['region', 'منطقتي'], ['all', 'المساجد']] :
-            q.owner ? [['mine', 'حملة مسجدي'], ['near', 'المساجد حولي']] : [['mine', 'مسجدي'], ['near', 'المساجد حولي'], ['all', 'المساجد']];
+        const items = [['mine', q && q.owner ? 'حملة مسجدي' : 'مسجدي'], ['all', 'المساجد']];
         if (!items.some(x => x[0] === tab)) tab = 'mine';
         items.forEach(([id, label]) => {
             const b = makeEl('button', 'm-tab' + (tab === id ? ' on' : ''), label);
@@ -374,13 +366,12 @@ function fStudy() {
             }
             return;
         }
-        if (want === 'region' && !readStore('nabras_loc', null)) return say('اختر مدينتك من الإعدادات لترى ترتيب منطقتك');
         say('لحظة...');
         try {
             const r = await call(want);
             if (turn !== asked) return;
             if (r.status !== 'ok') return say('القائمة غير متاحة حالياً');
-            const mosques = want === 'all' || want === 'near';
+            const mosques = want === 'all';
             if (!r.rows.length) return say(mosques ? 'لا توجد حملات بعد، كن أول مسجد 🌟' : 'كن أول رجال الفجر 🌟');
             rows(r.rows, mosques ? 'نقطة' : 'يوم');
             if (mosques) list.prepend(makeEl('p', 'muted-center', 'نقاط المسجد = مجموع أيام التزام أفضل 10 أعضاء'));

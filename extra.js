@@ -259,7 +259,7 @@ new MutationObserver(list => list.forEach(m => {
     if (m.type === 'characterData') spellSalawat(m.target); else m.addedNodes.forEach(spellSalawat);
 })).observe(document.body, { childList: true, subtree: true, characterData: true });
 
-/* مدينة الطالب: يختارها بالاسم عند الدخول ويغيرها من الإعدادات */
+/* المدن المعروفة */
 const F_CITIES = [['حلب', 36.20, 37.16], ['دمشق', 33.51, 36.29], ['حمص', 34.73, 36.72], ['حماة', 35.13, 36.75], ['إدلب', 35.93, 36.63], ['إعزاز', 36.59, 37.05], ['الباب', 36.37, 37.51], ['اللاذقية', 35.52, 35.79], ['طرطوس', 34.89, 35.89], ['الرقة', 35.95, 39.01], ['دير الزور', 35.34, 40.14], ['الحسكة', 36.50, 40.75], ['درعا', 32.62, 36.10], ['السويداء', 32.71, 36.57], ['إسطنبول', 41.01, 28.98], ['غازي عنتاب', 37.06, 37.38]];
 function fCity(loc) {
     if (!loc) return null;
@@ -268,27 +268,8 @@ function fCity(loc) {
     return best || 'منطقة أخرى';
 }
 
-(function () {
-    // من حدد موقعه سابقاً نحوله إلى أقرب مدينة
-    const loc = readStore('nabras_loc', null);
-    if (!loc || F_CITIES.some(c => c[0] === loc.name)) return;
-    const c = F_CITIES.find(x => x[0] === fCity(loc));
-    if (c) writeStore('nabras_loc', { name: c[0], lat: c[1], lng: c[2] }); else localStorage.removeItem('nabras_loc');
-})();
-const saveCity = name => { const c = F_CITIES.find(x => x[0] === name); if (c) writeStore('nabras_loc', { name: c[0], lat: c[1], lng: c[2] }); };
-/* مربعات المدن؛ ترجع العنصر، والمدينة المختارة في data-city */
-function cityGrid(selected) {
-    const grid = makeEl('div', 'city-grid');
-    grid.dataset.city = selected || '';
-    F_CITIES.forEach(([name]) => {
-        const b = makeEl('button', 'city-btn' + (name === selected ? ' on' : ''));
-        b.type = 'button';
-        b.append(fIcon('city', 34), makeEl('span', '', name));
-        b.onclick = () => { grid.dataset.city = name; grid.querySelectorAll('.city-btn').forEach(x => x.classList.toggle('on', x === b)); };
-        grid.appendChild(b);
-    });
-    return grid;
-}
+// أُلغي اختيار المحافظة: وقت الأذان التلقائي يُحسب على حلب للجميع
+{ const c = F_CITIES[0]; writeStore('nabras_loc', { name: c[0], lat: c[1], lng: c[2] }); }
 
 /* أيقونات مرسومة: قفل وتسجيل ونسخ بخط متوهج، ومسجد بإطار هندسي */
 let fIconN = 0;

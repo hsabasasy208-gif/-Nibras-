@@ -95,8 +95,6 @@ async function cEnter(action, pre = 'c') {
     const pin = admin ? raw : cDigits(raw);
     const say = t => { $(pre + '-msg').textContent = t; };
     if (name.length < 2 || !(admin ? pin.length >= 4 : /^\d{4}$/.test(pin))) return say(admin ? 'اكتب كلمة المرور' : 'اكتب اسمك الثلاثي ورمزاً من 4 أرقام');
-    const grid = pre === 'g' && document.querySelector('.c-gate .city-grid');
-    if (grid && !grid.dataset.city) return say('اختر مدينتك');
     say('لحظة...');
     try {
         const local = cSnap();
@@ -110,7 +108,6 @@ async function cEnter(action, pre = 'c') {
         if (r.status !== 'ok') return say(msg || 'تعذّر الدخول');
         const data = Object.keys(r.data).length ? r.data : local;
         cApply(data);
-        if (grid) saveCity(grid.dataset.city);
         writeStore(C_ACC, { name, pin, rev: r.rev, sent: cText(data) });
         try { sessionStorage.setItem('nabras_welcome', action); } catch (e) {}
         location.reload();
@@ -257,36 +254,6 @@ function cRender() {
     $('account-card').before(group);
 })();
 
-/* مدينتي: تغييرها مع زر حفظ وتأكيد */
-(function () {
-    const card = makeEl('div', 'sub-card');
-    function show(done) {
-        const loc = readStore('nabras_loc', null);
-        card.innerHTML = '';
-        const change = rButton('تغيير المدينة', () => {
-            change.remove();
-            const grid = cityGrid(loc && loc.name), msg = makeEl('p', 'c-msg');
-            const save = rButton('حفظ المدينة', () => {
-                const name = grid.dataset.city;
-                if (!name) { msg.textContent = 'اختر مدينتك أولاً'; return; }
-                if (!confirm('هل تريد حفظ «' + name + '» مدينةً لك؟')) return;
-                saveCity(name);
-                if (typeof fWinSync === 'function') fWinSync();
-                show(true);
-            });
-            save.prepend(fIcon('check', 34));
-            card.append(grid, save, msg);
-        });
-        change.prepend(fIcon('city', 34));
-        card.appendChild(cHead('city', loc ? 'مدينتي: ' + loc.name : 'لم تختر مدينتك بعد'));
-        if (done) { const ok = makeEl('p', 'c-msg', 'تم حفظ مدينتك'); ok.prepend(cBadge(22)); card.appendChild(ok); }
-        card.appendChild(change);
-    }
-    show();
-    $('general-card').appendChild(card);
-    $('nav-settings').addEventListener('click', () => show());
-})();
-
 /* طلب نسخة من التطبيق */
 (function () {
     const order = makeEl('div', 'settings-card c-card'), wa = makeEl('a', 'up-link up-whatsapp');
@@ -342,7 +309,6 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         const skip = rButton('المتابعة الآن والتسجيل لاحقاً', () => o.remove(), 'c-skip');
         skip.id = 'c-skip'; skip.style.display = navigator.onLine ? 'none' : '';
         show();
-        const cityNow = readStore('nabras_loc', null);
         cPinMode(name, pin);
         // أولاً: أيقونتان، حساب قديم أو حساب جديد
         const choose = makeEl('div', 'g-choose'), form = makeEl('div', 'g-form');
@@ -357,7 +323,7 @@ function cShowSkip() { const b = $('c-skip'); if (b) b.style.display = ''; }
         const back = makeEl('button', 'g-link g-back', '→ رجوع'); back.type = 'button';
         back.onclick = () => { form.hidden = true; choose.hidden = false; };
         form.hidden = true;
-        form.append(back, title, nameBox, pinBox, makeEl('p', 'g-city', 'اختر مدينتك'), cityGrid(cityNow && cityNow.name), note, msg, main, foot);
+        form.append(back, title, nameBox, pinBox, note, msg, main, foot);
         box.append(choose, form, skip);
     }
 

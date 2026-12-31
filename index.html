@@ -1540,6 +1540,7 @@
                     }
                     const card = makeEl('div', 'study-card');
                     card.appendChild(makeEl('h4', '', (index + 1) + '. ' + h.q));
+                    if (h.audio) card.appendChild(listenButton(h.audio));
                     const box = makeEl('div', 'hadith-words');
                     box.appendChild(makeEl('div', 'hadith-words-label', 'شرح المفردات'));
                     (h.words || []).forEach(([w, m]) => {

@@ -373,3 +373,39 @@ function fIcon(name, size) {
 
 // لا تظهر قائمة «نسخ / تنزيل» عند الضغط المطوّل، إلا في خانات الكتابة
 document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });
+
+/* زر «استمع» للحديث: ضغطة تشغّل وضغطة توقف، ويتوقف عند مغادرة الصفحة */
+let listenPlayer = null, listenShown = null;
+function listenStop() {
+    if (listenPlayer) listenPlayer.pause();
+}
+function listenButton(src) {
+    const icon = d => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    const PLAY = icon('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9q2 3 0 6M18.500 7q3.500 5 0 10"/>');
+    const STOP = icon('<path d="M8 5v14M16 5v14" stroke-width="3.500"/>');
+    const button = makeEl('button', 'listen-btn'), mark = makeEl('i'), label = makeEl('span');
+    button.type = 'button';
+    button.append(mark, label);
+    const show = playing => {
+        mark.innerHTML = playing ? STOP : PLAY;
+        label.textContent = playing ? 'إيقاف' : 'استمع للحديث';
+        button.classList.toggle('on', playing);
+    };
+    show(false);
+    button.onclick = () => {
+        if (listenShown === show && listenPlayer && !listenPlayer.paused) return listenStop();
+        if (listenShown !== show) {
+            listenStop();
+            if (listenShown) listenShown(false);
+            const player = new Audio(src);
+            listenPlayer = player;
+            listenShown = show;
+            player.onplay = () => { if (listenPlayer === player) show(true); };
+            player.onpause = player.onended = () => { if (listenPlayer === player) show(false); };
+        }
+        listenPlayer.play().catch(() => { listenShown = null; show(false); });
+    };
+    return button;
+}
+new MutationObserver(() => { if (!$('study-screen').classList.contains('active')) listenStop(); })
+    .observe($('study-screen'), { attributes: true, attributeFilter: ['class'] });

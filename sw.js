@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v68';
+const CACHE_NAME = 'nibras-v69';
 importScripts('./fajr-queue.js');
 // يرفع تسجيلات الفجر عند عودة الإنترنت ولو كان التطبيق مغلقاً
 self.addEventListener('sync', (e) => { if (e.tag === 'fajr') e.waitUntil(fqFlush()); });
@@ -67,6 +67,7 @@ const ASSETS = [
   './podium.js',
   './flame.js',
   './flame.mp3',
+  './hadith-arkan.mp3',
   './shamail.js',
   './videos.js',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
@@ -111,7 +112,7 @@ self.addEventListener('fetch', (e) => {
     const nav = e.request.mode === 'navigate';
     const saved = await cache.match(e.request, { ignoreSearch: nav }) || (nav ? await cache.match('./') : undefined);
     const fresh = fetch(e.request).then((res) => {
-      if (res && (res.ok || res.type === 'opaque')) cache.put(e.request, clean(res.clone()));
+      if (res && res.status !== 206 && (res.ok || res.type === 'opaque')) cache.put(e.request, clean(res.clone()));
       return e.request.mode === 'navigate' ? clean(res) : res;
     });
     if (!saved) return fresh;

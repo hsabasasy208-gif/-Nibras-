@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v72';
+const CACHE_NAME = 'nibras-v73';
 importScripts('./fajr-queue.js');
 // يرفع تسجيلات الفجر عند عودة الإنترنت ولو كان التطبيق مغلقاً
 self.addEventListener('sync', (e) => { if (e.tag === 'fajr') e.waitUntil(fqFlush()); });
@@ -125,11 +125,19 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin && !FONT_HOSTS.includes(url.hostname)) return;
   if (url.origin === self.location.origin && audioPaths.includes(url.pathname)) {
     e.respondWith(caches.open(AUDIO_CACHE).then(async (cache) => {
-      const saved = await cache.match(url.pathname);
-      if (saved) return saved;
-      const res = await fetch(url.href);
-      if (res.status === 200) await cache.put(url.pathname, res.clone());
-      return res;
+      let res = await cache.match(url.pathname);
+      if (!res) {
+        res = await fetch(url.href);
+        if (res.status === 200) await cache.put(url.pathname, res.clone());
+      }
+      // المشغّل يطلب أجزاء من الملف عند التقديم والتأخير
+      const range = /bytes=(\d+)-(\d*)/.exec(e.request.headers.get('range') || '');
+      if (!range || res.status !== 200) return res;
+      const whole = await res.blob(), from = Number(range[1]);
+      const to = range[2] ? Math.min(Number(range[2]), whole.size - 1) : whole.size - 1;
+      return new Response(whole.slice(from, to + 1), { status: 206, headers: {
+        'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': String(to - from + 1),
+        'Content-Range': 'bytes ' + from + '-' + to + '/' + whole.size } });
     }));
     return;
   }

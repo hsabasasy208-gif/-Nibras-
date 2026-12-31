@@ -374,38 +374,60 @@ function fIcon(name, size) {
 // لا تظهر قائمة «نسخ / تنزيل» عند الضغط المطوّل، إلا في خانات الكتابة
 document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });
 
-/* زر «استمع» للحديث: ضغطة تشغّل وضغطة توقف، ويتوقف عند مغادرة الصفحة */
-let listenPlayer = null, listenShown = null;
-function listenStop() {
-    if (listenPlayer) listenPlayer.pause();
-}
+/* مشغّل صوت الحديث: زر تشغيل وإيقاف، وشريط للتقديم والتأخير */
+const listenAll = [];
+function listenStop() { listenAll.forEach(a => a.pause()); }
 function listenButton(src) {
-    const icon = d => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-    const PLAY = icon('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9q2 3 0 6M18.500 7q3.500 5 0 10"/>');
-    const STOP = icon('<path d="M8 5v14M16 5v14" stroke-width="3.500"/>');
-    const button = makeEl('button', 'listen-btn'), mark = makeEl('i'), label = makeEl('span');
+    const icon = d => '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + d + '</svg>';
+    const PLAY = icon('<path d="M8 5.500v13a1 1 0 0 0 1.500.9l10-6.500a1 1 0 0 0 0-1.700l-10-6.500A1 1 0 0 0 8 5.500z"/>');
+    const PAUSE = icon('<rect x="6.500" y="5" width="4" height="14" rx="1.200"/><rect x="13.500" y="5" width="4" height="14" rx="1.200"/>');
+    const box = makeEl('div', 'player'), bar = makeEl('input', 'player-bar'), times = makeEl('div', 'player-times');
+    const now = makeEl('span', '', '0:00'), total = makeEl('span', '', '--:--'), button = makeEl('button', 'player-btn');
+    bar.type = 'range'; bar.min = 0; bar.max = 1000; bar.value = 0; bar.setAttribute('aria-label', 'موضع الصوت');
     button.type = 'button';
-    button.append(mark, label);
-    const show = playing => {
-        mark.innerHTML = playing ? STOP : PLAY;
-        label.textContent = playing ? 'إيقاف' : 'استمع للحديث';
-        button.classList.toggle('on', playing);
+    times.append(now, total);
+    box.append(makeEl('small', '', 'استمع للحديث'), bar, times, button);
+
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.src = src;
+    listenAll.push(audio);
+    let dragging = false, wanted = null; // موضع اختاره الطالب قبل أن يجهز الصوت
+    const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    const fill = () => bar.style.setProperty('--p', (bar.value / 10) + '%');
+    const state = () => {
+        button.innerHTML = audio.paused ? PLAY : PAUSE;
+        button.setAttribute('aria-label', audio.paused ? 'تشغيل' : 'إيقاف');
     };
-    show(false);
+    const move = () => {
+        if (dragging || !isFinite(audio.duration)) return;
+        bar.value = audio.currentTime / audio.duration * 1000;
+        now.textContent = clock(audio.currentTime);
+        fill();
+    };
+    const seek = () => {
+        if (wanted === null || !isFinite(audio.duration)) return;
+        audio.currentTime = wanted * audio.duration;
+        wanted = null;
+    };
+    audio.onloadedmetadata = () => { total.textContent = clock(audio.duration); seek(); };
+    audio.ontimeupdate = move;
+    audio.onplay = audio.onpause = state;
+    audio.onended = () => { audio.currentTime = 0; state(); move(); };
+    bar.oninput = () => {
+        dragging = true;
+        fill();
+        if (isFinite(audio.duration)) now.textContent = clock(bar.value / 1000 * audio.duration);
+    };
+    bar.onchange = () => { dragging = false; wanted = bar.value / 1000; seek(); };
     button.onclick = () => {
-        if (listenShown === show && listenPlayer && !listenPlayer.paused) return listenStop();
-        if (listenShown !== show) {
-            listenStop();
-            if (listenShown) listenShown(false);
-            const player = new Audio(src);
-            listenPlayer = player;
-            listenShown = show;
-            player.onplay = () => { if (listenPlayer === player) show(true); };
-            player.onpause = player.onended = () => { if (listenPlayer === player) show(false); };
-        }
-        listenPlayer.play().catch(() => { listenShown = null; show(false); });
+        if (!audio.paused) return audio.pause();
+        listenStop();
+        if (audio.error) audio.load(); // أعد المحاولة إن فشل التحميل سابقاً
+        audio.play().catch(state);
     };
-    return button;
+    state(); fill();
+    return box;
 }
 new MutationObserver(() => { if (!$('study-screen').classList.contains('active')) listenStop(); })
     .observe($('study-screen'), { attributes: true, attributeFilter: ['class'] });

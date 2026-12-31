@@ -386,7 +386,8 @@ function listenButton(src) {
     bar.type = 'range'; bar.min = 0; bar.max = 1000; bar.value = 0; bar.setAttribute('aria-label', 'موضع الصوت');
     button.type = 'button';
     times.append(now, total);
-    box.append(makeEl('small', '', 'استمع للحديث'), bar, times, button);
+    times.insertBefore(bar, total);
+    box.append(button, times);
 
     const audio = new Audio();
     audio.preload = 'metadata';

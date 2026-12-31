@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v71';
+const CACHE_NAME = 'nibras-v72';
 importScripts('./fajr-queue.js');
 // يرفع تسجيلات الفجر عند عودة الإنترنت ولو كان التطبيق مغلقاً
 self.addEventListener('sync', (e) => { if (e.tag === 'fajr') e.waitUntil(fqFlush()); });
@@ -67,7 +67,6 @@ const ASSETS = [
   './podium.js',
   './flame.js',
   './flame.mp3',
-  './hadith-arkan.mp3',
   './shamail.js',
   './videos.js',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
@@ -75,11 +74,27 @@ const ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2'
 ];
 
+// أصوات الأحاديث: تُنزّل مرة واحدة وتبقى بين الإصدارات (إن تغيّر صوت فغيّر اسم ملفه)
+const AUDIO_CACHE = 'nibras-audio';
+const AUDIO = ['./hadith-arkan.mp3', './hadith-2.mp3', './hadith-3.mp3', './hadith-4.mp3'];
+const audioPaths = AUDIO.map((url) => new URL(url, self.location).pathname);
+async function saveAudio() {
+  const cache = await caches.open(AUDIO_CACHE);
+  for (const url of AUDIO) {
+    try {
+      if (await cache.match(url)) continue;
+      const res = await fetch(url, { cache: 'reload' });
+      if (res.status === 200) await cache.put(url, res);
+    } catch (e) {}
+  }
+}
+
 // الخادم قد يعيد توجيه index.html إلى / والمتصفح يرفض فتح رد معاد توجيهه، فنحفظه نسخة نظيفة
 const clean = (res) => res.redirected ? new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers }) : res;
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
+  e.waitUntil(saveAudio());
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       // cache: 'reload' حتى نأخذ النسخة الجديدة من الخادم
@@ -97,7 +112,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.map((key) => (key !== CACHE_NAME && key !== 'nibras-news' ? caches.delete(key) : null)))
+      Promise.all(keys.map((key) => (key !== CACHE_NAME && key !== 'nibras-news' && key !== AUDIO_CACHE ? caches.delete(key) : null)))
     )
   );
   self.clients.claim();
@@ -108,6 +123,16 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin && !FONT_HOSTS.includes(url.hostname)) return;
+  if (url.origin === self.location.origin && audioPaths.includes(url.pathname)) {
+    e.respondWith(caches.open(AUDIO_CACHE).then(async (cache) => {
+      const saved = await cache.match(url.pathname);
+      if (saved) return saved;
+      const res = await fetch(url.href);
+      if (res.status === 200) await cache.put(url.pathname, res.clone());
+      return res;
+    }));
+    return;
+  }
   e.respondWith(caches.open(CACHE_NAME).then(async (cache) => {
     const nav = e.request.mode === 'navigate';
     const saved = await cache.match(e.request, { ignoreSearch: nav }) || (nav ? await cache.match('./') : undefined);

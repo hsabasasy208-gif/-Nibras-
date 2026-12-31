@@ -409,3 +409,29 @@ function listenButton(src) {
 }
 new MutationObserver(() => { if (!$('study-screen').classList.contains('active')) listenStop(); })
     .observe($('study-screen'), { attributes: true, attributeFilter: ['class'] });
+
+/* زر «نسخ» أسفل الحديث: ينسخ النص من البيانات كما هو بتشكيله */
+function copyButton(text) {
+    const button = makeEl('button', 'copy-btn'), label = makeEl('span', '', 'نسخ');
+    button.type = 'button';
+    button.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>';
+    button.appendChild(label);
+    const old = () => {
+        const area = makeEl('textarea');
+        area.value = text; area.readOnly = true; area.style.cssText = 'position:fixed;top:0;opacity:0';
+        document.body.appendChild(area); area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+    };
+    let timer;
+    const say = ok => {
+        label.textContent = ok ? 'تم النسخ ✓' : 'لم يُنسخ';
+        clearTimeout(timer); timer = setTimeout(() => { label.textContent = 'نسخ'; }, 1800);
+    };
+    button.onclick = () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => say(true), () => say(old()));
+        else say(old());
+    };
+    return button;
+}

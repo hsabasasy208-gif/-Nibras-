@@ -463,6 +463,8 @@ img{-webkit-user-drag:none;}
 .listen-btn.on{background:linear-gradient(135deg,#14a89a,#0b7f7a);color:#fff;}
 [data-theme="dark"] .listen-btn{color:#8ff0dc;}
 [data-theme="dark"] .listen-btn.on{color:#fff;}
+.copy-btn{display:flex;align-items:center;gap:6px;margin:10px auto 0 0;padding:5px 12px;border-radius:999px;border:1.2px solid #cfa84a;background:transparent;color:#0b6f69;font:800 12px 'Cairo',sans-serif;cursor:pointer;}
+[data-theme="dark"] .copy-btn{color:#8ff0dc;}
 /*SPLASH*/
 #splash-screen.cover{background:#fdf4de !important;overflow:hidden;display:block;padding:0 !important;border:0 !important;}
 #splash-screen.cover::before,#splash-screen.cover::after{display:none !important;content:none !important;}

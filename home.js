@@ -70,7 +70,7 @@
     adsWrap.append(adsBox);
     /* فيديو الإعلان: يبدأ مكتوماً، وزر الصوت بجانب البانر */
     const VIDEO_URL = SB_URL + '/storage/v1/object/public/nib-ads/';
-    const sound = button('hb-sound', '', 'تشغيل الصوت', () => { muted = !muted; playAds(); });
+    const sound = button('hb-sound', '', 'تشغيل الصوت', e => { e.stopPropagation(); muted = !muted; playAds(); });
     let muted = true, inView = true;
     // سماعة بيضاء بثلاث موجات، وعند الكتم تظهر علامة ×
     const speaker = off => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
@@ -116,12 +116,18 @@
             card.classList.add('hb-ad-video');
             card.style.aspectRatio = String(ratio);
             card.style.maxWidth = Math.round(430 * ratio) + 'px';
-        } else {
+        } else if (a.img) {
             const img = makeEl('img');
             img.src = a.img; img.alt = a.cap || 'إعلان';
             card.appendChild(img);
-        }
+        } else card.classList.add('hb-ad-text');
         if (a.cap) card.appendChild(makeEl('p', '', a.cap));
+        if (a.font) card.classList.add('ad-f-' + a.font);
+        // الرابط لا يُكتب على الإعلان، يُفتح بالضغط عليه فقط
+        if (/^https?:\/\//i.test(a.link || '') && !(inList && a.v)) {
+            card.classList.add('hb-ad-link');
+            card.addEventListener('click', () => window.open(a.link, '_blank', 'noopener'));
+        }
         return card;
     };
     let adsDrawn = null;
@@ -144,7 +150,8 @@
             const r = await fqRpc('nib_ads', { p_have: old.map(a => a.id) });
             if (turn !== adsTurn || r.status !== 'ok') return;
             // الصور المحفوظة على الموبايل لا تُحمَّل مرة ثانية
-            const list = r.rows.map(a => ({ id: a.id, cap: a.cap, v: a.v || '', r: a.r || 0, img: a.img || (old.find(o => o.id === a.id) || {}).img })).filter(a => a.img);
+            const list = r.rows.map(a => ({ id: a.id, cap: a.cap, v: a.v || '', r: a.r || 0, link: a.link || '', font: a.font || '', img: a.img || (old.find(o => o.id === a.id) || {}).img || '' }))
+                .filter(a => a.img || (!a.v && a.cap));
             writeStore('nabras_ads', list);
             drawAds(); drawList();
         } catch (e) { /* بدون إنترنت: تبقى الإعلانات المحفوظة */ }
@@ -197,7 +204,7 @@
     /* لوحة النشر: لحساب المشرف وحده، والخادم يتحقق في كل عملية */
     const panel = newScreen('ads', 'نشر الإعلانات'), form = makeEl('div', 'ad-card'), published = makeEl('div');
     panel.append(form, published);
-    const WHY = { bad: 'كلمة المرور غير صحيحة', locked: 'محاولات كثيرة، انتظر ربع ساعة', denied: 'هذه اللوحة لحساب المشرف فقط', none: 'هذه اللوحة لحساب المشرف فقط', full: 'وصلت للحد الأقصى (8 إعلانات)، احذف إعلاناً أولاً', image: 'الصورة غير مناسبة، اختر صورة أخرى' };
+    const WHY = { bad: 'كلمة المرور غير صحيحة', locked: 'محاولات كثيرة، انتظر ربع ساعة', denied: 'هذه اللوحة لحساب المشرف فقط', none: 'هذه اللوحة لحساب المشرف فقط', full: 'وصلت للحد الأقصى (8 إعلانات)، احذف إعلاناً أولاً', image: 'الصورة غير مناسبة، اختر صورة أخرى', link: 'الرابط غير صحيح', empty: 'اختر صورة أو فيديو، أو اكتب نص الإعلان' };
     const why = e => /^server/.test((e && e.message) || '') ? 'النشر غير مفعّل على الخادم بعد (الصق كود الإعلانات في Supabase)' : 'تأكد من الإنترنت وحاول مرة أخرى';
     // تصغير الصورة على الموبايل قبل رفعها
     function shrink(file) {
@@ -252,6 +259,29 @@
         method, body, headers: Object.assign({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, type ? { 'Content-Type': type, 'cache-control': 'max-age=31536000' } : {})
     });
     const whyVideo = e => /^server 404/.test((e && e.message) || '') ? 'نشر الفيديو غير مفعّل بعد (الصق كود الفيديو في Supabase)' : /^upload/.test((e && e.message) || '') ? 'لم يُرفع الفيديو (' + e.message.slice(7) + ')' : why(e);
+    const FONTS = [['', 'القاهرة'], ['amiri', 'أميري'], ['tajawal', 'تجوّل'], ['kufi', 'كوفي'], ['ruqaa', 'رقعة'], ['lalezar', 'لاله زار'], ['naskh', 'نسخ']];
+    // «example.com» تصير «https://example.com»، والنص الذي ليس رابطاً يُرفض
+    const fixLink = text => {
+        let t = text.trim();
+        if (!t) return '';
+        if (!/^https?:\/\//i.test(t)) t = 'https://' + t;
+        return /^https?:\/\/[^\s\/<>"]+\.[^\s<>"]+$/i.test(t) && t.length <= 500 ? t : null;
+    };
+    // معاينة الإعلان بنفس شكله في الرئيسية
+    function peek(draft, src) {
+        const veil = makeEl('div', 'ad-peek'), box = makeEl('div', 'ad-card'), view = makeEl('div', 'hb-ads');
+        const card = picture(draft), video = card.querySelector('video');
+        if (video) {
+            video.src = src; video.loop = true; video.autoplay = true;
+        }
+        view.appendChild(card);
+        const close = rButton('إغلاق المعاينة', () => { if (video) video.pause(); veil.remove(); }, 'hero-btn quiz-btn');
+        box.append(makeEl('h3', '', 'هكذا سيظهر الإعلان'), view);
+        if (draft.link) box.appendChild(makeEl('p', 'f-note', 'اضغط على الإعلان لتجربة الرابط'));
+        box.appendChild(close);
+        veil.appendChild(box);
+        $('ads-screen').appendChild(veil);
+    }
     function drawPanel() {
         form.innerHTML = '';
         if (!cAdminAcc()) return;
@@ -261,7 +291,34 @@
         const pickMovie = rButton('🎬 اختيار فيديو', () => movie.click(), 'm-copy');
         const pick = rButton('📷 اختيار صورة', () => file.click(), 'm-copy'), preview = makeEl('div');
         const caption = makeEl('input', 'name-input'), msg = makeEl('p', 'f-note');
-        caption.placeholder = 'النص أسفل الصورة (اختياري)'; caption.maxLength = 120;
+        caption.placeholder = 'نص الإعلان (تحت الصورة أو لوحده)'; caption.maxLength = 120;
+        const link = makeEl('input', 'name-input');
+        link.type = 'url'; link.placeholder = 'رابط مخفي يفتح عند الضغط (اختياري)'; link.maxLength = 500; link.dir = 'auto';
+        let font = '';
+        const fonts = makeEl('div', 'ad-fonts');
+        FONTS.forEach(([key, label]) => {
+            const chip = button('m-copy' + (key ? ' ad-f-' + key : ' on'), '', '', () => {
+                font = key;
+                [...fonts.children].forEach(c => c.classList.toggle('on', c === chip));
+            });
+            chip.appendChild(makeEl('p', '', label));
+            fonts.appendChild(chip);
+        });
+        const drop = rButton('✕ إزالة الصورة أو الفيديو (إعلان كتابة فقط)', () => {
+            data = ''; clip = null; file.value = ''; preview.replaceChildren(); drop.hidden = true; msg.textContent = '';
+            pick.textContent = '📷 اختيار صورة'; pickMovie.textContent = '🎬 اختيار فيديو';
+        }, 'm-copy ad-drop');
+        drop.hidden = true;
+        // ما سيُنشر، أو null مع رسالة إن نقص شيء
+        function draft() {
+            const url = fixLink(link.value), cap = caption.value.trim();
+            if (url === null) { msg.textContent = WHY.link; return null; }
+            if (!data && !cap) { msg.textContent = WHY.empty; return null; }
+            msg.textContent = '';
+            return { img: data, cap, link: url, font, v: clip ? 'x' : '', r: clip ? clip.ratio : 0 };
+        }
+        let clipUrl = '';
+        const look = rButton('👁 معاينة', () => { const d = draft(); if (d) peek(d, clipUrl); }, 'm-copy ad-look');
         file.onchange = async () => {
             if (!file.files[0]) return;
             msg.textContent = '';
@@ -269,6 +326,7 @@
             try {
                 data = await shrink(file.files[0]);
                 preview.replaceChildren(picture({ img: data }));
+                drop.hidden = false;
                 pick.textContent = '📷 تغيير الصورة';
             } catch (e) { msg.textContent = WHY.image; }
         };
@@ -284,35 +342,42 @@
                 clip = { file: chosen, ratio: info.ratio };
                 data = info.poster;
                 const video = picture({ img: data, v: 'x', r: info.ratio }, true);
-                video.querySelector('video').src = URL.createObjectURL(chosen);
+                if (clipUrl) URL.revokeObjectURL(clipUrl);
+                clipUrl = URL.createObjectURL(chosen);
+                video.querySelector('video').src = clipUrl;
+                drop.hidden = false;
                 preview.replaceChildren(video);
                 pickMovie.textContent = '🎬 تغيير الفيديو'; pick.textContent = '📷 اختيار صورة';
                 msg.textContent = '';
             } catch (e) { msg.textContent = 'هذا الفيديو لا يعمل على الموبايل، جرّب فيديو MP4 آخر'; }
         };
-        async function sendVideo(acc) {
+        async function sendVideo(acc, d) {
             const t = await fqRpc('nib_ad_ticket', { p_name: acc.name, p_pin: acc.pin, p_ext: clip.file.type === 'video/webm' ? 'webm' : 'mp4' });
             if (t.status !== 'ok') return t;
             msg.textContent = 'جاري رفع الفيديو... لا تغلق الصفحة';
             const up = await storage('POST', t.path, clip.file, clip.file.type);
             if (!up.ok) throw new Error('upload ' + up.status);
-            return fqRpc('nib_ad_video', { p_name: acc.name, p_pin: acc.pin, p_path: t.path, p_img: data, p_cap: caption.value.trim(), p_ratio: clip.ratio });
+            if (d.link || d.font) return post(acc, d, t.path);
+            return fqRpc('nib_ad_video', { p_name: acc.name, p_pin: acc.pin, p_path: t.path, p_img: data, p_cap: d.cap, p_ratio: clip.ratio });
         }
+        const post = (acc, d, path) => fqRpc('nib_ad_post', { p_name: acc.name, p_pin: acc.pin, p_img: d.img, p_cap: d.cap, p_link: d.link, p_font: d.font, p_path: path, p_ratio: d.r || 1.78 });
         const send = rButton('+ نشر الإعلان', async () => {
             const acc = cAdminAcc();
             if (!acc) return;
-            if (!data) { msg.textContent = 'اختر صورة أو فيديو أولاً'; return; }
+            const d = draft();
+            if (!d) return;
             send.disabled = true; msg.textContent = 'لحظة...';
             try {
-                const r = clip ? await sendVideo(acc) : await fqRpc('nib_ad_add', { p_name: acc.name, p_pin: acc.pin, p_img: data, p_cap: caption.value.trim() });
+                const r = clip ? await sendVideo(acc, d) : d.link || d.font || !d.img ? await post(acc, d, '')
+                    : await fqRpc('nib_ad_add', { p_name: acc.name, p_pin: acc.pin, p_img: d.img, p_cap: d.cap });
                 if (r.status !== 'ok') { msg.textContent = WHY[r.status] || 'لم يُنشر الإعلان'; return; }
                 await loadAds(true);
                 drawPanel();
                 form.appendChild(makeEl('p', 'f-done', 'تم نشر الإعلان ✓'));
-            } catch (e) { msg.textContent = whyVideo(e); }
+            } catch (e) { msg.textContent = !clip && /^server 404/.test(e.message || '') ? 'الميزة غير مفعّلة بعد (الصق كود الإعلانات الجديد في Supabase)' : whyVideo(e); }
             finally { send.disabled = false; }
         }, 'hero-btn quiz-btn');
-        form.append(makeEl('h3', '', 'إعلان جديد'), file, pick, movie, pickMovie, preview, caption, send, msg);
+        form.append(makeEl('h3', '', 'إعلان جديد'), file, pick, movie, pickMovie, preview, drop, caption, makeEl('p', 'f-text', 'نوع الخط:'), fonts, link, look, send, msg);
         drawList();
     }
     function drawList() {

@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v76';
+const CACHE_NAME = 'nibras-v77';
 importScripts('./fajr-queue.js');
 // يرفع تسجيلات الفجر عند عودة الإنترنت ولو كان التطبيق مغلقاً
 self.addEventListener('sync', (e) => { if (e.tag === 'fajr') e.waitUntil(fqFlush()); });
@@ -63,7 +63,7 @@ const ASSETS = [
   './ic-lessons.webp',
   './ic-challenge.webp',
   './ic-fajr.svg',
-  './ic-video.webp',
+  './ic-video.webp', './ic-pd1.webp', './ic-pd2.webp', './ic-pd3.webp',
   './podium.js',
   './flame.js',
   './flame.mp3',

@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث للمحتوى ليتجدد الكاش عند المستخدمين
-const CACHE_NAME = 'nibras-v78';
+const CACHE_NAME = 'nibras-v79';
 importScripts('./fajr-queue.js');
 // يرفع تسجيلات الفجر عند عودة الإنترنت ولو كان التطبيق مغلقاً
 self.addEventListener('sync', (e) => { if (e.tag === 'fajr') e.waitUntil(fqFlush()); });
@@ -78,7 +78,8 @@ const ASSETS = [
 const AUDIO_CACHE = 'nibras-audio';
 const AUDIO = ['./hadith-arkan.mp3', './hadith-2.mp3', './hadith-3.mp3', './hadith-4.mp3',
   './hadith-5.mp3', './hadith-6.mp3', './hadith-7.mp3', './hadith-8.mp3', './hadith-9.mp3', './hadith-10.mp3', './hadith-11.mp3', './hadith-12.mp3',
-  './hadith-13.mp3', './hadith-14.mp3', './hadith-15.mp3', './hadith-16.mp3', './hadith-17.mp3', './hadith-18.mp3', './hadith-19.mp3', './hadith-20.mp3', './hadith-21.mp3'];
+  './hadith-13.mp3', './hadith-14.mp3', './hadith-15.mp3', './hadith-16.mp3', './hadith-17.mp3', './hadith-18.mp3', './hadith-19.mp3', './hadith-20.mp3', './hadith-21.mp3',
+  './hadith-22.mp3', './hadith-23.mp3', './hadith-24.mp3', './hadith-25.mp3', './hadith-26.mp3', './hadith-27.mp3', './hadith-28.mp3', './hadith-29.mp3', './hadith-30.mp3', './hadith-31.mp3'];
 const audioPaths = AUDIO.map((url) => new URL(url, self.location).pathname);
 async function saveAudio() {
   const cache = await caches.open(AUDIO_CACHE);

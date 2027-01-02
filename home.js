@@ -28,10 +28,10 @@
         return s;
     };
 
-    // الأيقونات التسع كما هي داخل «الدروس الشرعية»، والدروس المرئية صارت أيقونة خارجية
+    // الأيقونات التسع كما هي داخل «كتاب نِبراس»، والدروس المرئية صارت أيقونة خارجية
     const videos = grid.querySelector('.home-section-card[onclick="openVideos()"]');
     if (videos) videos.remove();
-    newScreen('lessons', 'الدروس الشرعية').appendChild(grid);
+    newScreen('lessons', 'كتاب نِبراس').appendChild(grid);
     // لا يوجد شريط سفلي، فنضيف زر رجوع للإعدادات والبحث
     ['settings', 'search'].forEach(id => $(id + '-screen').prepend(backButton()));
 
@@ -191,7 +191,7 @@
 
     /* الأيقونات الأربع */
     const tiles = makeEl('div', 'hb-grid');
-    [['ic-lessons.webp', 'الدروس الشرعية', () => switchTab('lessons')], ['ic-challenge.webp', 'التحديات', () => openRihla()],
+    [['ic-lessons.webp', 'كتاب نِبراس', () => switchTab('lessons')], ['ic-challenge.webp', 'التحديات', () => openRihla()],
         ['ic-fajr.svg', 'رجال الفجر', () => openFajr()], ['ic-video.webp', 'الدروس المرئية', () => openVideos()]].forEach(([art, label, go]) => {
         const tile = button('hb-tile hb-glass', '', '', go), ic = makeEl('span', 'hb-ic');
         const img = makeEl('img'); img.src = art; img.alt = '';

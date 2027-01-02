@@ -2006,6 +2006,8 @@
 
         function updateWelcomeMessage(name) {
             const welcomeMsg = document.getElementById('welcome-msg');
+            // الاسم الذي سجّل الطالب به دخوله
+            try { name = JSON.parse(localStorage.getItem('nabras_account')).name || name; } catch (e) {}
             if (name && name.trim() !== "") {
                 welcomeMsg.innerText = 'أهلاً بك يا ' + name;
             } else {
